@@ -2,7 +2,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const portalHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const html = fs.readFileSync(path.join(root, "dsa.html"), "utf8");
+const cStringHtml = fs.readFileSync(path.join(root, "c-string.html"), "utf8");
 const agentsMd = fs.existsSync(path.join(root, "AGENTS.md"))
   ? fs.readFileSync(path.join(root, "AGENTS.md"), "utf8")
   : "";
@@ -14,13 +16,24 @@ function assert(cond, msg) {
   }
 }
 
+// 0. Portal and c-string integrity checks
+assert(
+  portalHtml.includes('href="./dsa.html"') && portalHtml.includes('href="./c-string.html"'),
+  "Portal index.html must link to both ./dsa.html and ./c-string.html."
+);
+assert(!portalHtml.includes("\u2014"), "index.html must not contain emdash (\u2014). Use hyphen (-).");
+assert(!/Be Vietnam Pro|JetBrains Mono/i.test(portalHtml), "index.html must not use AI default fonts.");
+assert(cStringHtml.includes("Học String trong C"), "c-string.html must exist and contain the C String lesson.");
+const cStringScripts = [...cStringHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+new Function(cStringScripts);
+
 // 1. No emdash anywhere
-assert(!html.includes("\u2014"), "index.html must not contain emdash (\u2014). Use hyphen (-).");
+assert(!html.includes("\u2014"), "dsa.html must not contain emdash (\u2014). Use hyphen (-).");
 assert(!agentsMd.includes("\u2014"), "AGENTS.md must not contain emdash (\u2014). Use hyphen (-).");
 
 // 2. No AI default fonts
-assert(!/Be Vietnam Pro/i.test(html), "index.html must not use 'Be Vietnam Pro'.");
-assert(!/JetBrains Mono/i.test(html), "index.html must not use 'JetBrains Mono'.");
+assert(!/Be Vietnam Pro/i.test(html), "dsa.html must not use 'Be Vietnam Pro'.");
+assert(!/JetBrains Mono/i.test(html), "dsa.html must not use 'JetBrains Mono'.");
 
 // 3. Uniform LaTeX rendering in formulas and no escaped HTML tags inside renderInlineMathText inputs
 assert(

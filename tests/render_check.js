@@ -7,9 +7,16 @@ const root = path.resolve(__dirname, "..");
 const outDir = path.join(root, "tests", "_render_out");
 fs.mkdirSync(outDir, { recursive: true });
 
-// Simple static server for index.html
 const server = http.createServer((req, res) => {
-  const html = fs.readFileSync(path.join(root, "index.html"));
+  const reqPath = (req.url || "/").split("?")[0];
+  const fileName = reqPath === "/" ? "index.html" : reqPath.replace(/^\/+/, "");
+  const fullPath = path.join(root, fileName);
+  if (!fullPath.startsWith(root) || !fs.existsSync(fullPath)) {
+    res.writeHead(404);
+    res.end("Not Found");
+    return;
+  }
+  const html = fs.readFileSync(fullPath);
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
   res.end(html);
 });
@@ -32,7 +39,7 @@ async function cdpCall(ws, id, method, params = {}) {
 async function run() {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const port = server.address().port;
-  const url = `http://127.0.0.1:${port}/`;
+  const baseUrl = `http://127.0.0.1:${port}`;
 
   const chromeBin = "D:\\Users\\huytq67\\scoop\\shims\\chrome.exe";
   const userDataDir = path.join(outDir, "profile");
@@ -46,7 +53,7 @@ async function run() {
       "--no-sandbox",
       "--remote-debugging-port=9229",
       `--user-data-dir=${userDataDir}`,
-      url,
+      `${baseUrl}/`,
     ],
     { stdio: "ignore" }
   );
@@ -81,9 +88,78 @@ async function run() {
 
   await call("Page.enable");
   await call("Runtime.enable");
-  await new Promise((r) => setTimeout(r, 1500));
 
-  async function inspectViewport(label, width, height, viewMode) {
+  async function navigate(urlPath) {
+    await call("Page.navigate", { url: `${baseUrl}${urlPath}` });
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+
+  // 1. Check Portal (index.html) on Desktop and Mobile
+  await navigate("/");
+  for (const vp of [
+    { label: "desktop", w: 1440, h: 900, mobile: false },
+    { label: "mobile", w: 390, h: 844, mobile: true },
+  ]) {
+    await call("Emulation.setDeviceMetricsOverride", {
+      width: vp.w,
+      height: vp.h,
+      deviceScaleFactor: 1,
+      mobile: vp.mobile,
+    });
+    await new Promise((r) => setTimeout(r, 200));
+    const portalRes = await call("Runtime.evaluate", {
+      returnByValue: true,
+      expression: `(() => {
+        const a1 = document.querySelector('a[href="./dsa.html"]');
+        const a2 = document.querySelector('a[href="./c-string.html"]');
+        return {
+          hasDsa: !!(a1 && a1.getBoundingClientRect().height > 0),
+          hasC: !!(a2 && a2.getBoundingClientRect().height > 0),
+          overflowX: document.documentElement.scrollWidth - window.innerWidth
+        };
+      })()`,
+    });
+    const pr = portalRes.result.value;
+    if (!pr.hasDsa || !pr.hasC || pr.overflowX > 4) {
+      throw new Error(`[Portal/${vp.label}] check failed: ${JSON.stringify(pr)}`);
+    }
+    const shot = await call("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync(
+      path.join(outDir, `${vp.label}_portal.png`),
+      Buffer.from(shot.data, "base64")
+    );
+  }
+
+  // 2. Check c-string.html on Desktop and Mobile
+  await navigate("/c-string.html");
+  for (const vp of [
+    { label: "desktop", w: 1440, h: 900, mobile: false },
+    { label: "mobile", w: 390, h: 844, mobile: true },
+  ]) {
+    await call("Emulation.setDeviceMetricsOverride", {
+      width: vp.w,
+      height: vp.h,
+      deviceScaleFactor: 1,
+      mobile: vp.mobile,
+    });
+    await new Promise((r) => setTimeout(r, 200));
+    const cRes = await call("Runtime.evaluate", {
+      returnByValue: true,
+      expression: `(() => {
+        const navs = document.querySelectorAll('.module-nav-btn').length;
+        const svgs = document.querySelectorAll('#m0a-mem-svg svg').length;
+        return { navs, svgs, overflowX: document.documentElement.scrollWidth - window.innerWidth };
+      })()`,
+    });
+    const cr = cRes.result.value;
+    if (cr.navs !== 6 || cr.svgs < 1 || cr.overflowX > 4) {
+      throw new Error(`[c-string/${vp.label}] check failed: ${JSON.stringify(cr)}`);
+    }
+  }
+
+  // 3. Check dsa.html across all modules & viewports
+  await navigate("/dsa.html");
+  async function inspectDsaViewport(label, width, height, viewMode) {
     await call("Emulation.setDeviceMetricsOverride", {
       width,
       height,
@@ -101,7 +177,6 @@ async function run() {
       });
       await new Promise((r) => setTimeout(r, 150));
 
-      // Check flowchart SVG in layer2
       await call("Runtime.evaluate", { expression: `switchLayer('layer2')` });
       await new Promise((r) => setTimeout(r, 150));
 
@@ -122,7 +197,6 @@ async function run() {
         throw new Error(`[${label}/${mod}] Flowchart render failure: ${JSON.stringify(l2)}`);
       }
 
-      // Check linear vertical ordering (1 -> 2 -> 3 -> 4) & 4 case buttons (General + 3 examples)
       const linearCheck = await call("Runtime.evaluate", {
         returnByValue: true,
         expression: `(() => {
@@ -145,14 +219,11 @@ async function run() {
           throw new Error(`[${label}/${mod}] Sections not in linear top-to-bottom order: ${JSON.stringify(lc.tops)}`);
         }
       }
-      if (lc.cases.length !== 4 || lc.cases.some(c => c.w === 0 || c.h === 0)) {
-        throw new Error(`[${label}/${mod}] Expected 4 visible cases (General + 3 examples), got: ${JSON.stringify(lc.cases)}`);
+      if (lc.cases.length !== 4 || lc.cases.some((c) => c.w === 0 || c.h === 0)) {
+        throw new Error(`[${label}/${mod}] Expected 4 visible cases, got: ${JSON.stringify(lc.cases)}`);
       }
 
-      // Check essayMode + trace table AND verify the 4 case buttons stay visible in essay mode
-      await call("Runtime.evaluate", {
-        expression: `setEssayMode(true);`,
-      });
+      await call("Runtime.evaluate", { expression: `setEssayMode(true);` });
       await new Promise((r) => setTimeout(r, 150));
 
       const domCheck = await call("Runtime.evaluate", {
@@ -162,9 +233,8 @@ async function run() {
           const badTags = text.match(/<\\/?(code|strong|b|ul|li|div|span)>/g) || [];
           const overflowX = document.documentElement.scrollWidth - window.innerWidth;
           const mbActive = document.querySelectorAll('.mb-tab-btn.active').length;
-          const simTitle = document.getElementById('sim-title').innerText;
           const visibleCases = [...document.querySelectorAll('#case-nav .case-btn')].filter(b => b.getBoundingClientRect().height > 0).length;
-          return { badTags, overflowX, mbActive, simTitle, visibleCases };
+          return { badTags, overflowX, mbActive, visibleCases };
         })()`,
       });
       const dc = domCheck.result.value;
@@ -198,30 +268,17 @@ async function run() {
         if (bc.color !== "rgb(255, 255, 255)" || bc.bg === "rgb(238, 242, 247)" || !bc.hasLegend) {
           throw new Error(`[${label}/${mod}] Primary button or legend failed: ${JSON.stringify(bc)}`);
         }
-        const shot = await call("Page.captureScreenshot", { format: "png" });
-        fs.writeFileSync(
-          path.join(outDir, `${label}_${mod}_essay.png`),
-          Buffer.from(shot.data, "base64")
-        );
       }
 
-      // Turn off essayMode and verify layer1 screenshot too
       await call("Runtime.evaluate", {
         expression: `setEssayMode(false); switchLayer('layer1'); window.scrollTo({ top: 0, behavior: 'instant' });`,
       });
-      await new Promise((r) => setTimeout(r, 200));
-      if (mod === "gen") {
-        const shot = await call("Page.captureScreenshot", { format: "png" });
-        fs.writeFileSync(
-          path.join(outDir, `${label}_${mod}_main.png`),
-          Buffer.from(shot.data, "base64")
-        );
-      }
+      await new Promise((r) => setTimeout(r, 150));
     }
   }
 
-  await inspectViewport("desktop", 1440, 900, "desktop");
-  await inspectViewport("mobile", 390, 844, "mobile");
+  await inspectDsaViewport("desktop", 1440, 900, "desktop");
+  await inspectDsaViewport("mobile", 390, 844, "mobile");
 
   if (pageErrors.length > 0) {
     throw new Error("Uncaught page errors: " + pageErrors.join("\n"));

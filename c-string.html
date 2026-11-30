@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học String trong C - Khuôn bộ nhớ thống nhất, Nhịp học &amp; Ghi vở</title>
+
+  <!-- Google Fonts: Lora (Tiêu đề), Source Sans 3 (Nội dung), Source Code Pro (Mã & Bộ nhớ) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Code+Pro:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+     * EDITORIAL LIGHT THEME - 5-STEP TYPE SCALE (13/14/16/22/28px)
+     * KHUON BO NHO THONG NHAT: 1 hang = 1 byte, 3 cot (Dia chi | Gia tri | Nhan)
+     * SVG giu nguyen ti le 1:1 (cuon ngang trong khung tren mobile, khong co chu)
+     * Dai dia chi minh hoa thong nhat: .rodata = 0x40.., stdin = 0x50.., Stack = 0x7F..
+     * ========================================================================= */
+    :root {
+      --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Source Sans 3', 'Segoe UI', Tahoma, sans-serif;
+      --font-mono: 'Source Code Pro', Consolas, 'Courier New', monospace;
+
+      --fs-scale: 1;
+      --fs-xs: calc(13px * var(--fs-scale));
+      --fs-code: calc(14px * var(--fs-scale));
+      --fs-body: calc(16px * var(--fs-scale));
+      --fs-h2: calc(22px * var(--fs-scale));
+      --fs-h1: calc(28px * var(--fs-scale));
+
+      --bg-paper: #f6f4ef;
+      --surface-main: #ffffff;
+      --surface-subtle: #efece4;
+      --surface-code: #faf9f6;
+      --console-bg: #1e2227;
+      --console-ink: #e9edf2;
+      --console-prompt: #7dd3a8;
+      --console-muted: #98a2b3;
+
+      --ink-primary: #181715;
+      --ink-secondary: #3f3d38;
+      --ink-muted: #66625a;
+      --ink-inverse: #ffffff;
+
+      --border-light: #dfd9cc;
+      --border-mid: #c9c1b0;
+      --border-strong: #8d8576;
+
+      --accent-ink: #164e9e;
+      --accent-bg: #eaf1fb;
+      --accent-line: #6d98d6;
+
+      --err-ink: #b91c1c;
+      --err-bg: #fef0f0;
+      --err-line: #e99a9a;
+
+      --nb-ink: #0f5c52;
+      --nb-bg: #f4faf8;
+
+      --lvl-beh-bg: #eef4fc;
+      --lvl-beh-ink: #164e9e;
+      --lvl-cmp-bg: #fdf3e4;
+      --lvl-cmp-ink: #9a5204;
+      --lvl-mem-bg: #f6effa;
+      --lvl-mem-ink: #6b21a8;
+      --lvl-bin-bg: #fef0f0;
+      --lvl-bin-ink: #b91c1c;
+
+      --tok-kw: #164e9e;
+      --tok-type: #7c2d12;
+      --tok-str: #166534;
+      --tok-num: #9a5204;
+      --tok-cm: #6e6a61;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: var(--fs-body);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      line-height: 1.6;
+      color: var(--ink-primary);
+      background-color: var(--bg-paper);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--accent-ink);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .page-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+    }
+
+    /* =========================================================================
+     * HEADER, QUY UOC BO NHO & THANH DIEU HUONG
+     * ========================================================================= */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--ink-primary);
+    }
+
+    .header-title h1 {
+      font-family: var(--font-serif);
+      font-size: var(--fs-h1);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .header-subtitle {
+      font-size: var(--fs-body);
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      background-color: var(--surface-main);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+      border-radius: 5px;
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover { background-color: var(--surface-subtle); color: var(--ink-primary); }
+    .tool-btn.nb-active { background-color: var(--nb-ink); color: var(--ink-inverse); border-color: var(--nb-ink); }
+
+    .font-ctrl-group {
+      display: inline-flex;
+      border: 1px solid var(--border-mid);
+      border-radius: 5px;
+      overflow: hidden;
+      background-color: var(--surface-main);
+    }
+
+    .font-ctrl-btn {
+      background-color: transparent;
+      color: var(--ink-secondary);
+      border: none;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .font-ctrl-btn:first-child { border-right: 1px solid var(--border-light); }
+    .font-ctrl-btn:hover { background-color: var(--surface-subtle); color: var(--ink-primary); }
+
+    .mem-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      margin-top: 12px;
+      padding: 9px 12px;
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      font-size: var(--fs-xs);
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      vertical-align: middle;
+    }
+
+    .swatch-norm { background-color: #ffffff; border: 1.5px solid #8d8576; }
+    .swatch-err { background-color: #fef0f0; border: 1.5px solid #b91c1c; }
+    .swatch-garb { background-color: #f5f3ee; border: 1.5px dashed #8d8576; }
+
+    .module-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .module-nav-btn {
+      background-color: var(--surface-main);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-code);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .module-nav-btn:hover { background-color: var(--surface-subtle); color: var(--ink-primary); }
+    .module-nav-btn.active { background-color: var(--accent-ink); color: var(--ink-inverse); border-color: var(--accent-ink); }
+
+    /* =========================================================================
+     * LUONG HOC THEO NHIP (BEATS) + CSS COUNTER CHO GHI VO
+     * ========================================================================= */
+    .module-section {
+      display: none;
+      counter-reset: nb-item;
+    }
+
+    .module-section.active { display: block; }
+
+    .lesson-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .module-head {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-mid);
+    }
+
+    .module-head h2 {
+      font-family: var(--font-serif);
+      font-size: var(--fs-h2);
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    .module-goal {
+      font-size: var(--fs-body);
+      color: var(--ink-secondary);
+    }
+
+    .module-goal strong { color: var(--accent-ink); }
+
+    .beat-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .beat-title {
+      font-size: var(--fs-body);
+      font-weight: 700;
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .beat-num {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      background-color: var(--accent-bg);
+      color: var(--accent-ink);
+      border: 1px solid var(--accent-line);
+      padding: 1px 8px;
+      border-radius: 4px;
+    }
+
+    .panel {
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-mid);
+      border-radius: 6px;
+      padding: 15px 18px;
+    }
+
+    .panel-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--fs-body);
+      font-weight: 700;
+      color: var(--ink-primary);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .step-badge {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--accent-ink);
+      background-color: var(--accent-bg);
+      border: 1px solid var(--accent-line);
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+
+    .problem-text {
+      font-size: var(--fs-body);
+      margin-bottom: 10px;
+      color: var(--ink-primary);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      background-color: var(--surface-subtle);
+      color: var(--ink-primary);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .err-banner {
+      display: none;
+      background-color: var(--err-bg);
+      border: 1px solid var(--err-line);
+      border-left: 4px solid var(--err-ink);
+      color: var(--err-ink);
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-size: var(--fs-body);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .err-banner.visible { display: block; }
+
+    /* =========================================================================
+     * DONG GHI VO XEN KE
+     * ========================================================================= */
+    .nb-beat {
+      counter-increment: nb-item;
+      border-left: 3.5px solid var(--nb-ink);
+      background-color: var(--nb-bg);
+      padding: 10px 14px;
+      border-radius: 0 5px 5px 0;
+    }
+
+    .nb-beat-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .nb-beat-num::before {
+      content: counter(nb-item) ".";
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      font-weight: 700;
+      color: var(--nb-ink);
+    }
+
+    .nb-pill {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--nb-ink);
+      background-color: #e0f2ee;
+      padding: 1px 7px;
+      border-radius: 3px;
+    }
+
+    .nb-kind {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .nb-lines {
+      list-style: none;
+      padding-left: 2px;
+    }
+
+    .nb-lines li {
+      position: relative;
+      padding-left: 15px;
+      margin-bottom: 3px;
+      font-size: var(--fs-body);
+      color: var(--ink-primary);
+    }
+
+    .nb-lines li::before {
+      content: "-";
+      position: absolute;
+      left: 0;
+      color: var(--nb-ink);
+      font-weight: 700;
+    }
+
+    .nb-code-inline {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-light);
+      padding: 8px 11px;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+      margin-top: 6px;
+    }
+
+    /* Khung chua SVG bo nho thong nhat: KHONG CO CHU, cuon ngang muot 1:1 */
+    .mem-svg-slot {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mem-svg-slot svg {
+      display: block;
+      max-width: none;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .mem-scroll-hint {
+      display: none;
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    @media (max-width: 720px) {
+      .mem-scroll-hint { display: block; }
+    }
+
+    /* =========================================================================
+     * CAU HOI CHIEU SAU CO NHAN MUC + O VIET NHAP + DAP AN KEM SVG
+     * ========================================================================= */
+    .deep-q {
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-mid);
+      border-radius: 6px;
+      padding: 13px 16px;
+    }
+
+    .deep-q.challenge { border-left: 4px solid var(--err-ink); }
+
+    .deep-q-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .lvl-tag {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 3px;
+    }
+
+    .lvl-beh { background-color: var(--lvl-beh-bg); color: var(--lvl-beh-ink); }
+    .lvl-cmp { background-color: var(--lvl-cmp-bg); color: var(--lvl-cmp-ink); }
+    .lvl-mem { background-color: var(--lvl-mem-bg); color: var(--lvl-mem-ink); }
+    .lvl-bin { background-color: var(--lvl-bin-bg); color: var(--lvl-bin-ink); }
+
+    .deep-q-text {
+      font-size: var(--fs-body);
+      color: var(--ink-primary);
+      margin-bottom: 8px;
+    }
+
+    .deep-q-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .scratch-input {
+      flex: 1 1 260px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-code);
+      padding: 6px 10px;
+      border: 1px solid var(--border-mid);
+      border-radius: 4px;
+      background-color: var(--surface-code);
+      color: var(--ink-primary);
+    }
+
+    .reveal-btn {
+      background-color: var(--surface-subtle);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .reveal-btn:hover {
+      background-color: var(--accent-ink);
+      color: var(--ink-inverse);
+      border-color: var(--accent-ink);
+    }
+
+    .deep-ans {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+      font-size: var(--fs-body);
+      color: var(--ink-secondary);
+    }
+
+    .deep-ans.visible { display: block; }
+    .deep-ans p { margin-bottom: 6px; }
+    .deep-ans strong { color: var(--ink-primary); }
+
+    /* =========================================================================
+     * CONSOLE OUTPUT & TU GO THU
+     * ========================================================================= */
+    .console-box {
+      background-color: var(--console-bg);
+      color: var(--console-ink);
+      border-radius: 6px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      margin-top: 10px;
+    }
+
+    .console-bar {
+      background-color: #2b3038;
+      padding: 5px 12px;
+      font-size: var(--fs-xs);
+      color: var(--console-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .console-body {
+      padding: 11px 14px;
+      font-size: var(--fs-code);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .console-prompt { color: var(--console-prompt); font-weight: 700; }
+    .console-muted { color: var(--console-muted); font-style: italic; }
+    .console-err { color: #fca5a5; }
+
+    .try-box {
+      background-color: var(--accent-bg);
+      border: 1px solid var(--accent-line);
+      border-radius: 6px;
+      padding: 13px 15px;
+    }
+
+    .try-title { font-size: var(--fs-body); font-weight: 700; color: var(--accent-ink); margin-bottom: 6px; }
+    .try-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .try-input {
+      flex: 1 1 200px;
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      padding: 7px 10px;
+      border: 1.5px solid var(--accent-line);
+      border-radius: 4px;
+      background-color: var(--surface-main);
+      color: var(--ink-primary);
+    }
+
+    .try-btn {
+      background-color: var(--accent-ink);
+      color: var(--ink-inverse);
+      border: 1px solid var(--accent-ink);
+      border-radius: 4px;
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-code);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .try-btn:hover { background-color: #103c7c; }
+
+    /* =========================================================================
+     * CONTROLS & CODE BOX
+     * ========================================================================= */
+    .decl-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .decl-btn {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      font-weight: 600;
+      padding: 6px 11px;
+      background-color: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .decl-btn.active { background-color: var(--accent-ink); color: var(--ink-inverse); border-color: var(--accent-ink); }
+
+    .code-mini {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      background-color: var(--surface-code);
+      border: 1px solid var(--border-light);
+      border-left: 3px solid var(--accent-ink);
+      padding: 10px 12px;
+      border-radius: 4px;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px 14px;
+      padding: 10px 12px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+    .ctrl-group label { font-size: var(--fs-xs); font-weight: 600; color: var(--ink-secondary); }
+    .ctrl-input, .ctrl-select {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background-color: var(--surface-main);
+      color: var(--ink-primary);
+      min-width: 120px;
+    }
+    .ctrl-input.narrow { width: 82px; min-width: 82px; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      padding: 4px 9px;
+      background-color: var(--surface-main);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
+
+    .step-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background-color: var(--surface-code);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .step-btn {
+      font-family: var(--font-sans);
+      font-size: var(--fs-code);
+      font-weight: 700;
+      padding: 6px 12px;
+      background-color: var(--surface-main);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .step-btn:hover { background-color: var(--surface-subtle); }
+    .step-btn.primary { background-color: var(--accent-ink); color: var(--ink-inverse); border-color: var(--accent-ink); }
+    .step-slider { flex: 1 1 140px; accent-color: var(--accent-ink); cursor: pointer; }
+
+    .step-narration {
+      padding: 9px 12px;
+      background-color: var(--accent-bg);
+      border-left: 4px solid var(--accent-ink);
+      border-radius: 0 4px 4px 0;
+      font-size: var(--fs-body);
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      min-height: 42px;
+    }
+
+    .code-box {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      background-color: var(--surface-code);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      padding: 8px 0;
+      overflow-x: auto;
+    }
+
+    .code-line { display: flex; padding: 3px 12px; line-height: 1.55; white-space: pre; border-left: 3px solid transparent; }
+    .code-line.active-line { background-color: var(--accent-bg); border-left-color: var(--accent-ink); font-weight: 600; }
+    .ln { display: inline-block; width: 26px; color: var(--ink-muted); user-select: none; flex-shrink: 0; }
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-type { color: var(--tok-type); font-weight: 600; }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cm { color: var(--tok-cm); font-style: italic; }
+
+    .simple-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-code);
+      margin-top: 8px;
+      background-color: var(--surface-main);
+    }
+    .simple-table th, .simple-table td {
+      border: 1px solid var(--border-mid);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .simple-table th {
+      background-color: var(--surface-subtle);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .extra-details { background-color: var(--surface-main); border: 1px solid var(--border-mid); border-radius: 6px; overflow: hidden; }
+    .extra-details summary {
+      padding: 11px 16px;
+      font-size: var(--fs-code);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background-color: var(--surface-subtle);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .extra-details summary::-webkit-details-marker { display: none; }
+    .extra-details summary::after { content: "Mở rộng +"; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--accent-ink); }
+    .extra-details[open] summary::after { content: "Thu gọn -"; }
+    .extra-body { padding: 14px 16px; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 10px; font-size: var(--fs-body); }
+
+    /* =========================================================================
+     * CHE DO CHI HIEN PHAN GHI VO
+     * ========================================================================= */
+    body.notebook-only .module-nav,
+    body.notebook-only .study-only,
+    body.notebook-only .beat-title,
+    body.notebook-only .deep-q {
+      display: none !important;
+    }
+
+    body.notebook-only .module-section {
+      display: block !important;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 2px dashed var(--border-mid);
+    }
+
+    body.notebook-only .module-goal { display: none !important; }
+    body.notebook-only .beat-block { padding-top: 0; }
+
+    @media (max-width: 600px) {
+      .page-shell { padding: 12px 12px 44px; }
+      .panel { padding: 13px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="header-title">
+        <h1>Chuỗi ký tự (String) trong C</h1>
+        <p class="header-subtitle">Học theo từng nhịp: Mô phỏng -> Câu hỏi dự đoán -> Ghi vở ngay.</p>
+      </div>
+      <div class="header-actions">
+        <div class="font-ctrl-group" aria-label="Chỉnh cỡ chữ">
+          <button type="button" class="font-ctrl-btn" id="btn-font-dec" title="Giảm cỡ chữ">A-</button>
+          <button type="button" class="font-ctrl-btn" id="btn-font-inc" title="Tăng cỡ chữ">A+</button>
+        </div>
+        <button type="button" class="tool-btn" id="btn-notebook-mode">Chỉ hiện phần ghi vở</button>
+      </div>
+    </header>
+
+    <!-- QUY UOC CHUNG CHO MOI HINH BO NHO -->
+    <div class="mem-legend-bar" aria-label="Quy ước đọc hình bộ nhớ">
+      <strong>Quy ước bộ nhớ:</strong>
+      <span class="legend-item">1 hàng = 1 byte (tăng xuống dưới)</span>
+      <span class="legend-item"><code>0x40..</code> .rodata | <code>0x50..</code> stdin | <code>0x7F..</code> Stack</span>
+      <span class="legend-item"><span class="swatch swatch-norm"></span> Thường</span>
+      <span class="legend-item"><span class="swatch swatch-err"></span> <code>'\0'</code> / lỗi</span>
+      <span class="legend-item"><span class="swatch swatch-garb"></span> Rác</span>
+    </div>
+
+    <!-- THANH CHON 6 BAI HOC -->
+    <nav class="module-nav" aria-label="Danh sách bài học">
+      <button type="button" class="module-nav-btn active" data-target="mod0a">Bài 0a. Khai báo &amp; In</button>
+      <button type="button" class="module-nav-btn" data-target="mod0b">Bài 0b. Nhập chuỗi</button>
+      <button type="button" class="module-nav-btn" data-target="mod1">Bài 1. '\0', strlen &amp; sizeof</button>
+      <button type="button" class="module-nav-btn" data-target="mod2">Bài 2. So sánh strcmp</button>
+      <button type="button" class="module-nav-btn" data-target="mod3">Bài 3. Đổi chữ IN HOA</button>
+      <button type="button" class="module-nav-btn" data-target="mod4">Bài 4 (Cuối buổi). stdin</button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- BAI 0A: KHAI BAO VA IN CHUOI                                        -->
+    <!-- =================================================================== -->
+    <section id="mod0a" class="module-section active">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 0a: Khai báo và In chuỗi ra màn hình</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Khai báo chuỗi bằng mảng <code>char</code>, in bằng <code>printf("%s", s)</code> và hiểu sự khác nhau giữa <code>'A'</code> và <code>"A"</code>.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Chọn cách khai báo và xem bản đồ byte trên Stack</div>
+          <div class="panel study-only">
+            <p class="problem-text">C không có kiểu <code>string</code>. Chuỗi là mảng <code>char</code> có thêm ký tự <code>'\0'</code> (byte <code>00</code>) ở cuối.</p>
+            <div class="decl-tabs" id="m0a-decl-tabs">
+              <button type="button" class="decl-btn active" data-decl="auto">char s[] = "Hi";</button>
+              <button type="button" class="decl-btn" data-decl="fixed">char s[6] = "Hi";</button>
+              <button type="button" class="decl-btn" data-decl="manual">char s[] = {'H','i','\0'};</button>
+            </div>
+            <div class="code-mini" id="m0a-code"></div>
+            <div class="mem-svg-slot" id="m0a-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            <div class="console-box">
+              <div class="console-bar"><span>Console Output</span><span>./hello</span></div>
+              <div class="console-body" id="m0a-console"><span class="console-prompt">$ </span>Hi</div>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Trong C, <code>sizeof('A')</code> và <code>sizeof("A")</code> bằng bao nhiêu? (Gợi ý: nháy đơn và nháy kép khác kiểu nhau).</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em vào đây..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-0a-1">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-0a-1">
+              <p><strong>Đáp án:</strong> Trong C, ký tự <code>'A'</code> có kiểu <code>int</code> nên <code>sizeof('A')</code> thường bằng <strong>4 byte</strong>. Còn <code>"A"</code> là mảng <code>char[2]</code> (gồm <code>'A'</code> và <code>'\0'</code>) nên <code>sizeof("A")</code> bằng <strong>2 byte</strong>.</p>
+              <div class="mem-svg-slot" data-diagram="ans-0a-1"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Định nghĩa &amp; Hình vẽ</span></div>
+            <ul class="nb-lines">
+              <li>Chuỗi trong C là mảng <code>char</code> đặt trong ngoặc kép <code>"..."</code>, máy tự thêm <code>'\0'</code> ở cuối.</li>
+              <li>In chuỗi bằng <code>printf("%s", s);</code>. Nháy đơn <code>'A'</code> khác hoàn toàn nháy kép <code>"A"</code>.</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-0a-1"></div>
+          </div>
+        </div>
+
+        <!-- NHIP 2 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Tự gõ thử và hiểu cách trình biên dịch tính kích thước</div>
+          <div class="try-box study-only">
+            <div class="try-title">Đổi chữ trong ngoặc kép rồi bấm Chạy thử</div>
+            <div class="try-row">
+              <span style="font-family: var(--font-mono); font-size: var(--fs-code);">char s[] = "</span>
+              <input type="text" id="m0a-try-input" class="try-input" value="Hello" maxlength="12" aria-label="Nhập chuỗi thử" />
+              <span style="font-family: var(--font-mono); font-size: var(--fs-code);">";</span>
+              <button type="button" class="try-btn" id="m0a-try-run">Chạy thử</button>
+            </div>
+            <div class="console-box">
+              <div class="console-bar"><span>Output của em</span><span id="m0a-try-size">Tổng số byte: 6</span></div>
+              <div class="console-body" id="m0a-try-out"><span class="console-prompt">$ </span>Xin chao: Hello</div>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Khi viết <code>char s[] = "Hi";</code> (bỏ trống số ô), ai quyết định kích thước mảng là 3 byte và quyết định vào lúc nào?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-0a-2">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-0a-2">
+              <p><strong>Đáp án:</strong> <strong>Trình biên dịch (compiler)</strong> đếm 2 chữ cái + 1 byte cho <code>'\0'</code> = 3 byte ngay <strong>lúc biên dịch</strong>, không phải lúc chương trình chạy.</p>
+              <div class="mem-svg-slot" data-diagram="ans-0a-2"></div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Ví dụ &amp; Lưu ý</span></div>
+            <div class="nb-code-inline">char s[] = "Hi";
+printf("%s\n", s);
+// Output: Hi</div>
+            <ul class="nb-lines" style="margin-top: 6px;">
+              <li><code>char s[2] = "Hi";</code> vẫn biên dịch được (ISO C11 6.7.9) nhưng mất <code>'\0'</code> nên <code>printf("%s", s)</code> sẽ đọc lan và <strong>in ra rác</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- CAU THU THACH CUOI BAI 0A -->
+        <div class="deep-q challenge">
+          <div class="deep-q-top"><span class="lvl-tag lvl-bin">Thử thách * File thực thi</span><strong>Mở rộng tư duy</strong></div>
+          <p class="deep-q-text">Chuỗi <code>"Hi"</code> trong dòng <code>char s[] = "Hi";</code> nằm ở đâu <em>trước khi</em> chương trình chạy?</p>
+          <div class="deep-q-actions">
+            <input type="text" class="scratch-input" placeholder="Thử suy đoán..." />
+            <button type="button" class="reveal-btn" data-reveal="ans-0a-3">Xem đáp án &amp; hình minh họa</button>
+          </div>
+          <div class="deep-ans" id="ans-0a-3">
+            <p><strong>Đáp án:</strong> Chuỗi <code>"Hi\0"</code> được lưu sẵn trong file thực thi (vùng dữ liệu chỉ đọc <code>.rodata</code> ở địa chỉ thấp). Khi hàm chạy, máy <strong>sao chép</strong> từng byte sang mảng <code>s</code> trên Stack (địa chỉ cao) để ta sửa đổi được (<em>Head First C tr. 75</em>).</p>
+            <div class="mem-svg-slot" data-diagram="ans-0a-3"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 0B: NHAP CHUOI                                                  -->
+    <!-- =================================================================== -->
+    <section id="mod0b" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 0b: Nhập chuỗi từ bàn phím - scanf() và fgets()</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Phân biệt <code>scanf("%s")</code> (đọc 1 từ) với <code>fgets()</code> (đọc cả dòng), hiểu tràn mảng và phần dư trong <code>stdin</code>.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> So sánh kết quả nhập có dấu cách giữa scanf() và fgets()</div>
+          <div class="panel study-only">
+            <div class="controls-row">
+              <div class="ctrl-group" style="flex: 1 1 240px;">
+                <label for="m0b-input">Dữ liệu người dùng gõ (thử có dấu cách):</label>
+                <input id="m0b-input" type="text" class="ctrl-input" value="Nguyen Van A" maxlength="28" />
+              </div>
+            </div>
+            <p class="problem-text"><strong>Cách 1:</strong> <code>scanf("%s", s);</code> (không có dấu <code>&amp;</code> trước tên mảng <code>s</code>)</p>
+            <div class="console-box" style="margin-bottom: 12px;">
+              <div class="console-bar"><span>Output với scanf("%s", s)</span><span>Dừng ở dấu cách</span></div>
+              <div class="console-body" id="m0b-out-scanf"></div>
+            </div>
+            <p class="problem-text"><strong>Cách 2:</strong> <code>fgets(s, sizeof(s), stdin);</code> (đọc trọn cả dòng từ bàn phím)</p>
+            <div class="console-box">
+              <div class="console-bar"><span>Output với fgets(s, sizeof(s), stdin)</span><span>Lấy đủ cả dòng</span></div>
+              <div class="console-body" id="m0b-out-fgets"></div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Định nghĩa &amp; Hình vẽ</span></div>
+            <ul class="nb-lines">
+              <li><code>scanf("%s", s)</code>: chỉ đọc 1 từ, dừng ngay tại dấu cách (không viết dấu <code>&amp;</code> trước <code>s</code>).</li>
+              <li><code>fgets(s, sizeof(s), stdin)</code>: đọc cả dòng có dấu cách và giữ lại <code>'\n'</code> ở cuối.</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-0b-1"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+        </div>
+
+        <!-- NHIP 2 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Chuyện gì xảy ra khi người dùng gõ dài hơn kích thước mảng?</div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bộ nhớ</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Cho <code>char name[5];</code> rồi dùng <code>scanf("%s", name);</code> và gõ <code>"Nguyen"</code>. Có mấy byte bị ghi vào RAM, và chúng đi đâu?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-0b-1">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-0b-1">
+              <p><strong>Đáp án:</strong> <strong>7 byte</strong> (6 chữ cái + <code>'\0'</code>) bị ghi vào mảng chỉ có 5 byte -> <strong>2 byte cuối tràn sang vùng nhớ của biến kế bên</strong>. Đây là hành vi không xác định (Undefined Behavior): có thể làm hỏng biến bên cạnh, sập, hoặc chạy "có vẻ bình thường".</p>
+              <div class="mem-svg-slot" data-diagram="ans-0b-1"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-beh">Hành vi</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Cũng gõ <code>"Nguyen"</code> rồi nhấn Enter, nhưng dùng <code>fgets(s, 5, stdin);</code>. Hỏi <code>s</code> chứa gì và phần còn lại đi đâu?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-0b-2">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-0b-2">
+              <p><strong>Đáp án:</strong> <code>fgets</code> chỉ đọc tối đa <code>5 - 1 = 4</code> ký tự rồi tự thêm <code>'\0'</code> nên <code>s = "Nguy"</code> (an toàn, không tràn). Phần dư <code>"en\n"</code> vẫn nằm lại trong hàng đợi <code>stdin</code> và lần đọc tiếp theo sẽ nhận nó.</p>
+              <div class="mem-svg-slot" data-diagram="ans-0b-2"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Ví dụ &amp; Lưu ý</span></div>
+            <div class="nb-code-inline">char name[30];
+// Đọc an toàn tối đa 29 ký tự + '\0'
+fgets(name, sizeof(name), stdin);</div>
+            <ul class="nb-lines" style="margin-top: 6px;">
+              <li>Tuyệt đối không dùng <code>gets(name)</code> vì không giới hạn độ dài (đã bị loại bỏ từ chuẩn C11).</li>
+              <li><code>fgets(s, N, stdin)</code> không bao giờ làm tràn mảng <code>s[N]</code>; ký tự dư nằm lại ở <code>stdin</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <details class="extra-details study-only">
+          <summary>Phần đọc thêm (để buổi sau): Xóa '\n' bằng strcspn, giới hạn %29s &amp; strcpy</summary>
+          <div class="extra-body">
+            <p><strong>1. Xóa Enter thừa của fgets:</strong> Thêm <code>#include &lt;string.h&gt;</code> rồi viết <code>name[strcspn(name, "\n")] = '\0';</code>.</p>
+            <p><strong>2. Giới hạn độ rộng cho scanf:</strong> Với <code>char s[30]</code>, viết <code>scanf("%29s", s);</code> để tránh tràn mảng.</p>
+            <p><strong>3. Sao chép chuỗi:</strong> Không dùng <code>s2 = s1;</code>, dùng <code>strcpy(s2, s1);</code>.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 1: BAN CHAT '\0', STRLEN VS SIZEOF                              -->
+    <!-- =================================================================== -->
+    <section id="mod1" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 1: Ký tự kết thúc '\0', strlen() và sizeof</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu <code>'\0'</code> là điểm dừng của chuỗi, phân biệt <code>strlen(s)</code> với <code>sizeof(s)</code> và áp dụng quy tắc <code>N + 1</code>.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Mô phỏng bản đồ byte của char s[8] = "HELLO" và vòng đếm strlen()</div>
+          <div class="panel study-only">
+            <div class="panel-heading">
+              <span>Chạy từng bước để xem máy đếm độ dài chuỗi</span>
+              <span class="step-badge" id="m1-step-badge">Bước 1 / 1</span>
+            </div>
+
+            <div class="controls-row">
+              <div class="ctrl-group">
+                <label for="m1-str">Chuỗi s:</label>
+                <input id="m1-str" type="text" class="ctrl-input" value="HELLO" maxlength="14" />
+              </div>
+              <div class="ctrl-group">
+                <label for="m1-n">Số byte mảng N:</label>
+                <input id="m1-n" type="number" class="ctrl-input narrow" value="8" min="4" max="10" />
+              </div>
+              <div class="ctrl-group">
+                <label for="m1-early">Chèn '\0' sớm:</label>
+                <select id="m1-early" class="ctrl-select">
+                  <option value="-1">Không chèn</option>
+                  <option value="0">s[0] = '\0'</option>
+                  <option value="1">s[1] = '\0'</option>
+                  <option value="2">s[2] = '\0'</option>
+                  <option value="3">s[3] = '\0'</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="err-banner" id="m1-overflow-warn"></div>
+
+            <div class="step-toolbar">
+              <button type="button" class="step-btn" id="m1-prev">Bước lùi</button>
+              <button type="button" class="step-btn primary" id="m1-next">Bước tiếp</button>
+              <button type="button" class="step-btn" id="m1-auto">Chạy tự động</button>
+              <button type="button" class="step-btn" id="m1-reset">Đặt lại</button>
+              <input type="range" class="step-slider" id="m1-slider" min="0" max="1" value="0" aria-label="Chọn bước Bài 1" />
+            </div>
+
+            <div class="step-narration" id="m1-narr"></div>
+            <div class="mem-svg-slot" id="m1-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+
+            <div class="console-box">
+              <div class="console-bar"><span>Console Output</span><span>./bai1</span></div>
+              <div class="console-body" id="m1-console"></div>
+            </div>
+
+            <div class="code-box" id="m1-code" style="margin-top: 10px;">
+              <div class="code-line" data-line="1"><span class="ln">1</span><span class="tok-type">int</span> size = <span class="tok-kw">sizeof</span>(s);        <span class="tok-cm">// Đo tổng số byte của cả mảng</span></div>
+              <div class="code-line" data-line="2"><span class="ln">2</span><span class="tok-type">int</span> i = <span class="tok-num">0</span>, len = <span class="tok-num">0</span>;         <span class="tok-cm">// Bắt đầu đếm từ ô 0</span></div>
+              <div class="code-line" data-line="3"><span class="ln">3</span><span class="tok-kw">while</span> (s[i] != <span class="tok-str">'\0'</span>) {      <span class="tok-cm">// Chưa chạm biển báo dừng '\0'</span></div>
+              <div class="code-line" data-line="4"><span class="ln">4</span>    len++; i++;             <span class="tok-cm">// Tăng độ dài và sang byte kế</span></div>
+              <div class="code-line" data-line="5"><span class="ln">5</span>}</div>
+              <div class="code-line" data-line="6"><span class="ln">6</span>printf(<span class="tok-str">"Chuoi: %s | strlen=%d | sizeof=%d\n"</span>, s, len, size);</div>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bộ nhớ</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Trong hàm <code>main()</code>, khai báo <code>char a[8] = "HELLO";</code> và <code>char b[8];</code> (không gán gì). Hỏi 3 byte cuối của mỗi mảng chứa gì?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-1-1">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-1-1">
+              <p><strong>Đáp án:</strong> Mảng <code>a</code> chắc chắn chứa <code>00 ('\0')</code> ở cả 3 byte cuối vì khi có khởi tạo, C tự điền 0 cho các ô còn lại. Mảng <code>b</code> (biến cục bộ chưa khởi tạo) chứa <strong>giá trị rác</strong> không xác định.</p>
+              <div class="mem-svg-slot" data-diagram="ans-1-1"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Định nghĩa &amp; Hình vẽ</span></div>
+            <ul class="nb-lines">
+              <li>Chuỗi kết thúc bằng ký tự <code>'\0'</code> (byte <code>00</code>).</li>
+              <li><code>sizeof(s)</code>: tổng số byte của cả mảng; <code>strlen(s)</code> (<code>&lt;string.h&gt;</code>): số ký tự đứng trước <code>'\0'</code> đầu tiên.</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-1-1"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+        </div>
+
+        <!-- NHIP 2 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> sizeof(s) và strlen(s) khác nhau ở thời điểm tính</div>
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Giữa <code>sizeof(s)</code> và <code>strlen(s)</code>, cái nào tốn thời gian chạy vòng lặp khi chương trình đang chạy?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-1-2">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-1-2">
+              <p><strong>Đáp án:</strong> <code>sizeof(s)</code> là toán tử được thay bằng hằng số <code>8</code> ngay lúc <strong>biên dịch</strong> (0 bước chạy). Còn <code>strlen(s)</code> phải duyệt từng byte lúc <strong>chạy chương trình</strong> cho đến khi gặp <code>00 ('\0')</code>.</p>
+              <table class="simple-table">
+                <thead><tr><th>Phép đo</th><th>Thời điểm tính</th><th>Cách hoạt động</th></tr></thead>
+                <tbody>
+                  <tr><td><code>sizeof(s)</code></td><td>Lúc biên dịch (Compile-time)</td><td>Thay thẳng bằng hằng số <code>8</code>, không duyệt bộ nhớ.</td></tr>
+                  <tr><td><code>strlen(s)</code></td><td>Lúc chạy (Run-time)</td><td>Đọc từng byte từ <code>s[0]</code> đến khi gặp <code>00 ('\0')</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Ví dụ &amp; Lưu ý</span></div>
+            <div class="nb-code-inline">char s[8] = "HELLO";
+s[2] = '\0';   // Chèn '\0' sớm vào ô 2
+printf("%s %zu %zu\n", s, strlen(s), sizeof(s));
+// Output: HE 2 8</div>
+            <ul class="nb-lines" style="margin-top: 6px;">
+              <li>Chứa tối đa <code>N</code> ký tự thì khai báo mảng ít nhất <code>N + 1</code> byte để chừa chỗ cho <code>'\0'</code>.</li>
+              <li><code>char s[5] = "HELLO";</code> vẫn biên dịch được (ISO C11 6.7.9) nhưng mất <code>'\0'</code> nên <code>printf("%s", s)</code> sẽ in ra rác.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- CAU THU THACH CUOI BAI 1 -->
+        <div class="deep-q challenge">
+          <div class="deep-q-top"><span class="lvl-tag lvl-bin">Thử thách * File thực thi</span><strong>Mở rộng tư duy</strong></div>
+          <p class="deep-q-text">Nếu mở file đã biên dịch (<code>.exe</code> hoặc binary) bằng trình xem Hex rồi tìm chữ <code>HELLO</code>, byte ngay sau chữ <code>O</code> là giá trị hex nào?</p>
+          <div class="deep-q-actions">
+            <input type="text" class="scratch-input" placeholder="Thử suy đoán..." />
+            <button type="button" class="reveal-btn" data-reveal="ans-1-3">Xem đáp án &amp; hình minh họa</button>
+          </div>
+          <div class="deep-ans" id="ans-1-3">
+            <p><strong>Đáp án:</strong> Là byte <strong><code>00</code></strong> - đó chính là ký tự kết thúc chuỗi <code>'\0'</code> nằm ngay trong file thực thi.</p>
+            <div class="mem-svg-slot" data-diagram="ans-1-3"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 2: SO SANH CHUOI STRCMP                                         -->
+    <!-- =================================================================== -->
+    <section id="mod2" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 2: So sánh hai chuỗi bằng strcmp(a, b)</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu vì sao không dùng <code>==</code> để so chuỗi, và dùng đúng <strong>dấu</strong> của <code>strcmp(a, b)</code> theo chuẩn C11.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Vì sao không dùng a == b để so sánh chuỗi?</div>
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Cho <code>char a[] = "cat"; char b[] = "cat";</code>. Biểu thức <code>a == b</code> cho kết quả là 1 (đúng) hay 0 (sai)?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-2-1">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-2-1">
+              <p><strong>Đáp án:</strong> Luôn là <strong>0 (sai)</strong>, vì <code>a</code> và <code>b</code> là hai mảng riêng biệt nằm ở hai địa chỉ Stack khác nhau (<code>0x7FF0 != 0x7FF4</code>). Phép <code>==</code> chỉ so sánh hai địa chỉ đó chứ không so sánh chữ <code>"cat"</code>.</p>
+              <div class="mem-svg-slot" data-diagram="ans-2-1"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bộ nhớ</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Vậy nếu viết <code>char *p = "cat"; char *q = "cat";</code> thì <code>p == q</code> có chắc chắn sai không?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-2-2">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-2-2">
+              <p><strong>Đáp án:</strong> <strong>Chuẩn C không quy định!</strong> Trình biên dịch có thể gộp hai chuỗi hằng giống nhau thành 1 bản duy nhất trong vùng <code>.rodata</code> (khiến <code>p</code> và <code>q</code> cùng giữ địa chỉ <code>0x4000</code>), hoặc tách làm 2 bản. Vì thế <strong>không bao giờ</strong> dùng <code>==</code> để so sánh chuỗi.</p>
+              <div class="mem-svg-slot" data-diagram="ans-2-2"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Lưu ý</span></div>
+            <ul class="nb-lines">
+              <li>Không bao giờ dùng <code>==</code> để so sánh hai chuỗi (vì <code>==</code> so sánh địa chỉ, không so sánh nội dung).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- NHIP 2 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Mô phỏng strcmp(a, b) và quy tắc chỉ kiểm tra dấu</div>
+          <div class="panel study-only">
+            <div class="panel-heading">
+              <span>Đối chiếu từng cặp byte theo bảng mã ASCII</span>
+              <span class="step-badge" id="m2-step-badge">Bước 1 / 1</span>
+            </div>
+
+            <div class="controls-row">
+              <div class="ctrl-group"><label for="m2-a">Chuỗi a:</label><input id="m2-a" type="text" class="ctrl-input" value="cat" maxlength="8" /></div>
+              <div class="ctrl-group"><label for="m2-b">Chuỗi b:</label><input id="m2-b" type="text" class="ctrl-input" value="car" maxlength="8" /></div>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-m2-a="cat" data-m2-b="car">"cat" vs "car"</button>
+              <button type="button" class="preset-btn" data-m2-a="Anh" data-m2-b="anh">"Anh" vs "anh"</button>
+              <button type="button" class="preset-btn" data-m2-a="Code" data-m2-b="Code">"Code" vs "Code"</button>
+              <button type="button" class="preset-btn" data-m2-a="hi" data-m2-b="high">"hi" vs "high"</button>
+            </div>
+
+            <div class="step-toolbar">
+              <button type="button" class="step-btn" id="m2-prev">Bước lùi</button>
+              <button type="button" class="step-btn primary" id="m2-next">Bước tiếp</button>
+              <button type="button" class="step-btn" id="m2-auto">Chạy tự động</button>
+              <button type="button" class="step-btn" id="m2-reset">Đặt lại</button>
+              <input type="range" class="step-slider" id="m2-slider" min="0" max="1" value="0" aria-label="Chọn bước Bài 2" />
+            </div>
+
+            <div class="step-narration" id="m2-narr"></div>
+            <div class="mem-svg-slot" id="m2-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+
+            <div class="console-box">
+              <div class="console-bar"><span>Console Output</span><span>./bai2</span></div>
+              <div class="console-body" id="m2-console"></div>
+            </div>
+
+            <div class="code-box" id="m2-code" style="margin-top: 10px;">
+              <div class="code-line" data-line="1"><span class="ln">1</span><span class="tok-type">int</span> i = <span class="tok-num">0</span>;</div>
+              <div class="code-line" data-line="2"><span class="ln">2</span><span class="tok-kw">while</span> (a[i] != <span class="tok-str">'\0'</span> &amp;&amp; a[i] == b[i]) i++;</div>
+              <div class="code-line" data-line="3"><span class="ln">3</span><span class="tok-type">int</span> cmp = strcmp(a, b); <span class="tok-cm">// Chuẩn C chỉ đảm bảo dấu (&lt;0, 0, &gt;0)</span></div>
+              <div class="code-line" data-line="4"><span class="ln">4</span><span class="tok-kw">if</span> (cmp == <span class="tok-num">0</span>) printf(<span class="tok-str">"Bang nhau\n"</span>);</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Định nghĩa, Hình vẽ &amp; Ví dụ</span></div>
+            <ul class="nb-lines">
+              <li>Dùng <code>strcmp(a, b)</code> (<code>&lt;string.h&gt;</code>) để so từng cặp ký tự đầu tiên khác nhau.</li>
+              <li>Chuẩn ISO C11 (7.24.4) chỉ đảm bảo <strong>dấu</strong>: <code>== 0</code> là bằng nhau, <code>&lt; 0</code> là <code>a &lt; b</code>, <code>&gt; 0</code> là <code>a &gt; b</code>.</li>
+              <li>Chữ hoa nhỏ hơn chữ thường theo ASCII: <code>'A' (0x41) &lt; 'a' (0x61)</code>.</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-2-1"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            <div class="nb-code-inline">if (strcmp(a, b) == 0)
+    printf("Bang nhau\n");</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 3: DOI CHU THUONG SANG IN HOA                                   -->
+    <!-- =================================================================== -->
+    <section id="mod3" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 3: Duyệt chuỗi đổi chữ thường sang IN HOA</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Duyệt chuỗi đến <code>'\0'</code>, sửa ký tự tại chỗ và biết khi nào chuỗi không sửa được.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Mô phỏng duyệt mảng s và đổi chữ thường sang IN HOA</div>
+          <div class="panel study-only">
+            <div class="panel-heading">
+              <span>Chạy từng bước xem máy lọc chữ thường 'a'..'z'</span>
+              <span class="step-badge" id="m3-step-badge">Bước 1 / 1</span>
+            </div>
+            <div class="controls-row">
+              <div class="ctrl-group" style="flex: 1 1 200px;">
+                <label for="m3-str">Chuỗi đầu vào s:</label>
+                <input id="m3-str" type="text" class="ctrl-input" value="Hoc C" maxlength="9" />
+              </div>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-m3-s="Hoc C">"Hoc C"</button>
+              <button type="button" class="preset-btn" data-m3-s="ab cd">"ab cd"</button>
+              <button type="button" class="preset-btn" data-m3-s="aAzZ9!">"aAzZ9!"</button>
+            </div>
+            <div class="step-toolbar">
+              <button type="button" class="step-btn" id="m3-prev">Bước lùi</button>
+              <button type="button" class="step-btn primary" id="m3-next">Bước tiếp</button>
+              <button type="button" class="step-btn" id="m3-auto">Chạy tự động</button>
+              <button type="button" class="step-btn" id="m3-reset">Đặt lại</button>
+              <input type="range" class="step-slider" id="m3-slider" min="0" max="1" value="0" aria-label="Chọn bước Bài 3" />
+            </div>
+            <div class="step-narration" id="m3-narr"></div>
+            <div class="mem-svg-slot" id="m3-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            <div class="console-box">
+              <div class="console-bar"><span>Console Output</span><span>./bai3</span></div>
+              <div class="console-body" id="m3-console"></div>
+            </div>
+            <div class="code-box" id="m3-code" style="margin-top: 10px;">
+              <div class="code-line" data-line="1"><span class="ln">1</span><span class="tok-kw">for</span> (<span class="tok-type">int</span> i = <span class="tok-num">0</span>; s[i] != <span class="tok-str">'\0'</span>; i++) {</div>
+              <div class="code-line" data-line="2"><span class="ln">2</span>    <span class="tok-kw">if</span> (s[i] &gt;= <span class="tok-str">'a'</span> &amp;&amp; s[i] &lt;= <span class="tok-str">'z'</span>)</div>
+              <div class="code-line" data-line="3"><span class="ln">3</span>        s[i] = s[i] - <span class="tok-num">32</span>;</div>
+              <div class="code-line" data-line="4"><span class="ln">4</span>}</div>
+              <div class="code-line" data-line="5"><span class="ln">5</span>printf(<span class="tok-str">"%s\n"</span>, s);</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Định nghĩa, Hình vẽ &amp; Ví dụ</span></div>
+            <ul class="nb-lines">
+              <li>Duyệt chuỗi bằng <code>for (int i = 0; s[i] != '\0'; i++)</code>.</li>
+              <li>Trên bảng mã ASCII, <code>'a' - 'A' = 32</code> (<code>0x20</code>). Chỉ trừ 32 khi <code>s[i] &gt;= 'a' &amp;&amp; s[i] &lt;= 'z'</code> (tránh làm hỏng dấu cách <code>0x20</code> thành <code>0x00</code>).</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-3-1"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            <div class="nb-code-inline">for (int i = 0; s[i] != '\0'; i++) {
+    if (s[i] &gt;= 'a' &amp;&amp; s[i] &lt;= 'z')
+        s[i] -= 32;
+}</div>
+          </div>
+        </div>
+
+        <!-- NHIP 2 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Cạm bẫy vùng nhớ chỉ đọc và chuẩn thực tế</div>
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bộ nhớ</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Nếu đổi <code>char s[] = "Hoc C";</code> thành <code>char *s = "Hoc C";</code> rồi chạy vòng đổi IN HOA ở trên, chuyện gì xảy ra?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-3-1">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-3-1">
+              <p><strong>Đáp án:</strong> Chương trình thường bị <strong>sập ngay (Segmentation Fault)</strong>, vì con trỏ <code>s</code> trên Stack trỏ thẳng vào chuỗi hằng trong vùng <code>.rodata</code> (chỉ đọc), không được phép ghi đè (<em>Head First C tr. 72-73</em>).</p>
+              <div class="mem-svg-slot" data-diagram="ans-3-1"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Phép trừ <code>32</code> có luôn đúng trên mọi máy tính theo chuẩn C không? Trong dự án thật nên dùng hàm nào?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-3-2">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-3-2">
+              <p><strong>Đáp án:</strong> Trừ 32 chỉ đúng với bảng mã <strong>ASCII</strong>; chuẩn C không đảm bảo chữ cái luôn xếp liền nhau trên mọi hệ máy cổ. Trong dự án thật nên dùng <code>toupper((unsigned char)s[i])</code> trong <code>&lt;ctype.h&gt;</code>.</p>
+              <table class="simple-table">
+                <thead><tr><th>Cách viết</th><th>Phạm vi dùng</th></tr></thead>
+                <tbody>
+                  <tr><td><code>s[i] -= 32;</code></td><td>Minh họa bản chất bảng mã ASCII khi mới học.</td></tr>
+                  <tr><td><code>s[i] = toupper((unsigned char)s[i]);</code></td><td>Chuẩn <code>&lt;ctype.h&gt;</code>, an toàn cho dự án thật.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Lưu ý</span></div>
+            <ul class="nb-lines">
+              <li>Muốn sửa ký tự trong chuỗi phải khai báo mảng <code>char s[] = "...";</code> (không sửa trực tiếp <code>char *s = "...";</code>).</li>
+              <li>Trong dự án thật, dùng <code>toupper()</code> trong <code>&lt;ctype.h&gt;</code> thay cho trừ 32.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 4 (CUOI BUOI): BO DEM STDIN VA LOI TROI LENH                    -->
+    <!-- =================================================================== -->
+    <section id="mod4" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 4 (Cuối buổi): Bộ đệm stdin và lỗi trôi lệnh</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu hàng đợi <code>stdin</code>, cách dọn Enter an toàn với <code>EOF</code> và lý do <code>getchar()</code> trả về <code>int</code>.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Mô phỏng hàng đợi stdin khi nhập số rồi nhập chuỗi</div>
+          <div class="panel study-only">
+            <div class="panel-heading">
+              <span>Thử cả 2 kịch bản: Quên dọn và Có dọn bộ đệm</span>
+              <span class="step-badge" id="m4-step-badge">Bước 1 / 1</span>
+            </div>
+            <div class="controls-row">
+              <div class="ctrl-group"><label for="m4-age">Tuổi nhập:</label><input id="m4-age" type="number" class="ctrl-input narrow" value="20" min="1" max="99" /></div>
+              <div class="ctrl-group"><label for="m4-name">Tên nhập:</label><input id="m4-name" type="text" class="ctrl-input" value="An" maxlength="6" /></div>
+              <div class="ctrl-group">
+                <label for="m4-mode">Kịch bản:</label>
+                <select id="m4-mode" class="ctrl-select">
+                  <option value="bug">Quên dọn Enter (Bị trôi lệnh)</option>
+                  <option value="fix">Có dọn bằng getchar() (Đúng)</option>
+                </select>
+              </div>
+            </div>
+            <div class="step-toolbar">
+              <button type="button" class="step-btn" id="m4-prev">Bước lùi</button>
+              <button type="button" class="step-btn primary" id="m4-next">Bước tiếp</button>
+              <button type="button" class="step-btn" id="m4-auto">Chạy tự động</button>
+              <button type="button" class="step-btn" id="m4-reset">Đặt lại</button>
+              <input type="range" class="step-slider" id="m4-slider" min="0" max="1" value="0" aria-label="Chọn bước Bài 4" />
+            </div>
+            <div class="step-narration" id="m4-narr"></div>
+            <div class="mem-svg-slot" id="m4-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            <div class="console-box">
+              <div class="console-bar"><span>Console Output</span><span>./bai4</span></div>
+              <div class="console-body" id="m4-console"></div>
+            </div>
+            <div class="code-box" id="m4-code" style="margin-top: 10px;">
+              <div class="code-line" data-line="1"><span class="ln">1</span>scanf(<span class="tok-str">"%d"</span>, &amp;age);                                <span class="tok-cm">// Chỉ lấy số, bỏ lại '\n'</span></div>
+              <div class="code-line" data-line="2"><span class="ln">2</span><span class="tok-type">int</span> ch; <span class="tok-kw">while</span> ((ch = getchar()) != <span class="tok-str">'\n'</span> &amp;&amp; ch != EOF); <span class="tok-cm">// Dọn an toàn</span></div>
+              <div class="code-line" data-line="3"><span class="ln">3</span>fgets(name, <span class="tok-kw">sizeof</span>(name), stdin);                <span class="tok-cm">// Đọc trọn dòng tên</span></div>
+              <div class="code-line" data-line="4"><span class="ln">4</span>printf(<span class="tok-str">"Tuoi: %d | Ten: %s"</span>, age, name);</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Định nghĩa &amp; Hình vẽ</span></div>
+            <ul class="nb-lines">
+              <li><code>scanf("%d", &amp;age)</code> chỉ đọc phần số và bỏ lại byte <code>0A ('\n')</code> trong <code>stdin</code> -> làm lệnh <code>fgets()</code> ngay sau bị trôi.</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-4-1"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+        </div>
+
+        <!-- NHIP 2 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Hiểu sâu về kiểu int của getchar(), bộ đệm dòng và nhập cùng dòng</div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Trong vòng dọn bộ đệm <code>int ch; while ((ch = getchar()) != '\n' &amp;&amp; ch != EOF);</code>, vì sao <code>ch</code> phải là <code>int</code> mà không phải <code>char</code>?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-4-1">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-4-1">
+              <p><strong>Đáp án:</strong> Vì <code>getchar()</code> cần trả về đủ 256 giá trị byte (<code>0x00..0xFF</code>) <strong>cộng thêm</strong> <code>EOF</code> (thường là <code>-1</code>). Nếu dùng <code>char</code> (1 byte):</p>
+              <p>- Khi <code>char</code> <strong>có dấu (signed)</strong>: byte hợp lệ <code>0xFF</code> mang giá trị <code>-1</code>, bị nhầm với <code>EOF</code> và dừng sớm.</p>
+              <p>- Khi <code>char</code> <strong>không dấu (unsigned)</strong>: giá trị chỉ từ <code>0..255</code>, <strong>không bao giờ bằng <code>-1</code></strong> nên vòng lặp chạy vô hạn khi gặp <code>EOF</code> (<em>Beej Ch.9.3</em>).</p>
+              <div class="mem-svg-slot" data-diagram="ans-4-1"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bộ nhớ / HĐH</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Vì sao khi gõ chữ trên bàn phím, chương trình C không nhận từng phím ngay mà phải đợi ta bấm phím Enter?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-4-2">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-4-2">
+              <p><strong>Đáp án:</strong> Terminal của hệ điều hành gom các phím vào <strong>bộ đệm dòng (line buffer)</strong> để ta còn bấm Backspace sửa lỗi. Chỉ khi bấm <strong>Enter</strong>, cả dòng mới được đẩy vào <code>stdin</code> cho chương trình C đọc.</p>
+              <table class="simple-table">
+                <thead><tr><th>Giai đoạn</th><th>Chuyện xảy ra</th></tr></thead>
+                <tbody>
+                  <tr><td>1. Đang gõ phím</td><td>Hệ điều hành giữ ký tự trong bộ đệm dòng (sửa được bằng Backspace).</td></tr>
+                  <tr><td>2. Bấm Enter</td><td>Toàn bộ dòng kèm <code>0A ('\n')</code> được đẩy vào <code>stdin</code> để <code>scanf/fgets</code> đọc.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-beh">Hành vi</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Nếu người dùng gõ <code>20 An</code> trên <strong>cùng một dòng</strong> rồi bấm Enter, lệnh <code>scanf("%d", &amp;age)</code> rồi <code>fgets(name, 30, stdin)</code> (không dọn) sẽ nhận gì?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="ans-4-3">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="ans-4-3">
+              <p><strong>Đáp án:</strong> <code>age = 20</code>, còn <code>fgets</code> nhận ngay phần còn lại từ dấu cách: <code>" An\n"</code> (có cả dấu cách <code>20</code> đứng đầu).</p>
+              <div class="mem-svg-slot" data-diagram="ans-4-3"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Ví dụ &amp; Lưu ý</span></div>
+            <div class="nb-code-inline">scanf("%d", &amp;age);
+int ch;
+// Dọn Enter an toàn
+while ((ch = getchar()) != '\n' &amp;&amp; ch != EOF);
+fgets(name, sizeof(name), stdin);</div>
+            <ul class="nb-lines" style="margin-top: 6px;">
+              <li>Luôn kiểm tra thêm <code>ch != EOF</code> (và dùng <code>int ch</code>) để tránh vòng lặp vô hạn khi kết thúc luồng nhập.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * HAM VE BO NHO THONG NHAT (renderMem & renderMemPair)
+     * - 1 hang = dung 1 byte (MEM_ROW_H = 28px), co chu >= 13px dong nhat o moi hinh.
+     * - Tu dong tinh chieu rong cot Nhan, khung Vung nho va khoang cach mui ten
+     *   de KHONG BAO GIO bi cat chu hay de chu.
+     * - Dai dia chi minh hoa thong nhat:
+     *   .rodata = 0x4000.. | stdin = 0x5000.. | Stack = 0x7F00..
+     * ========================================================================= */
+    var MEM_ROW_H = 28;
+    var MEM_ADDR_W = 68;
+    var MEM_VAL_W = 104;
+
+    function escXml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function hexByte(v) {
+      return v.toString(16).toUpperCase().padStart(2, '0');
+    }
+
+    function hexAddr(a) {
+      return '0x' + a.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function charRepr(code) {
+      if (code === 0) return "'\\0'";
+      if (code === 10) return "'\\n'";
+      if (code === 32) return "' '";
+      if (code >= 33 && code <= 126) return "'" + String.fromCharCode(code) + "'";
+      return '';
+    }
+
+    function estMonoWidth(str, fontSize) {
+      return Math.ceil(String(str || '').length * (fontSize * 0.63));
+    }
+
+    function estSansWidth(str, fontSize) {
+      return Math.ceil(String(str || '').length * (fontSize * 0.56));
+    }
+
+    function buildRegionGroup(cfg, ox, oy) {
+      var rows = cfg.rows || [];
+      var braces = cfg.braces || [];
+      var title = cfg.title || 'Bộ nhớ';
+      var base = typeof cfg.base === 'number' ? cfg.base : 0x7FF0;
+      var padX = 12;
+      var titleH = 28;
+      var headH = 22;
+
+      // Tu dong tinh chieu rong cot Nhan de khong bao gio bi cat chu
+      var maxLblW = 86;
+      for (var m = 0; m < rows.length; m++) {
+        var r0 = rows[m];
+        var tLbl = r0.label || '';
+        if (r0.active && r0.ptr) tLbl = (tLbl ? tLbl + ' ' : '') + '<- ' + r0.ptr;
+        var lw = estMonoWidth(tLbl, 13) + 14;
+        if (lw > maxLblW) maxLblW = lw;
+      }
+
+      var tblW = MEM_ADDR_W + MEM_VAL_W + maxLblW;
+      var titleMinW = estSansWidth(title, 14) + padX * 2 + 12;
+      var boxW = Math.max(tblW + padX * 2, titleMinW);
+
+      var tableX = ox + padX;
+      var tableY = oy + titleH + headH;
+      var tableH = rows.length * MEM_ROW_H;
+      var boxH = titleH + headH + tableH + 12;
+
+      var isRO = !!cfg.readOnly;
+      var frameStroke = isRO ? '#b91c1c' : '#8d8576';
+      var frameBg = isRO ? '#fffafa' : '#faf9f6';
+      var titleColor = isRO ? '#b91c1c' : '#181715';
+
+      var out = [];
+      out.push('<rect x="' + ox + '" y="' + oy + '" width="' + boxW + '" height="' + boxH + '" rx="5" fill="' + frameBg + '" stroke="' + frameStroke + '" stroke-width="1.4" />');
+      out.push('<text x="' + (ox + 12) + '" y="' + (oy + 19) + '" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="' + titleColor + '">' + escXml(title) + '</text>');
+
+      // Tieu de 3 cot (13px)
+      var hy = oy + titleH + 15;
+      out.push('<text x="' + (tableX + 2) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">Địa chỉ</text>');
+      out.push('<text x="' + (tableX + MEM_ADDR_W + 6) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">Giá trị</text>');
+      out.push('<text x="' + (tableX + MEM_ADDR_W + MEM_VAL_W + 8) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">Nhãn</text>');
+
+      // Tung hang 1 byte
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var ry = tableY + i * MEM_ROW_H;
+        var addr = typeof r.addr === 'number' ? r.addr : (base + i);
+        var kind = r.kind || (r.v === 0 ? 'null' : 'norm');
+
+        var fill = '#ffffff';
+        var stroke = '#c9c1b0';
+        var dash = '';
+        var valColor = '#181715';
+        var lblColor = '#3f3d38';
+        var opacity = r.dim ? ' opacity="0.45"' : '';
+
+        if (kind === 'null' || kind === 'err') {
+          fill = '#fef0f0';
+          stroke = '#b91c1c';
+          valColor = '#b91c1c';
+          lblColor = '#b91c1c';
+        } else if (kind === 'garbage') {
+          fill = '#f5f3ee';
+          stroke = '#8d8576';
+          dash = ' stroke-dasharray="4,3"';
+          valColor = '#66625a';
+          lblColor = '#66625a';
+        }
+
+        if (r.active) {
+          fill = (kind === 'null' || kind === 'err') ? '#fde2e2' : '#efece4';
+          stroke = '#181715';
+        }
+
+        out.push('<g' + opacity + '>');
+        out.push('<text x="' + (tableX + 2) + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">' + hexAddr(addr) + '</text>');
+
+        var vx = tableX + MEM_ADDR_W;
+        out.push('<rect x="' + vx + '" y="' + (ry + 2) + '" width="' + MEM_VAL_W + '" height="' + (MEM_ROW_H - 4) + '" rx="2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (r.active ? '2' : '1.2') + '"' + dash + ' />');
+
+        var hexTxt = (typeof r.hex === 'string') ? r.hex : (typeof r.v === 'number' && r.v >= 0 ? hexByte(r.v) : '??');
+        var chTxt = (typeof r.ch === 'string') ? r.ch : (typeof r.v === 'number' && r.v >= 0 ? charRepr(r.v) : '');
+        out.push('<text x="' + (vx + 8) + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + valColor + '">' + escXml(hexTxt) + '</text>');
+        if (chTxt) {
+          out.push('<text x="' + (vx + 44) + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="600" fill="' + valColor + '">' + escXml(chTxt) + '</text>');
+        }
+
+        var lx = vx + MEM_VAL_W + 8;
+        var lblTxt = r.label || '';
+        if (r.active && r.ptr) lblTxt = (lblTxt ? lblTxt + ' ' : '') + '<- ' + r.ptr;
+        out.push('<text x="' + lx + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="' + (r.active ? '700' : '500') + '" fill="' + (r.active ? '#181715' : lblColor) + '">' + escXml(lblTxt) + '</text>');
+        out.push('</g>');
+      }
+
+      // Dau ngoac gom nhieu byte ben phai (khong de nhau)
+      var maxBraceRight = ox + boxW;
+      var levelOffset = {};
+      for (var b0 = 0; b0 < braces.length; b0++) {
+        var br0 = braces[b0];
+        var lv0 = br0.level || 0;
+        var bw0 = estMonoWidth(br0.text, 13) + 28;
+        if (!levelOffset[lv0] || bw0 > levelOffset[lv0]) levelOffset[lv0] = bw0;
+      }
+
+      for (var b = 0; b < braces.length; b++) {
+        var br = braces[b];
+        var lv = br.level || 0;
+        var bx = ox + boxW + 10;
+        for (var k = 0; k < lv; k++) bx += (levelOffset[k] || 130);
+        var y1 = tableY + br.from * MEM_ROW_H + 5;
+        var y2 = tableY + (br.to + 1) * MEM_ROW_H - 5;
+        var ym = (y1 + y2) / 2;
+        var bCol = br.err ? '#b91c1c' : '#3f3d38';
+        out.push('<path d="M ' + bx + ' ' + y1 + ' L ' + (bx + 9) + ' ' + y1 + ' L ' + (bx + 9) + ' ' + y2 + ' L ' + bx + ' ' + y2 + '" fill="none" stroke="' + bCol + '" stroke-width="1.5" />');
+        out.push('<text x="' + (bx + 15) + '" y="' + (ym + 5) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + bCol + '">' + escXml(br.text) + '</text>');
+        var estEnd = bx + 18 + estMonoWidth(br.text, 13);
+        if (estEnd > maxBraceRight) maxBraceRight = estEnd;
+      }
+
+      return { svg: out.join(''), boxW: boxW, boxH: boxH, totalRight: maxBraceRight };
+    }
+
+    function renderMem(cfg) {
+      var res = buildRegionGroup(cfg, 6, 6);
+      var note = cfg.note || '(địa chỉ minh họa, tăng từ trên xuống)';
+      var noteW = estSansWidth(note, 13) + 24;
+      var w = Math.max(Math.ceil(res.totalRight + 14), Math.ceil(noteW), 340);
+      var h = res.boxH + 34;
+      return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + escXml(cfg.title || 'Sơ đồ bộ nhớ') + '">' +
+        res.svg +
+        '<text x="10" y="' + (h - 9) + '" font-family="Source Sans 3, sans-serif" font-size="13" fill="#66625a">' + escXml(note) + '</text>' +
+        '</svg>';
+    }
+
+    function renderMemPair(leftCfg, rightCfg, opts) {
+      opts = opts || {};
+      var gap = opts.arrowText ? Math.max(120, estMonoWidth(opts.arrowText, 13) + 38) : 26;
+      var left = buildRegionGroup(leftCfg, 6, 6);
+      var rx = Math.ceil(left.totalRight + gap);
+      var right = buildRegionGroup(rightCfg, rx, 6);
+
+      var midArrow = '';
+      if (opts.arrowText) {
+        var ax1 = Math.ceil(left.totalRight + 10);
+        var ax2 = rx - 10;
+        var ay = Math.min(left.boxH, right.boxH) / 2 + 16;
+        var aCol = opts.arrowErr ? '#b91c1c' : '#3f3d38';
+        midArrow =
+          '<line x1="' + ax1 + '" y1="' + ay + '" x2="' + (ax2 - 7) + '" y2="' + ay + '" stroke="' + aCol + '" stroke-width="1.8" />' +
+          '<polygon points="' + ax2 + ',' + ay + ' ' + (ax2 - 9) + ',' + (ay - 4.5) + ' ' + (ax2 - 9) + ',' + (ay + 4.5) + '" fill="' + aCol + '" />' +
+          '<text x="' + ((ax1 + ax2) / 2) + '" y="' + (ay - 9) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + aCol + '">' + escXml(opts.arrowText) + '</text>';
+      }
+
+      var note = opts.note || '(địa chỉ minh họa, tăng từ trên xuống)';
+      var noteW = estSansWidth(note, 13) + 24;
+      var w = Math.max(Math.ceil(right.totalRight + 14), Math.ceil(noteW));
+      var h = Math.max(left.boxH, right.boxH) + 34;
+      return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="So sánh bộ nhớ">' +
+        left.svg + midArrow + right.svg +
+        '<text x="10" y="' + (h - 9) + '" font-family="Source Sans 3, sans-serif" font-size="13" fill="#66625a">' + escXml(note) + '</text>' +
+        '</svg>';
+    }
+
+    function strToRows(str, totalLen, labelPrefix) {
+      var rows = [];
+      var len = typeof totalLen === 'number' ? totalLen : (str.length + 1);
+      for (var i = 0; i < len; i++) {
+        var code = i < str.length ? str.charCodeAt(i) : 0;
+        rows.push({
+          v: code,
+          label: labelPrefix ? (labelPrefix + '[' + i + ']') : '',
+          kind: code === 0 ? 'null' : 'norm'
+        });
+      }
+      return rows;
+    }
+
+    /* =========================================================================
+     * KHO DU LIEU TAT CA HINH BO NHO (GHI VO + DAP AN CAU HOI SAU)
+     * Dai dia chi thong nhat: .rodata = 0x40.., stdin = 0x50.., Stack = 0x7F..
+     * ========================================================================= */
+    function renderStaticDiagrams() {
+      var diagrams = {
+        'ans-0a-1': function () {
+          return renderMem({
+            title: "So sánh kích thước 'A' và \"A\"",
+            base: 0x7FE0,
+            rows: [
+              { v: 0x41, label: '' },
+              { v: 0x00, ch: '', kind: 'norm', label: '' },
+              { v: 0x00, ch: '', kind: 'norm', label: '' },
+              { v: 0x00, ch: '', kind: 'norm', label: '' },
+              { v: 0x41, label: '"A"[0]' },
+              { v: 0x00, label: '"A"[1]' }
+            ],
+            braces: [
+              { from: 0, to: 3, text: "int (4 byte) = 'A'" },
+              { from: 4, to: 5, text: 'char[2] (2 byte) = "A"' }
+            ],
+            note: '(địa chỉ minh họa; máy x86/ARM thường dùng little-endian: byte thấp đứng trước)'
+          });
+        },
+
+        'nb-0a-1': function () {
+          return renderMem({
+            title: 'Stack: char s[] = "Hi";',
+            base: 0x7FF0,
+            rows: strToRows('Hi', 3, 's'),
+            braces: [{ from: 0, to: 2, text: 'char s[3] (3 byte)' }]
+          });
+        },
+
+        'ans-0a-2': function () {
+          return renderMem({
+            title: 'Stack: biên dịch chốt sẵn char s[3]',
+            base: 0x7FF0,
+            rows: strToRows('Hi', 3, 's'),
+            braces: [{ from: 0, to: 2, text: 'Compile-time: 2 + 1 = 3 byte' }]
+          });
+        },
+
+        'ans-0a-3': function () {
+          return renderMemPair(
+            {
+              title: '.rodata (chỉ đọc)',
+              readOnly: true,
+              base: 0x4006,
+              rows: [
+                { v: 0x48, label: '' },
+                { v: 0x69, label: '' },
+                { v: 0x00, label: '' }
+              ]
+            },
+            {
+              title: 'Stack (sửa được)',
+              base: 0x7FF0,
+              rows: strToRows('Hi', 3, 's')
+            },
+            { arrowText: 'copy lúc chạy' }
+          );
+        },
+
+        'nb-0b-1': function () {
+          return renderMemPair(
+            {
+              title: 'Stack: sau scanf("%s", s)',
+              base: 0x7FD0,
+              rows: [
+                { v: 0x41, label: 's[0]' },
+                { v: 0x6E, label: 's[1]' },
+                { v: 0x00, label: 's[2]' }
+              ],
+              braces: [{ from: 0, to: 2, text: 'dừng ở dấu cách' }]
+            },
+            {
+              title: 'Stack: sau fgets(s, 8, stdin)',
+              base: 0x7FE0,
+              rows: [
+                { v: 0x41, label: 's[0]' },
+                { v: 0x6E, label: 's[1]' },
+                { v: 0x20, label: 's[2]' },
+                { v: 0x4C, label: 's[3]' },
+                { v: 0x65, label: 's[4]' },
+                { v: 0x0A, label: 's[5]' },
+                { v: 0x00, label: 's[6]' }
+              ],
+              braces: [{ from: 0, to: 6, text: 'lấy đủ "An Le\\n"' }]
+            },
+            { note: 'Gõ vào: "An Le" + Enter (địa chỉ minh họa, tăng từ trên xuống)' }
+          );
+        },
+
+        'ans-0b-1': function () {
+          return renderMem({
+            title: 'Stack: tràn name[5] khi gõ "Nguyen"',
+            base: 0x7FE0,
+            rows: [
+              { v: 0x4E, label: 'name[0]' },
+              { v: 0x67, label: 'name[1]' },
+              { v: 0x75, label: 'name[2]' },
+              { v: 0x79, label: 'name[3]' },
+              { v: 0x65, label: 'name[4]' },
+              { v: 0x6E, kind: 'err', label: '?? ghi đè' },
+              { v: 0x00, kind: 'err', label: '?? ghi đè' }
+            ],
+            braces: [
+              { from: 0, to: 4, text: 'name (5 byte)' },
+              { from: 5, to: 6, text: 'biến kế bên bị đè!', err: true }
+            ]
+          });
+        },
+
+        'ans-0b-2': function () {
+          return renderMemPair(
+            {
+              title: 'Stack: s[5] (nhận an toàn)',
+              base: 0x7FE0,
+              rows: [
+                { v: 0x4E, label: 's[0]' },
+                { v: 0x67, label: 's[1]' },
+                { v: 0x75, label: 's[2]' },
+                { v: 0x79, label: 's[3]' },
+                { v: 0x00, label: 's[4]' }
+              ]
+            },
+            {
+              title: 'Hàng đợi stdin (còn dư)',
+              base: 0x5004,
+              rows: [
+                { v: 0x65, label: 'in[4]' },
+                { v: 0x6E, label: 'in[5]' },
+                { v: 0x0A, kind: 'err', label: 'in[6]' }
+              ]
+            },
+            { note: 'fgets(s, 5, stdin) khi gõ "Nguyen" + Enter (địa chỉ minh họa)' }
+          );
+        },
+
+        'ans-1-1': function () {
+          var garb = [];
+          for (var i = 0; i < 8; i++) garb.push({ kind: 'garbage', hex: '??', ch: 'rác', label: 'b[' + i + ']' });
+          return renderMemPair(
+            {
+              title: 'Stack: char a[8] = "HELLO";',
+              base: 0x7FD0,
+              rows: strToRows('HELLO', 8, 'a')
+            },
+            {
+              title: 'Stack: char b[8]; (chưa gán)',
+              base: 0x7FD8,
+              rows: garb
+            },
+            { note: 'a tự điền 00 ở 3 byte cuối; b chứa rác chưa xác định (địa chỉ minh họa)' }
+          );
+        },
+
+        'nb-1-1': function () {
+          return renderMem({
+            title: 'Stack: char s[8] = "HELLO";',
+            base: 0x7FE0,
+            rows: strToRows('HELLO', 8, 's'),
+            braces: [
+              { from: 0, to: 4, text: 'strlen(s) = 5', level: 0 },
+              { from: 0, to: 7, text: 'sizeof(s) = 8', level: 1 }
+            ]
+          });
+        },
+
+        'ans-1-3': function () {
+          return renderMem({
+            title: 'File thực thi (.rodata): "HELLO"',
+            readOnly: true,
+            base: 0x4020,
+            rows: [
+              { v: 0x48, label: '' },
+              { v: 0x45, label: '' },
+              { v: 0x4C, label: '' },
+              { v: 0x4C, label: '' },
+              { v: 0x4F, label: '' },
+              { v: 0x00, label: 'byte 00!' }
+            ],
+            braces: [{ from: 0, to: 5, text: '6 byte trong file binary' }]
+          });
+        },
+
+        'ans-2-1': function () {
+          return renderMem({
+            title: 'Stack: char a[]="cat"; char b[]="cat";',
+            base: 0x7FF0,
+            rows: [
+              { v: 0x63, label: 'a[0]' },
+              { v: 0x61, label: 'a[1]' },
+              { v: 0x74, label: 'a[2]' },
+              { v: 0x00, label: 'a[3]' },
+              { v: 0x63, label: 'b[0]' },
+              { v: 0x61, label: 'b[1]' },
+              { v: 0x74, label: 'b[2]' },
+              { v: 0x00, label: 'b[3]' }
+            ],
+            braces: [
+              { from: 0, to: 3, text: 'a bắt đầu ở 0x7FF0' },
+              { from: 4, to: 7, text: 'b ở 0x7FF4 -> a != b' }
+            ]
+          });
+        },
+
+        'ans-2-2': function () {
+          return renderMemPair(
+            {
+              title: 'Stack (2 con trỏ)',
+              base: 0x7FE0,
+              rows: [
+                { hex: '0x4000', ch: '', label: 'p (char*)' },
+                { hex: '0x4000', ch: '', label: 'q (char*)' }
+              ]
+            },
+            {
+              title: '.rodata (có thể dùng chung)',
+              readOnly: true,
+              base: 0x4000,
+              rows: [
+                { v: 0x63, label: '' },
+                { v: 0x61, label: '' },
+                { v: 0x74, label: '' },
+                { v: 0x00, label: '' }
+              ]
+            },
+            { arrowText: 'cùng trỏ tới', note: 'Con trỏ p, q có thể cùng trỏ tới 1 bản "cat\\0" -> không dùng ==' }
+          );
+        },
+
+        'nb-2-1': function () {
+          return renderMemPair(
+            {
+              title: 'Stack: a = "cat"',
+              base: 0x7FE0,
+              rows: [
+                { v: 0x63, label: 'a[0]' },
+                { v: 0x61, label: 'a[1]' },
+                { v: 0x74, kind: 'err', label: 'a[2] (>)' },
+                { v: 0x00, label: 'a[3]' }
+              ]
+            },
+            {
+              title: 'Stack: b = "car"',
+              base: 0x7FE4,
+              rows: [
+                { v: 0x63, label: 'b[0]' },
+                { v: 0x61, label: 'b[1]' },
+                { v: 0x72, kind: 'err', label: 'b[2] (<)' },
+                { v: 0x00, label: 'b[3]' }
+              ]
+            },
+            { note: 'Khác nhau tại i = 2: 0x74 (\'t\') > 0x72 (\'r\') -> strcmp(a, b) > 0' }
+          );
+        },
+
+        'nb-3-1': function () {
+          return renderMemPair(
+            {
+              title: 'Trước: char s[] = "Hoc C";',
+              base: 0x7FE0,
+              rows: strToRows('Hoc C', 6, 's')
+            },
+            {
+              title: 'Sau: trừ 32 (0x20) chữ thường',
+              base: 0x7FE0,
+              rows: [
+                { v: 0x48, label: 's[0] giữ' },
+                { v: 0x4F, label: 's[1] -0x20' },
+                { v: 0x43, label: 's[2] -0x20' },
+                { v: 0x20, label: 's[3] giữ' },
+                { v: 0x43, label: 's[4] giữ' },
+                { v: 0x00, label: 's[5]' }
+              ]
+            }
+          );
+        },
+
+        'ans-3-1': function () {
+          return renderMemPair(
+            {
+              title: 'Stack: con trỏ s',
+              base: 0x7FE8,
+              rows: [
+                { hex: '0x4000', ch: '', label: 's (char*)' }
+              ]
+            },
+            {
+              title: '.rodata (CHỈ ĐỌC - CẤM GHI)',
+              readOnly: true,
+              base: 0x4000,
+              rows: [
+                { v: 0x48, label: '' },
+                { v: 0x6F, kind: 'err', label: "s[1]='O' -> CRASH" },
+                { v: 0x63, label: '' },
+                { v: 0x20, label: '' },
+                { v: 0x43, label: '' },
+                { v: 0x00, label: '' }
+              ]
+            },
+            { arrowText: 'trỏ tới', arrowErr: true }
+          );
+        },
+
+        'nb-4-1': function () {
+          return renderMem({
+            title: 'Hàng đợi stdin (20 + Enter + An + Enter)',
+            base: 0x5000,
+            rows: [
+              { v: 0x32, dim: true, label: 'in[0]' },
+              { v: 0x30, dim: true, label: 'in[1]' },
+              { v: 0x0A, kind: 'err', label: 'bị bỏ lại!' },
+              { v: 0x41, label: 'in[3]' },
+              { v: 0x6E, label: 'in[4]' },
+              { v: 0x0A, label: 'in[5]' }
+            ],
+            braces: [
+              { from: 0, to: 1, text: 'scanf("%d") đã đọc' },
+              { from: 2, to: 2, text: 'cần dọn byte này', err: true },
+              { from: 3, to: 5, text: 'fgets() đọc phần này' }
+            ]
+          });
+        },
+
+        'ans-4-1': function () {
+          return renderMem({
+            title: 'Stack: char (1 byte) vs int (4 byte) cho EOF = -1',
+            base: 0x7FC0,
+            rows: [
+              { v: 0xFF, ch: '', kind: 'err', label: 'signed char' },
+              { v: 0xFF, ch: '', kind: 'err', label: 'unsigned char' },
+              { v: 0xFF, ch: '', label: 'int (byte 0)' },
+              { v: 0xFF, ch: '', label: 'int (byte 1)' },
+              { v: 0xFF, ch: '', label: 'int (byte 2)' },
+              { v: 0xFF, ch: '', label: 'int (byte 3)' }
+            ],
+            braces: [
+              { from: 0, to: 0, text: 'nhầm 0xFF là EOF (-1)', err: true },
+              { from: 1, to: 1, text: '255 != -1 (lặp vô hạn)', err: true },
+              { from: 2, to: 5, text: 'int: tách bạch EOF (-1) & 0..255' }
+            ],
+            note: '(biểu diễn bù 2 của -1 là 0xFFFFFFFF; địa chỉ minh họa)'
+          });
+        },
+
+        'ans-4-3': function () {
+          return renderMem({
+            title: 'Hàng đợi stdin khi gõ "20 An" cùng 1 dòng',
+            base: 0x5000,
+            rows: [
+              { v: 0x32, label: 'in[0]' },
+              { v: 0x30, label: 'in[1]' },
+              { v: 0x20, label: 'in[2]' },
+              { v: 0x41, label: 'in[3]' },
+              { v: 0x6E, label: 'in[4]' },
+              { v: 0x0A, label: 'in[5]' }
+            ],
+            braces: [
+              { from: 0, to: 1, text: 'scanf("%d") -> 20' },
+              { from: 2, to: 5, text: 'fgets() -> " An\\n"' }
+            ]
+          });
+        }
+      };
+
+      var slots = document.querySelectorAll('[data-diagram]');
+      for (var i = 0; i < slots.length; i++) {
+        var key = slots[i].getAttribute('data-diagram');
+        if (diagrams[key]) {
+          slots[i].innerHTML = diagrams[key]();
+        }
+      }
+    }
+
+    function setCodeActive(boxId, lineNum) {
+      var lines = document.querySelectorAll('#' + boxId + ' .code-line');
+      for (var i = 0; i < lines.length; i++) {
+        lines[i].classList.toggle('active-line', Number(lines[i].getAttribute('data-line')) === lineNum);
+      }
+    }
+
+    function createStepper(prefix, buildStepsFn, renderStepFn) {
+      var steps = [];
+      var idx = 0;
+      var timer = null;
+
+      var btnPrev = document.getElementById(prefix + '-prev');
+      var btnNext = document.getElementById(prefix + '-next');
+      var btnAuto = document.getElementById(prefix + '-auto');
+      var btnReset = document.getElementById(prefix + '-reset');
+      var slider = document.getElementById(prefix + '-slider');
+      var badge = document.getElementById(prefix + '-step-badge');
+
+      function stop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+          if (btnAuto) btnAuto.textContent = 'Chạy tự động';
+        }
+      }
+
+      function paint() {
+        if (!steps.length) return;
+        idx = Math.max(0, Math.min(idx, steps.length - 1));
+        if (slider) {
+          slider.max = String(steps.length - 1);
+          slider.value = String(idx);
+        }
+        if (badge) badge.textContent = 'Bước ' + (idx + 1) + ' / ' + steps.length;
+        renderStepFn(steps[idx], idx === steps.length - 1);
+      }
+
+      function rebuild() {
+        stop();
+        steps = buildStepsFn();
+        idx = 0;
+        paint();
+      }
+
+      if (btnPrev) btnPrev.addEventListener('click', function () { stop(); if (idx > 0) { idx--; paint(); } });
+      if (btnNext) btnNext.addEventListener('click', function () { stop(); if (idx < steps.length - 1) { idx++; paint(); } });
+      if (btnReset) btnReset.addEventListener('click', function () { stop(); idx = 0; paint(); });
+      if (slider) slider.addEventListener('input', function () { stop(); idx = Number(this.value); paint(); });
+      if (btnAuto) btnAuto.addEventListener('click', function () {
+        if (timer) { stop(); return; }
+        if (idx >= steps.length - 1) idx = 0;
+        btnAuto.textContent = 'Tạm dừng';
+        timer = setInterval(function () {
+          if (idx < steps.length - 1) { idx++; paint(); }
+          else stop();
+        }, 900);
+      });
+
+      return { rebuild: rebuild, stop: stop };
+    }
+
+    function initMod0a() {
+      var data = {
+        auto: {
+          code: '<span class="tok-kw">#include</span> <span class="tok-str">&lt;stdio.h&gt;</span>\n<span class="tok-type">int</span> main(<span class="tok-type">void</span>) {\n    <span class="tok-type">char</span> s[] = <span class="tok-str">"Hi"</span>;\n    printf(<span class="tok-str">"%s\\n"</span>, s);\n}',
+          title: 'Stack: char s[] = "Hi";',
+          rows: strToRows('Hi', 3, 's'),
+          braces: [{ from: 0, to: 2, text: 'char s[3] (3 byte)' }],
+          out: 'Hi'
+        },
+        fixed: {
+          code: '<span class="tok-kw">#include</span> <span class="tok-str">&lt;stdio.h&gt;</span>\n<span class="tok-type">int</span> main(<span class="tok-type">void</span>) {\n    <span class="tok-type">char</span> s[<span class="tok-num">6</span>] = <span class="tok-str">"Hi"</span>;\n    printf(<span class="tok-str">"%s\\n"</span>, s);\n}',
+          title: 'Stack: char s[6] = "Hi";',
+          rows: strToRows('Hi', 6, 's'),
+          braces: [{ from: 0, to: 5, text: 'char s[6] (6 byte)' }],
+          out: 'Hi'
+        },
+        manual: {
+          code: '<span class="tok-kw">#include</span> <span class="tok-str">&lt;stdio.h&gt;</span>\n<span class="tok-type">int</span> main(<span class="tok-type">void</span>) {\n    <span class="tok-type">char</span> s[] = {<span class="tok-str">\'H\'</span>, <span class="tok-str">\'i\'</span>, <span class="tok-str">\'\\0\'</span>};\n    printf(<span class="tok-str">"%s\\n"</span>, s);\n}',
+          title: "Stack: char s[] = {'H','i','\\0'};",
+          rows: strToRows('Hi', 3, 's'),
+          braces: [{ from: 0, to: 2, text: 'char s[3] (3 byte)' }],
+          out: 'Hi'
+        }
+      };
+
+      function paintDecl(k) {
+        var d = data[k];
+        document.getElementById('m0a-code').innerHTML = d.code;
+        document.getElementById('m0a-console').innerHTML = '<span class="console-prompt">$ </span>' + d.out;
+        document.getElementById('m0a-mem-svg').innerHTML = renderMem({
+          title: d.title,
+          base: 0x7FF0,
+          rows: d.rows,
+          braces: d.braces
+        });
+      }
+
+      var btns = document.querySelectorAll('#m0a-decl-tabs .decl-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+          this.classList.add('active');
+          paintDecl(this.getAttribute('data-decl'));
+        });
+      }
+      paintDecl('auto');
+
+      var tryInp = document.getElementById('m0a-try-input');
+      var tryBtn = document.getElementById('m0a-try-run');
+      function runTry() {
+        var val = tryInp.value;
+        document.getElementById('m0a-try-size').textContent = 'Tổng số byte: ' + (val.length + 1) + ' (' + val.length + ' chữ + 1 byte \'\\0\')';
+        document.getElementById('m0a-try-out').innerHTML = '<span class="console-prompt">$ </span>Xin chao: ' + val.replace(/</g, '&lt;');
+      }
+      tryBtn.addEventListener('click', runTry);
+      tryInp.addEventListener('input', runTry);
+      runTry();
+    }
+
+    function initMod0b() {
+      var inp = document.getElementById('m0b-input');
+      function update() {
+        var val = inp.value || '';
+        var safeVal = val.replace(/</g, '&lt;');
+        var first = (val.trim().split(/\s+/)[0] || '').replace(/</g, '&lt;');
+        document.getElementById('m0b-out-scanf').innerHTML =
+          'Nhap ten: ' + safeVal + '\n' +
+          '<span class="console-prompt">Ket qua in ra: </span>' + first +
+          (val.indexOf(' ') !== -1 ? '\n<span class="console-err">(Da bi cat mat phan sau dau cach!)</span>' : '');
+        document.getElementById('m0b-out-fgets').innerHTML =
+          'Nhap ten: ' + safeVal + '\n' +
+          '<span class="console-prompt">Ket qua in ra: </span>' + safeVal;
+      }
+      inp.addEventListener('input', update);
+      update();
+    }
+
+    function initMod1() {
+      var inpStr = document.getElementById('m1-str');
+      var inpN = document.getElementById('m1-n');
+      var selEarly = document.getElementById('m1-early');
+      var warnBox = document.getElementById('m1-overflow-warn');
+
+      function buildSteps() {
+        var raw = inpStr.value;
+        var N = Math.max(4, Math.min(10, parseInt(inpN.value, 10) || 8));
+        var early = parseInt(selEarly.value, 10);
+
+        if (raw.length >= N) {
+          warnBox.classList.add('visible');
+          warnBox.textContent = 'Cảnh báo quy tắc N + 1: Chuỗi dài ' + raw.length + ' ký tự, vượt sức chứa ' + (N - 1) + ' ký tự của s[' + N + ']. Đã cắt còn "' + raw.slice(0, N - 1) + '" để chừa 1 byte cho \'\\0\'.';
+        } else {
+          warnBox.classList.remove('visible');
+        }
+
+        var clipped = raw.slice(0, N - 1);
+        var mem = [];
+        for (var k = 0; k < N; k++) mem.push(k < clipped.length ? clipped.charCodeAt(k) : 0);
+        if (early >= 0 && early < N) mem[early] = 0;
+
+        var printed = '';
+        for (var p = 0; p < N && mem[p] !== 0; p++) printed += String.fromCharCode(mem[p]);
+
+        var steps = [];
+        steps.push({
+          N: N, mem: mem, i: -1, len: 0, printed: printed, line: 1,
+          narr: 'Mảng char s[' + N + '] chiếm tổng cộng ' + N + ' byte nên sizeof(s) = ' + N + '.'
+        });
+
+        var i = 0, len = 0;
+        while (i < N) {
+          if (mem[i] === 0) {
+            steps.push({
+              N: N, mem: mem, i: i, len: len, printed: printed, line: 3,
+              narr: 'Chạm s[' + i + '] = 00 (\'\\0\') -> Biển báo dừng! Thoát vòng lặp ngay.'
+            });
+            break;
+          }
+          steps.push({
+            N: N, mem: mem, i: i, len: len, printed: printed, line: 3,
+            narr: 'Kiểm tra s[' + i + '] = ' + charRepr(mem[i]) + ' chưa phải \'\\0\' -> Đếm tiếp.'
+          });
+          len++;
+          steps.push({
+            N: N, mem: mem, i: i, len: len, printed: printed, line: 4,
+            narr: 'Tăng len = ' + len + ', chuẩn bị sang byte kế tiếp.'
+          });
+          i++;
+        }
+
+        steps.push({
+          N: N, mem: mem, i: i, len: len, printed: printed, line: 6,
+          narr: 'Chạy lệnh printf -> In ra chuỗi "' + printed + '", strlen = ' + len + ', sizeof = ' + N + '.'
+        });
+        return steps;
+      }
+
+      function renderStep(st, isLast) {
+        document.getElementById('m1-narr').textContent = st.narr;
+        var rows = [];
+        for (var k = 0; k < st.N; k++) {
+          rows.push({
+            v: st.mem[k],
+            label: 's[' + k + ']',
+            kind: st.mem[k] === 0 ? 'null' : 'norm',
+            active: k === st.i,
+            ptr: k === st.i ? 'i=' + st.i : ''
+          });
+        }
+        var braces = [{ from: 0, to: st.N - 1, text: 'sizeof(s) = ' + st.N + ' byte', level: st.len > 0 ? 1 : 0 }];
+        if (st.len > 0) {
+          braces.unshift({ from: 0, to: st.len - 1, text: 'len = ' + st.len, level: 0 });
+        }
+        document.getElementById('m1-mem-svg').innerHTML = renderMem({
+          title: 'Stack: char s[' + st.N + ']',
+          base: 0x7FE0,
+          rows: rows,
+          braces: braces
+        });
+
+        document.getElementById('m1-console').innerHTML = isLast
+          ? '<span class="console-prompt">$ </span>Chuoi: ' + st.printed.replace(/</g, '&lt;') + ' | strlen=' + st.len + ' | sizeof=' + st.N
+          : '<span class="console-muted">(Chưa chạy tới lệnh printf - bấm Bước tiếp hoặc Chạy tự động để xem kết quả)</span>';
+        setCodeActive('m1-code', st.line);
+      }
+
+      var ctrl = createStepper('m1', buildSteps, renderStep);
+      inpStr.addEventListener('input', ctrl.rebuild);
+      inpN.addEventListener('input', ctrl.rebuild);
+      selEarly.addEventListener('change', ctrl.rebuild);
+      ctrl.rebuild();
+      return ctrl;
+    }
+
+    function initMod2() {
+      var inpA = document.getElementById('m2-a');
+      var inpB = document.getElementById('m2-b');
+
+      function toBytes(s) {
+        var r = [];
+        for (var i = 0; i < s.length; i++) r.push(s.charCodeAt(i));
+        r.push(0);
+        return r;
+      }
+
+      function buildSteps() {
+        var ba = toBytes(inpA.value);
+        var bb = toBytes(inpB.value);
+        var steps = [];
+        var i = 0;
+
+        while (true) {
+          var ca = ba[i] !== undefined ? ba[i] : 0;
+          var cb = bb[i] !== undefined ? bb[i] : 0;
+          if (ca !== 0 && ca === cb) {
+            steps.push({
+              ba: ba, bb: bb, i: i, sign: 0, done: false, stopDiff: false, line: 2,
+              narr: 'Tại i = ' + i + ': ' + charRepr(ca) + ' bằng ' + charRepr(cb) + ' -> Đi tiếp byte sau.'
+            });
+            i++;
+          } else {
+            var sign = ca === cb ? 0 : (ca < cb ? -1 : 1);
+            var signTxt = sign === 0 ? 'bằng 0 (hai chuỗi giống nhau)' : (sign < 0 ? 'nhỏ hơn 0 (a < b)' : 'lớn hơn 0 (a > b)');
+            steps.push({
+              ba: ba, bb: bb, i: i, sign: sign, done: true, stopDiff: sign !== 0, line: 3,
+              narr: 'Dừng tại i = ' + i + ': 0x' + hexByte(ca) + ' (' + charRepr(ca) + ') vs 0x' + hexByte(cb) + ' (' + charRepr(cb) + ') -> strcmp trả về giá trị ' + signTxt + '.'
+            });
+            break;
+          }
+        }
+        return steps;
+      }
+
+      function renderStep(st) {
+        document.getElementById('m2-narr').textContent = st.narr;
+
+        function makeRows(arr, name) {
+          var rows = [];
+          for (var k = 0; k < arr.length; k++) {
+            var isErr = (k === st.i && st.stopDiff);
+            rows.push({
+              v: arr[k],
+              label: name + '[' + k + ']',
+              kind: isErr ? 'err' : (arr[k] === 0 ? 'null' : 'norm'),
+              active: k === st.i,
+              ptr: k === st.i ? 'i=' + st.i : ''
+            });
+          }
+          return rows;
+        }
+
+        document.getElementById('m2-mem-svg').innerHTML = renderMemPair(
+          { title: 'Stack: chuỗi a', base: 0x7FE0, rows: makeRows(st.ba, 'a') },
+          { title: 'Stack: chuỗi b', base: 0x7FF0, rows: makeRows(st.bb, 'b') }
+        );
+
+        var msg = st.sign === 0 ? 'Bang nhau (strcmp == 0)' : (st.sign < 0 ? 'a nho hon b (strcmp < 0)' : 'a lon hon b (strcmp > 0)');
+        document.getElementById('m2-console').innerHTML = st.done
+          ? '<span class="console-prompt">$ </span>' + msg
+          : '<span class="console-muted">(Đang đối chiếu tại i = ' + st.i + '...)</span>';
+        setCodeActive('m2-code', st.line);
+      }
+
+      var ctrl = createStepper('m2', buildSteps, renderStep);
+      inpA.addEventListener('input', ctrl.rebuild);
+      inpB.addEventListener('input', ctrl.rebuild);
+      var presets = document.querySelectorAll('[data-m2-a]');
+      for (var p = 0; p < presets.length; p++) {
+        presets[p].addEventListener('click', function () {
+          inpA.value = this.getAttribute('data-m2-a');
+          inpB.value = this.getAttribute('data-m2-b');
+          ctrl.rebuild();
+        });
+      }
+      ctrl.rebuild();
+      return ctrl;
+    }
+
+    function initMod3() {
+      var inp = document.getElementById('m3-str');
+
+      function buildSteps() {
+        var str = inp.value;
+        var mem = [];
+        for (var k = 0; k < str.length; k++) mem.push(str.charCodeAt(k));
+        mem.push(0);
+
+        var changedIdx = [];
+        var changed = 0;
+        var steps = [];
+
+        for (var i = 0; i < mem.length; i++) {
+          var c = mem[i];
+          if (c === 0) {
+            steps.push({
+              mem: mem.slice(), i: i, changed: changed, changedIdx: changedIdx.slice(), line: 5,
+              narr: 'Chạm 00 (\'\\0\') -> Kết thúc vòng lặp! Đã đổi ' + changed + ' chữ cái sang IN HOA.'
+            });
+            break;
+          }
+          var isLower = (c >= 97 && c <= 122);
+          steps.push({
+            mem: mem.slice(), i: i, changed: changed, changedIdx: changedIdx.slice(), line: 2,
+            narr: 'Xét s[' + i + '] = ' + charRepr(c) + ': ' + (isLower ? 'là chữ thường -> trừ 32 (0x20).' : 'không phải chữ thường -> giữ nguyên.')
+          });
+          if (isLower) {
+            mem[i] = c - 32;
+            changed++;
+            changedIdx.push(i);
+            steps.push({
+              mem: mem.slice(), i: i, changed: changed, changedIdx: changedIdx.slice(), line: 3,
+              narr: 'Đổi ' + charRepr(c) + ' (0x' + hexByte(c) + ') -> ' + charRepr(mem[i]) + ' (0x' + hexByte(mem[i]) + ').'
+            });
+          }
+        }
+        return steps;
+      }
+
+      function renderStep(st, isLast) {
+        document.getElementById('m3-narr').textContent = st.narr;
+        var curStr = '';
+        var rows = [];
+        for (var k = 0; k < st.mem.length; k++) {
+          if (k < st.mem.length - 1) curStr += String.fromCharCode(st.mem[k]);
+          var wasChanged = st.changedIdx.indexOf(k) !== -1;
+          rows.push({
+            v: st.mem[k],
+            label: 's[' + k + ']' + (wasChanged ? ' (đã đổi)' : ''),
+            kind: st.mem[k] === 0 ? 'null' : 'norm',
+            active: k === st.i,
+            ptr: k === st.i ? 'i=' + st.i : ''
+          });
+        }
+
+        document.getElementById('m3-mem-svg').innerHTML = renderMem({
+          title: 'Stack: char s[] (đã đổi ' + st.changed + ' ký tự)',
+          base: 0x7FE0,
+          rows: rows
+        });
+
+        document.getElementById('m3-console').innerHTML = isLast
+          ? '<span class="console-prompt">$ </span>' + curStr.replace(/</g, '&lt;')
+          : '<span class="console-muted">(Đang xử lý... hiện tại: "' + curStr.replace(/</g, '&lt;') + '")</span>';
+        setCodeActive('m3-code', st.line);
+      }
+
+      var ctrl = createStepper('m3', buildSteps, renderStep);
+      inp.addEventListener('input', ctrl.rebuild);
+      var presets = document.querySelectorAll('[data-m3-s]');
+      for (var p = 0; p < presets.length; p++) {
+        presets[p].addEventListener('click', function () {
+          inp.value = this.getAttribute('data-m3-s');
+          ctrl.rebuild();
+        });
+      }
+      ctrl.rebuild();
+      return ctrl;
+    }
+
+    function initMod4() {
+      var inpAge = document.getElementById('m4-age');
+      var inpName = document.getElementById('m4-name');
+      var selMode = document.getElementById('m4-mode');
+
+      function buildSteps() {
+        var ageStr = String(parseInt(inpAge.value, 10) || 20);
+        var nameStr = inpName.value || 'An';
+        var fix = selMode.value === 'fix';
+
+        var stdinBuf = [];
+        for (var i = 0; i < ageStr.length; i++) stdinBuf.push(ageStr.charCodeAt(i));
+        stdinBuf.push(10);
+        for (var j = 0; j < nameStr.length; j++) stdinBuf.push(nameStr.charCodeAt(j));
+        stdinBuf.push(10);
+
+        var nameSize = Math.max(6, nameStr.length + 2);
+        var emptyName = [];
+        for (var k = 0; k < nameSize; k++) emptyName.push(-1);
+
+        var steps = [];
+        steps.push({
+          stdin: stdinBuf, r: 0, age: '-', nameMem: emptyName.slice(), nameOut: '(chưa đọc)', line: 1,
+          narr: 'Hàng đợi stdin đang chứa: ' + ageStr + ', phím Enter (0A), rồi đến "' + nameStr + '".'
+        });
+
+        var r = ageStr.length;
+        steps.push({
+          stdin: stdinBuf, r: r, age: ageStr, nameMem: emptyName.slice(), nameOut: '(chưa đọc)', line: 1,
+          narr: 'scanf("%d") đã lấy số ' + ageStr + ' nhưng BỎ LẠI byte 0A (\'\\n\') nằm ngay đầu hàng đợi!'
+        });
+
+        if (fix) {
+          r++;
+          steps.push({
+            stdin: stdinBuf, r: r, age: ageStr, nameMem: emptyName.slice(), nameOut: '(chưa đọc)', line: 2,
+            narr: 'Vòng while ((ch = getchar()) != \'\\n\' && ch != EOF) đã dọn sạch byte 0A cũ.'
+          });
+        } else {
+          steps.push({
+            stdin: stdinBuf, r: r, age: ageStr, nameMem: emptyName.slice(), nameOut: '(chưa đọc)', line: 2,
+            narr: 'QUÊN DỌN: Byte 0A (\'\\n\') cũ vẫn nằm nguyên ở đầu hàng đợi!'
+          });
+        }
+
+        var nameMem = emptyName.slice();
+        var w = 0, readChars = '';
+        while (r < stdinBuf.length) {
+          var code = stdinBuf[r];
+          nameMem[w++] = code;
+          r++;
+          if (code === 10) break;
+          readChars += String.fromCharCode(code);
+        }
+        nameMem[w] = 0;
+
+        steps.push({
+          stdin: stdinBuf, r: r, age: ageStr, nameMem: nameMem, nameOut: readChars, line: 4,
+          narr: fix
+            ? 'fgets() đọc trọn "' + readChars + '" -> Kết quả in ra đầy đủ!'
+            : 'TRÔI LỆNH! fgets() chạm ngay 0A (\'\\n\') cũ nên dừng lập tức -> Tên bị trống!'
+        });
+        return steps;
+      }
+
+      function renderStep(st, isLast) {
+        document.getElementById('m4-narr').textContent = st.narr;
+
+        var inRows = [];
+        for (var i = 0; i < st.stdin.length; i++) {
+          inRows.push({
+            v: st.stdin[i],
+            label: 'in[' + i + ']',
+            kind: (st.stdin[i] === 10 && i >= st.r) ? 'err' : 'norm',
+            dim: i < st.r,
+            active: i === st.r,
+            ptr: i === st.r ? 'đọc' : ''
+          });
+        }
+
+        var nameRows = [];
+        for (var j = 0; j < st.nameMem.length; j++) {
+          var v = st.nameMem[j];
+          nameRows.push({
+            v: v,
+            hex: v < 0 ? '??' : undefined,
+            ch: v < 0 ? 'rác' : undefined,
+            kind: v < 0 ? 'garbage' : (v === 0 ? 'null' : 'norm'),
+            label: 'name[' + j + ']'
+          });
+        }
+
+        document.getElementById('m4-mem-svg').innerHTML = renderMemPair(
+          { title: 'Hàng đợi stdin (mờ = đã đọc)', base: 0x5000, rows: inRows },
+          { title: 'Stack: name[] nhận được', base: 0x7FE0, rows: nameRows }
+        );
+
+        var isBugFinal = (selMode.value === 'bug' && isLast);
+        document.getElementById('m4-console').innerHTML = isLast
+          ? '<span class="console-prompt">$ </span>Tuoi: ' + st.age + ' | Ten: ' +
+            (isBugFinal ? '<span class="console-err">(TRỐNG - BỊ TRÔI LỆNH!)</span>' : st.nameOut.replace(/</g, '&lt;'))
+          : '<span class="console-muted">(Chưa chạy tới lệnh printf...)</span>';
+        setCodeActive('m4-code', st.line);
+      }
+
+      var ctrl = createStepper('m4', buildSteps, renderStep);
+      inpAge.addEventListener('input', ctrl.rebuild);
+      inpName.addEventListener('input', ctrl.rebuild);
+      selMode.addEventListener('change', ctrl.rebuild);
+      ctrl.rebuild();
+      return ctrl;
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      renderStaticDiagrams();
+      initMod0a();
+      initMod0b();
+      var ctrls = {
+        mod1: initMod1(),
+        mod2: initMod2(),
+        mod3: initMod3(),
+        mod4: initMod4()
+      };
+
+      var navBtns = document.querySelectorAll('.module-nav-btn');
+      var sections = document.querySelectorAll('.module-section');
+      for (var i = 0; i < navBtns.length; i++) {
+        navBtns[i].addEventListener('click', function () {
+          var target = this.getAttribute('data-target');
+          Object.keys(ctrls).forEach(function (k) { ctrls[k].stop(); });
+          for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
+          for (var s = 0; s < sections.length; s++) sections[s].classList.remove('active');
+          this.classList.add('active');
+          var sec = document.getElementById(target);
+          if (sec) sec.classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      var fsScale = 1;
+      function applyScale() {
+        document.documentElement.style.setProperty('--fs-scale', String(fsScale));
+      }
+      document.getElementById('btn-font-dec').addEventListener('click', function () {
+        fsScale = Math.max(0.85, Math.round((fsScale - 0.1) * 100) / 100);
+        applyScale();
+      });
+      document.getElementById('btn-font-inc').addEventListener('click', function () {
+        fsScale = Math.min(1.35, Math.round((fsScale + 0.1) * 100) / 100);
+        applyScale();
+      });
+
+      var btnNb = document.getElementById('btn-notebook-mode');
+      if (btnNb) {
+        btnNb.addEventListener('click', function () {
+          var on = document.body.classList.toggle('notebook-only');
+          btnNb.classList.toggle('nb-active', on);
+          btnNb.textContent = on ? 'Quay lại chế độ học' : 'Chỉ hiện phần ghi vở';
+          if (on) {
+            Object.keys(ctrls).forEach(function (k) { ctrls[k].stop(); });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
+
+      var rBtns = document.querySelectorAll('[data-reveal]');
+      for (var r = 0; r < rBtns.length; r++) {
+        rBtns[r].addEventListener('click', function () {
+          var el = document.getElementById(this.getAttribute('data-reveal'));
+          if (!el) return;
+          var shown = el.classList.toggle('visible');
+          this.textContent = shown ? 'Ẩn đáp án' : 'Xem đáp án & hình minh họa';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
