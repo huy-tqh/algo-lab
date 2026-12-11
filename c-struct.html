@@ -405,6 +405,34 @@
       font-family: inherit;
     }
 
+    /* QUESTION CODE EXAMPLES (SIDE-BY-SIDE & COMPACT CARBON) */
+    .q-code-single { margin: 8px 0 11px; }
+    .q-code-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 8px 0 11px;
+    }
+    .q-code-grid .carbon-window,
+    .q-code-single .carbon-window { margin-top: 0; }
+    .carbon-window.carbon-compact .carbon-bar { padding: 7px 11px; }
+    .carbon-window.carbon-compact .carbon-lines { padding: 10px 7px 10px 9px; font-size: calc(var(--fs-code) * 0.92); line-height: 1.58; }
+    .carbon-window.carbon-compact .carbon-pre { padding: 10px 12px; font-size: calc(var(--fs-code) * 0.92); line-height: 1.58; }
+    .carbon-badge {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    .carbon-badge.cb-ok { background-color: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .carbon-badge.cb-err { background-color: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .carbon-badge.cb-warn { background-color: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    @media (max-width: 780px) {
+      .q-code-grid { grid-template-columns: 1fr; }
+    }
+
     /* CARBON ONE-DARK C SYNTAX TOKENS */
     .tok-cmt { color: #6c7a89; font-style: italic; }
     .tok-pre { color: #c678dd; font-weight: 600; }
@@ -846,6 +874,21 @@
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Nền tảng * Biên dịch</span><strong>Câu hỏi dự đoán 1</strong></div>
             <p class="deep-q-text">Khi mới viết định nghĩa <code>struct Student { int id; char *name; float gpa; };</code> ở đầu file (chưa tạo biến <code>sv1</code>), máy tính đã tốn bao nhiêu byte RAM?</p>
+            <div class="q-code-single">
+              <div class="nb-code-inline q-code-src" data-filename="q1_1_blueprint.c" data-badge="Chạy thử được" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+struct Student {
+  int id;
+  char *name;
+  float gpa;
+};
+
+int main(void) {
+  // Chua khai bao bien sv1 nao!
+  printf("Chi moi dinh nghia khuon mau\n");
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
               <button type="button" class="reveal-btn" data-reveal="sans-1-1">Xem đáp án</button>
@@ -858,6 +901,28 @@
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bản chất * Stack vs Mảng</span><strong>Câu hỏi dự đoán 2</strong></div>
             <p class="deep-q-text">Nếu lưu tên bằng mảng <code>char name[20];</code> thay vì con trỏ <code>char *name;</code>, thì sau khi đã khai báo <code>sv1</code>, viết <code>sv1.name = "Binh";</code> có biên dịch được không?</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Cách A: char name[20]" data-badge="Đoán kết quả?" data-badge-type="warn">#include &lt;stdio.h&gt;
+
+struct Student { char name[20]; };
+
+int main(void) {
+  struct Student sv1 = {"An"};
+  sv1.name = "Binh"; // Co bien dich duoc?
+  printf("%s\n", sv1.name);
+  return 0;
+}</div>
+              <div class="nb-code-inline q-code-src" data-filename="Cách B: char *name" data-badge="Chạy được" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+struct Student { char *name; };
+
+int main(void) {
+  struct Student sv1 = {"An"};
+  sv1.name = "Binh"; // Doi dia chi tro
+  printf("%s\n", sv1.name);
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Nhớ lại bài String trong C..." />
               <button type="button" class="reveal-btn" data-reveal="sans-1-2">Xem đáp án</button>
@@ -938,6 +1003,28 @@ sv1 = (struct Student){103, "Chi", 3.9f};        // Gán lại cả struct (Comp
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán 1</strong></div>
             <p class="deep-q-text">Khi viết <code>typedef struct { int d, m, y; } Date;</code> (bỏ trống tên sau từ khóa <code>struct</code>), thì <code>Date dob;</code> chạy tốt nhưng <code>struct Date dob;</code> lại bị gì?</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Cách A: Không ghi tên gốc" data-badge="Đoán kết quả?" data-badge-type="warn">#include &lt;stdio.h&gt;
+
+typedef struct { int d, m, y; } Date;
+
+int main(void) {
+  Date a = {15, 8, 2006};
+  struct Date b = {1, 9, 2006}; // Bi gi?
+  printf("%d %d\n", a.y, b.y);
+  return 0;
+}</div>
+              <div class="nb-code-inline q-code-src" data-filename="Cách B: Ghi đủ tên gốc" data-badge="Chạy được" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+typedef struct Date { int d, m, y; } Date;
+
+int main(void) {
+  Date a = {15, 8, 2006};
+  struct Date b = {1, 9, 2006}; // Chay OK!
+  printf("%d %d\n", a.y, b.y);
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
               <button type="button" class="reveal-btn" data-reveal="sans-2-1">Xem đáp án</button>
@@ -950,6 +1037,30 @@ sv1 = (struct Student){103, "Chi", 3.9f};        // Gán lại cả struct (Comp
           <div class="deep-q challenge">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Mở rộng * Cấu trúc dữ liệu</span><strong>Câu hỏi dự đoán 2</strong></div>
             <p class="deep-q-text">Khi muốn nối các sinh viên thành Danh sách liên kết: <code>typedef struct Node { Student data; struct Node *next; } Node;</code>. Tại sao bắt buộc phải viết <code>struct Node *next;</code> (có dấu <code>*</code> và từ khóa <code>struct</code>) thay vì <code>Node next;</code>?</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Cách A: Viết Node next;" data-badge="Đoán lỗi?" data-badge-type="err">#include &lt;stdio.h&gt;
+
+typedef struct Node {
+  int id;
+  Node next; // Thieu * va sai ten
+} Node;
+
+int main(void) {
+  printf("size = %zu\n", sizeof(Node));
+  return 0;
+}</div>
+              <div class="nb-code-inline q-code-src" data-filename="Cách B: struct Node *next;" data-badge="Chạy được" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+typedef struct Node {
+  int id;
+  struct Node *next; // Con tro 8 byte
+} Node;
+
+int main(void) {
+  printf("size = %zu\n", sizeof(Node));
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Nghĩ về kích thước sizeof và thời điểm tên Node ra đời..." />
               <button type="button" class="reveal-btn" data-reveal="sans-2-2">Xem đáp án</button>
@@ -1026,6 +1137,34 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch * Bẫy kinh điển</span><strong>Câu hỏi dự đoán 1</strong></div>
             <p class="deep-q-text">Trong hàm <code>void cong_diem(Student *s, float add)</code>, vì sao viết <code>*s.gpa += add;</code> lại <strong>báo lỗi biên dịch</strong>, còn <code>(*s).gpa</code> và <code>s-&gt;gpa</code> lại chạy đúng?</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Cách A: *s.gpa (Lỗi)" data-badge="Lỗi biên dịch" data-badge-type="err">#include &lt;stdio.h&gt;
+
+typedef struct { float gpa; } Student;
+
+void cong(Student *s, float add) {
+  *s.gpa += add; // Vi sao bao loi?
+}
+int main(void) {
+  Student sv = {3.4f};
+  cong(&amp;sv, 0.3f);
+  printf("%.2f\n", sv.gpa);
+  return 0;
+}</div>
+              <div class="nb-code-inline q-code-src" data-filename="Cách B: s-&gt;gpa (Đúng)" data-badge="Chạy được" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+typedef struct { float gpa; } Student;
+
+void cong(Student *s, float add) {
+  s-&gt;gpa += add; // Giong (*s).gpa += add
+}
+int main(void) {
+  Student sv = {3.4f};
+  cong(&amp;sv, 0.3f);
+  printf("%.2f\n", sv.gpa);
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Gợi ý: Toán tử nào ưu tiên cao hơn giữa . và * ?" />
               <button type="button" class="reveal-btn" data-reveal="sans-3-1">Xem đáp án</button>
@@ -1038,6 +1177,34 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Thiết kế * const &amp; Vùng nhớ trả về</span><strong>Câu hỏi dự đoán 2</strong></div>
             <p class="deep-q-text">Hàm <code>in_ho_so(const Student *s)</code> chỉ đọc chứ không sửa gì, tại sao vẫn nên truyền con trỏ <code>const Student *s</code> thay vì truyền thẳng <code>Student s</code>? Và nếu muốn tạo 1 sinh viên trong hàm rồi trả về, chọn <code>return sv;</code> hay <code>return &amp;sv;</code>?</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Cách A: return &amp;sv;" data-badge="Nguy hiểm!" data-badge-type="err">#include &lt;stdio.h&gt;
+
+typedef struct { float gpa; } Student;
+
+Student *tao_sai(void) {
+  Student sv = {3.6f};
+  return &amp;sv; // Tra dia chi bien cuc bo!
+}
+int main(void) {
+  Student *p = tao_sai();
+  printf("%.2f\n", p-&gt;gpa);
+  return 0;
+}</div>
+              <div class="nb-code-inline q-code-src" data-filename="Cách B: return sv;" data-badge="An toàn" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+typedef struct { float gpa; } Student;
+
+Student tao_dung(void) {
+  Student sv = {3.6f};
+  return sv; // Tra ban sao - hop le!
+}
+int main(void) {
+  Student sv = tao_dung();
+  printf("%.2f\n", sv.gpa);
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Nghĩ về tốc độ copy và vùng nhớ Stack..." />
               <button type="button" class="reveal-btn" data-reveal="sans-3-2">Xem đáp án</button>
@@ -1096,6 +1263,20 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Con trỏ * Bản chất</span><strong>Câu hỏi dự đoán 1</strong></div>
             <p class="deep-q-text">Cho mảng <code>Student lop[3]</code> với <code>sizeof(Student) == 24</code> byte, bắt đầu tại địa chỉ <code>0x7FA0</code>. Nếu <code>Student *p = lop;</code> thì sau lệnh <code>p++;</code>, con trỏ <code>p</code> nhảy sang địa chỉ nào?</p>
+            <div class="q-code-single">
+              <div class="nb-code-inline q-code-src" data-filename="q4_1_ptr_step.c" data-badge="Copy chạy thử" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+typedef struct { int id; char *name; float gpa; } Student;
+
+int main(void) {
+  Student lop[2] = {{101, "An", 3.4f}, {102, "Binh", 3.8f}};
+  Student *p = lop;
+  printf("sizeof = %zu | truoc p++: %p (%s)\n", sizeof(Student), (void *)p, p-&gt;name);
+  p++; // Dia chi tang them bao nhieu byte?
+  printf("sau p++      : %p (%s)\n", (void *)p, p-&gt;name);
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="0x7FA1 hay 0x7FB8?" />
               <button type="button" class="reveal-btn" data-reveal="sans-4-1">Xem đáp án</button>
@@ -1108,6 +1289,32 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           <div class="deep-q challenge">
             <div class="deep-q-top"><span class="lvl-tag lvl-bin">Bản chất sâu * 3 cái bẫy</span><strong>Câu hỏi dự đoán 2</strong></div>
             <p class="deep-q-text">Trong C viết <code>if (sv1 == sv2)</code> sẽ lỗi biên dịch. Nếu ai đó "lách luật" bằng <code>memcmp(&amp;sv1, &amp;sv2, sizeof(Student)) == 0</code> thì có <strong>3 cái bẫy ngầm</strong> nào làm kết quả sai?</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Cách A: Dùng memcmp" data-badge="Bẫy ngầm!" data-badge-type="warn">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct { int id; char *name; } Student;
+
+int main(void) {
+  char t1[] = "An", t2[] = "An";
+  Student a = {101, t1}, b = {101, t2};
+  printf("memcmp == 0? %d\n",
+         memcmp(&amp;a, &amp;b, sizeof(Student)) == 0);
+  return 0;
+}</div>
+              <div class="nb-code-inline q-code-src" data-filename="Cách B: So từng trường" data-badge="Chuẩn" data-badge-type="ok">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct { int id; char *name; } Student;
+
+int main(void) {
+  char t1[] = "An", t2[] = "An";
+  Student a = {101, t1}, b = {101, t2};
+  int ok = (a.id == b.id &amp;&amp; strcmp(a.name, b.name) == 0);
+  printf("so tung truong? %d\n", ok);
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Gợi ý: byte đệm rác, trường char *, và số thực -0.0..." />
               <button type="button" class="reveal-btn" data-reveal="sans-4-2">Xem đáp án</button>
@@ -1166,6 +1373,18 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Phần cứng * Bản chất</span><strong>Câu hỏi dự đoán 1</strong></div>
             <p class="deep-q-text">Trong cách xếp gọn <code>{ double gpa; char rank; char active; }</code>, 3 trường chỉ chiếm offset 0..9 (10 byte). Vì sao trình biên dịch vẫn chèn thêm <strong>6 byte đệm ở cuối (trailing padding)</strong> thành 16 byte?</p>
+            <div class="q-code-single">
+              <div class="nb-code-inline q-code-src" data-filename="q5_1_trailing_pad.c" data-badge="Copy chạy thử" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+struct StudentOpt { double gpa; char rank; char active; };
+
+int main(void) {
+  struct StudentOpt lop[2];
+  printf("sizeof = %zu byte (du lieu that chi 10B!)\n", sizeof(struct StudentOpt));
+  printf("lop[1] - lop[0] = %td byte\n", (char *)&amp;lop[1] - (char *)&amp;lop[0]);
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Gợi ý: Nghĩ xem lop[1].gpa bắt đầu ở đâu trong mảng lop[1000000]..." />
               <button type="button" class="reveal-btn" data-reveal="sans-5-1">Xem đáp án</button>
@@ -1178,6 +1397,32 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           <div class="deep-q challenge">
             <div class="deep-q-top"><span class="lvl-tag lvl-bin">Thử thách * Hệ thống nhúng</span><strong>Câu hỏi dự đoán 2</strong></div>
             <p class="deep-q-text">GCC có thuộc tính <code>__attribute__((packed))</code> để xóa sạch padding (ép về đúng 10 byte). Vì sao trong lập trình thường ngày ta <strong>không nên</strong> gắn <code>packed</code> vào mọi struct?</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Cách A: Chuẩn (16 byte)" data-badge="Khuyên dùng" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+struct Normal {
+  double gpa;
+  char rank;
+  char active;
+};
+
+int main(void) {
+  printf("Normal = %zu byte\n", sizeof(struct Normal));
+  return 0;
+}</div>
+              <div class="nb-code-inline q-code-src" data-filename="Cách B: Ép packed (10 byte)" data-badge="Cẩn thận!" data-badge-type="warn">#include &lt;stdio.h&gt;
+
+struct __attribute__((packed)) Packed {
+  double gpa;
+  char rank;
+  char active;
+};
+
+int main(void) {
+  printf("Packed = %zu byte\n", sizeof(struct Packed));
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Suy nghĩ về tốc độ CPU khi đọc dữ liệu lệch ranh giới bộ nhớ..." />
               <button type="button" class="reveal-btn" data-reveal="sans-5-2">Xem đáp án</button>
@@ -1234,6 +1479,18 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch * Bản chất Bit</span><strong>Câu hỏi dự đoán 1</strong></div>
             <p class="deep-q-text">Với cờ học vụ <code>struct Status { unsigned int paid : 1; unsigned int scholar : 1; unsigned int warn : 2; };</code>, tại sao trình biên dịch <strong>cấm</strong> lấy địa chỉ <code>&amp;st.paid</code> và cấm <code>sizeof(st.paid)</code>?</p>
+            <div class="q-code-single">
+              <div class="nb-code-inline q-code-src" data-filename="q6_1_bitfield_err.c" data-badge="Lỗi biên dịch" data-badge-type="err">#include &lt;stdio.h&gt;
+
+struct Status { unsigned int paid : 1; unsigned int warn : 2; };
+
+int main(void) {
+  struct Status st = {1, 2};
+  printf("sizeof(st) = %zu\n", sizeof(st));
+  printf("%p\n", (void *)&amp;st.paid); // Vi sao bao loi?
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Đơn vị đánh địa chỉ nhỏ nhất của RAM là gì?" />
               <button type="button" class="reveal-btn" data-reveal="sans-6-1">Xem đáp án</button>
@@ -1246,6 +1503,31 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">An toàn * Tagged Union</span><strong>Câu hỏi dự đoán 2</strong></div>
             <p class="deep-q-text">Trong <code>union GradeVal { float score; char letter; };</code>, mọi trường nằm chung ở <strong>offset 0</strong>. Vì sao ngoài đời thực người ta hiếm khi dùng <code>union</code> trần trụi mà luôn bọc nó trong một <code>struct</code> có thêm trường <code>enum tag</code>?</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Cách A: Union trần" data-badge="Dễ đọc nhầm" data-badge-type="warn">#include &lt;stdio.h&gt;
+
+union GradeVal { float score; char letter; };
+
+int main(void) {
+  union GradeVal g = {.score = 8.75f};
+  // Ghi score nhung doc nham letter!
+  printf("doc nham = %d\n", g.letter);
+  return 0;
+}</div>
+              <div class="nb-code-inline q-code-src" data-filename="Cách B: Tagged Union" data-badge="An toàn" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+enum Kind { SCORE, LETTER };
+typedef struct {
+  enum Kind tag;
+  union { float score; char letter; } val;
+} Grade;
+
+int main(void) {
+  Grade g = {SCORE, {.score = 8.75f}};
+  if (g.tag == SCORE) printf("%.2f\n", g.val.score);
+  return 0;
+}</div>
+            </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Điều gì xảy ra nếu ghi score rồi đọc nhầm letter?" />
               <button type="button" class="reveal-btn" data-reveal="sans-6-2">Xem đáp án</button>
@@ -2360,7 +2642,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     var LAB_INSTANCES = {};
 
     function highlightCCode(src) {
-      var tokenRe = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma)\b(?:\s*<[^>]+>)?)|\b(struct|typedef|union|enum|const|static|extern|return|if|else|for|while|do|switch|case|break|continue|sizeof|alignof|_Alignof|offsetof|NULL)\b|\b(int|float|double|char|void|unsigned|signed|long|short|size_t|Student|Date|Node|Grade|GradeVal|GradeKind|AcademicFlags|Flags|Status|Transcript|StudentBad|StudentOpt|Bad4|Opt4)\b|\b([A-Za-z_]\w*)(?=\s*\()|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[fFuUlL]*)\b|(->|==|!=|<=|>=|&&|\|\||\+=|-=|\+\+|--)/gm;
+      var tokenRe = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma)\b(?:\s*<[^>]+>)?)|\b(struct|typedef|union|enum|const|static|extern|return|if|else|for|while|do|switch|case|break|continue|sizeof|alignof|_Alignof|offsetof|NULL)\b|\b(int|float|double|char|void|unsigned|signed|long|short|size_t|Student|Date|Node|Grade|GradeVal|GradeKind|AcademicFlags|Flags|Status|Transcript|StudentBad|StudentOpt|Bad4|Opt4|Normal|Packed|Kind)\b|\b([A-Za-z_]\w*)(?=\s*\()|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[fFuUlL]*)\b|(->|==|!=|<=|>=|&&|\|\||\+=|-=|\+\+|--)/gm;
       var out = '', last = 0, m;
       while ((m = tokenRe.exec(src)) !== null) {
         if (m.index > last) out += escXml(src.slice(last, m.index));
@@ -2392,15 +2674,20 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
         var lineCount = raw.split('\n').length;
         var nums = [];
         for (var i = 1; i <= lineCount; i++) nums.push(i);
+        var isQ = el.classList.contains('q-code-src');
         var title = el.getAttribute('data-filename') || titles[idx] || ('snippet_' + (idx + 1) + '.c');
-        idx++;
+        if (!isQ) idx++;
+        var badgeText = el.getAttribute('data-badge') || '';
+        var badgeType = el.getAttribute('data-badge-type') || 'ok';
+        var badgeHtml = badgeText ? ('<span class="carbon-badge cb-' + escXml(badgeType) + '">' + escXml(badgeText) + '</span>') : '';
         var wrap = document.createElement('div');
-        wrap.className = 'carbon-window';
+        wrap.className = 'carbon-window' + (isQ ? ' carbon-compact' : '');
         wrap.innerHTML =
           '<div class="carbon-bar">' +
             '<div class="carbon-bar-left">' +
               '<span class="carbon-dots" aria-hidden="true"><span class="carbon-dot dot-red"></span><span class="carbon-dot dot-yellow"></span><span class="carbon-dot dot-green"></span></span>' +
               '<span class="carbon-title">' + escXml(title) + '</span>' +
+              badgeHtml +
             '</div>' +
             '<button type="button" class="carbon-copy-btn">Sao chép</button>' +
           '</div>' +
