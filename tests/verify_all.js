@@ -5,6 +5,7 @@ const root = path.resolve(__dirname, "..");
 const portalHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const html = fs.readFileSync(path.join(root, "dsa.html"), "utf8");
 const cStringHtml = fs.readFileSync(path.join(root, "c-string.html"), "utf8");
+const cStructHtml = fs.readFileSync(path.join(root, "c-struct.html"), "utf8");
 const agentsMd = fs.existsSync(path.join(root, "AGENTS.md"))
   ? fs.readFileSync(path.join(root, "AGENTS.md"), "utf8")
   : "";
@@ -16,16 +17,84 @@ function assert(cond, msg) {
   }
 }
 
-// 0. Portal and c-string integrity checks
+// 0. Portal, c-string, and c-struct integrity checks
 assert(
-  portalHtml.includes('href="./dsa.html"') && portalHtml.includes('href="./c-string.html"'),
-  "Portal index.html must link to both ./dsa.html and ./c-string.html."
+  portalHtml.includes('href="./dsa.html"') &&
+    portalHtml.includes('href="./c-string.html"') &&
+    portalHtml.includes('href="./c-struct.html"'),
+  "Portal index.html must link to ./dsa.html, ./c-string.html, and ./c-struct.html."
 );
 assert(!portalHtml.includes("\u2014"), "index.html must not contain emdash (\u2014). Use hyphen (-).");
 assert(!/Be Vietnam Pro|JetBrains Mono/i.test(portalHtml), "index.html must not use AI default fonts.");
 assert(cStringHtml.includes("Học String trong C"), "c-string.html must exist and contain the C String lesson.");
 const cStringScripts = [...cStringHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
 new Function(cStringScripts);
+
+assert(cStructHtml.includes("Học Struct trong C"), "c-struct.html must exist and contain the C Struct lesson.");
+assert(!cStructHtml.includes("\u2014"), "c-struct.html must not contain emdash (\u2014). Use hyphen (-).");
+assert(!/Be Vietnam Pro|JetBrains Mono/i.test(cStructHtml), "c-struct.html must not use AI default fonts.");
+const cStructScripts = [...cStructHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+new Function(cStructScripts);
+
+// Test CStructEngine compiler & runner inside c-struct.html
+const noop = () => {};
+const mockEl = () => ({
+  classList: { toggle: noop, add: noop, remove: noop, contains: () => false },
+  style: {},
+  addEventListener: noop,
+  setAttribute: noop,
+  getAttribute: () => "",
+  querySelectorAll: () => [],
+  querySelector: () => null,
+  insertAdjacentHTML: noop,
+  scrollIntoView: noop,
+  innerHTML: "",
+  textContent: "",
+  value: "",
+  clientWidth: 360,
+  scrollWidth: 300,
+});
+const mockDoc = {
+  readyState: "loading",
+  documentElement: { style: { setProperty: noop } },
+  body: { classList: { toggle: noop } },
+  addEventListener: noop,
+  getElementById: () => mockEl(),
+  querySelectorAll: () => [],
+  querySelector: () => null,
+  createElement: () => mockEl(),
+  head: { appendChild: noop },
+};
+const structRunner = new Function(
+  "window",
+  "document",
+  cStructScripts + "\nreturn { LAB_PRESETS, parseCProgram, executeCProgram, computeStructLayout };"
+);
+const sCtx = structRunner({ scrollTo: noop, addEventListener: noop }, mockDoc);
+
+Object.keys(sCtx.LAB_PRESETS).forEach((k) => {
+  const preset = sCtx.LAB_PRESETS[k];
+  const parsed = sCtx.parseCProgram(preset.code, preset.filename);
+  assert(parsed.ok, `c-struct ${k} failed to compile: ${parsed.errors.join("; ")}`);
+  const out = sCtx.executeCProgram(parsed);
+  assert(out && out.trim().length > 0, `c-struct ${k} produced empty output.`);
+});
+
+// Verify padding calculation (Beej Ch 20.5)
+const badLay = sCtx.computeStructLayout([
+  { type: "int", name: "a" },
+  { type: "char", name: "b" },
+  { type: "int", name: "c" },
+  { type: "char", name: "d" },
+], {});
+assert(badLay.totalSize === 16 && badLay.padBytes === 6, `Expected 16B/6B padding, got ${badLay.totalSize}/${badLay.padBytes}`);
+
+// Verify compiler catches classic struct mistakes
+const errPtrDot = sCtx.parseCProgram("typedef struct { int age; } T; void f(T *t) { *t.age = 1; } int main(void) { return 0; }", "t.c");
+assert(!errPtrDot.ok, "Compiler must reject *t.age precedence error.");
+
+const errEq = sCtx.parseCProgram("typedef struct { int x; } P; int main(void) { P a = {1}; P b = {1}; if (a == b) { return 1; } return 0; }", "p.c");
+assert(!errEq.ok, "Compiler must reject direct struct comparison a == b.");
 
 // 1. No emdash anywhere
 assert(!html.includes("\u2014"), "dsa.html must not contain emdash (\u2014). Use hyphen (-).");
@@ -104,36 +173,8 @@ const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .join("\n");
 new Function(scripts);
 
-// Extract main script (third <script> block) and run logic checks in a minimal DOM mock
 const allScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 const mainScript = allScripts[allScripts.length - 1][1];
-const noop = () => {};
-const mockEl = () => ({
-  classList: { toggle: noop, add: noop, remove: noop, contains: () => false },
-  style: {},
-  addEventListener: noop,
-  setAttribute: noop,
-  getAttribute: () => "",
-  querySelectorAll: () => [],
-  querySelector: () => null,
-  insertAdjacentHTML: noop,
-  scrollIntoView: noop,
-  innerHTML: "",
-  textContent: "",
-  value: "",
-  clientWidth: 360,
-  scrollWidth: 300,
-});
-const mockDoc = {
-  readyState: "loading",
-  body: { classList: { toggle: noop } },
-  addEventListener: noop,
-  getElementById: () => mockEl(),
-  querySelectorAll: () => [],
-  querySelector: () => null,
-  createElement: () => mockEl(),
-  head: { appendChild: noop },
-};
 const runner = new Function(
   "window",
   "document",

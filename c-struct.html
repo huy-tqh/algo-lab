@@ -1,0 +1,3447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học Struct trong C - Trực quan Bộ nhớ, Thực hành Terminal &amp; Ghi vở</title>
+
+  <!-- Google Fonts: Lora (Tiêu đề), Source Sans 3 (Nội dung), Source Code Pro (Mã & Bộ nhớ) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Source+Code+Pro:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+     * EDITORIAL LIGHT THEME - 5-STEP TYPE SCALE (13/14/16/22/28px)
+     * KHUON BO NHO THONG NHAT: 1 hang = 1 byte, 3 cot (Dia chi | Gia tri | Nhan)
+     * Dai dia chi minh hoa: .rodata = 0x40.., Stack main = 0x7F.., Stack ham = 0x7E..
+     * ========================================================================= */
+    :root {
+      --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Source Sans 3', 'Segoe UI', Tahoma, sans-serif;
+      --font-mono: 'Source Code Pro', Consolas, 'Courier New', monospace;
+
+      --fs-scale: 1;
+      --fs-xs: calc(13px * var(--fs-scale));
+      --fs-code: calc(14px * var(--fs-scale));
+      --fs-body: calc(16px * var(--fs-scale));
+      --fs-h2: calc(22px * var(--fs-scale));
+      --fs-h1: calc(28px * var(--fs-scale));
+
+      --bg-paper: #f6f4ef;
+      --surface-main: #ffffff;
+      --surface-subtle: #efece4;
+      --surface-code: #faf9f6;
+      --console-bg: #1e2227;
+      --console-ink: #e9edf2;
+      --console-prompt: #7dd3a8;
+      --console-muted: #98a2b3;
+      --console-warn: #fbbf24;
+      --console-err: #fca5a5;
+
+      --ink-primary: #181715;
+      --ink-secondary: #3f3d38;
+      --ink-muted: #66625a;
+      --ink-inverse: #ffffff;
+
+      --border-light: #dfd9cc;
+      --border-mid: #c9c1b0;
+      --border-strong: #8d8576;
+
+      --accent-ink: #164e9e;
+      --accent-bg: #eaf1fb;
+      --accent-line: #6d98d6;
+
+      --pad-ink: #9a5204;
+      --pad-bg: #fdf3e4;
+      --pad-line: #d99b43;
+
+      --err-ink: #b91c1c;
+      --err-bg: #fef0f0;
+      --err-line: #e99a9a;
+
+      --nb-ink: #0f5c52;
+      --nb-bg: #f4faf8;
+
+      --lvl-beh-bg: #eef4fc;
+      --lvl-beh-ink: #164e9e;
+      --lvl-cmp-bg: #fdf3e4;
+      --lvl-cmp-ink: #9a5204;
+      --lvl-mem-bg: #f6effa;
+      --lvl-mem-ink: #6b21a8;
+      --lvl-bin-bg: #fef0f0;
+      --lvl-bin-ink: #b91c1c;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: var(--fs-body);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      line-height: 1.6;
+      color: var(--ink-primary);
+      background-color: var(--bg-paper);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--accent-ink);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .page-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+    }
+
+    /* =========================================================================
+     * HEADER, QUY UOC BO NHO & THANH DIEU HUONG
+     * ========================================================================= */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--ink-primary);
+    }
+
+    .back-link {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--accent-ink);
+      text-decoration: none;
+      margin-bottom: 6px;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .header-title h1 {
+      font-family: var(--font-serif);
+      font-size: var(--fs-h1);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .header-subtitle {
+      font-size: var(--fs-body);
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      background-color: var(--surface-main);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+      border-radius: 5px;
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover { background-color: var(--surface-subtle); color: var(--ink-primary); }
+    .tool-btn.nb-active { background-color: var(--nb-ink); color: var(--ink-inverse); border-color: var(--nb-ink); }
+
+    .font-ctrl-group {
+      display: inline-flex;
+      border: 1px solid var(--border-mid);
+      border-radius: 5px;
+      overflow: hidden;
+      background-color: var(--surface-main);
+    }
+
+    .font-ctrl-btn {
+      background-color: transparent;
+      color: var(--ink-secondary);
+      border: none;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .font-ctrl-btn:first-child { border-right: 1px solid var(--border-light); }
+    .font-ctrl-btn:hover { background-color: var(--surface-subtle); color: var(--ink-primary); }
+
+    .mem-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      margin-top: 12px;
+      padding: 9px 12px;
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      font-size: var(--fs-xs);
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      vertical-align: middle;
+    }
+
+    .swatch-norm { background-color: #ffffff; border: 1.5px solid #8d8576; }
+    .swatch-pad { background-color: #fdf3e4; border: 1.5px dashed #9a5204; }
+    .swatch-ptr { background-color: #eaf1fb; border: 1.5px solid #164e9e; }
+    .swatch-err { background-color: #fef0f0; border: 1.5px solid #b91c1c; }
+
+    .module-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .module-nav-btn {
+      background-color: var(--surface-main);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-code);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .module-nav-btn:hover { background-color: var(--surface-subtle); color: var(--ink-primary); }
+    .module-nav-btn.active { background-color: var(--accent-ink); color: var(--ink-inverse); border-color: var(--accent-ink); }
+
+    /* =========================================================================
+     * LUONG HOC THEO NHIP (BEATS) + CSS COUNTER CHO GHI VO
+     * ========================================================================= */
+    .module-section {
+      display: none;
+      counter-reset: nb-item;
+    }
+
+    .module-section.active { display: block; }
+
+    .lesson-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .module-head {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-mid);
+    }
+
+    .module-head h2 {
+      font-family: var(--font-serif);
+      font-size: var(--fs-h2);
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    .module-goal {
+      font-size: var(--fs-body);
+      color: var(--ink-secondary);
+    }
+
+    .module-goal strong { color: var(--accent-ink); }
+
+    .beat-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .beat-title {
+      font-size: var(--fs-body);
+      font-weight: 700;
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .beat-num {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      background-color: var(--accent-bg);
+      color: var(--accent-ink);
+      border: 1px solid var(--accent-line);
+      padding: 1px 8px;
+      border-radius: 4px;
+    }
+
+    .panel {
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-mid);
+      border-radius: 6px;
+      padding: 15px 18px;
+    }
+
+    .panel-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--fs-body);
+      font-weight: 700;
+      color: var(--ink-primary);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .step-badge {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--accent-ink);
+      background-color: var(--accent-bg);
+      border: 1px solid var(--accent-line);
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+
+    .problem-text {
+      font-size: var(--fs-body);
+      margin-bottom: 10px;
+      color: var(--ink-primary);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      background-color: var(--surface-subtle);
+      color: var(--ink-primary);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* =========================================================================
+     * DONG GHI VO XEN KE
+     * ========================================================================= */
+    .nb-beat {
+      counter-increment: nb-item;
+      border-left: 3.5px solid var(--nb-ink);
+      background-color: var(--nb-bg);
+      padding: 10px 14px;
+      border-radius: 0 5px 5px 0;
+    }
+
+    .nb-beat-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .nb-beat-num::before {
+      content: counter(nb-item) ".";
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      font-weight: 700;
+      color: var(--nb-ink);
+    }
+
+    .nb-pill {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--nb-ink);
+      background-color: #e0f2ee;
+      padding: 1px 7px;
+      border-radius: 3px;
+    }
+
+    .nb-kind {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .nb-lines {
+      list-style: none;
+      padding-left: 2px;
+    }
+
+    .nb-lines li {
+      position: relative;
+      padding-left: 15px;
+      margin-bottom: 4px;
+      font-size: var(--fs-body);
+      color: var(--ink-primary);
+    }
+
+    .nb-lines li::before {
+      content: "-";
+      position: absolute;
+      left: 0;
+      color: var(--nb-ink);
+      font-weight: 700;
+    }
+
+    .nb-code-inline {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-light);
+      padding: 8px 11px;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+      margin-top: 6px;
+    }
+
+    /* Khung SVG bo nho 1:1 */
+    .mem-svg-slot {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mem-svg-slot svg {
+      display: block;
+      max-width: none;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .mem-scroll-hint {
+      display: none;
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    @media (max-width: 720px) {
+      .mem-scroll-hint { display: block; }
+    }
+
+    /* =========================================================================
+     * CAU HOI DU DOAN + O NHAP + DAP AN
+     * ========================================================================= */
+    .deep-q {
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-mid);
+      border-radius: 6px;
+      padding: 13px 16px;
+    }
+
+    .deep-q.challenge { border-left: 4px solid var(--err-ink); }
+
+    .deep-q-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .lvl-tag {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 3px;
+    }
+
+    .lvl-beh { background-color: var(--lvl-beh-bg); color: var(--lvl-beh-ink); }
+    .lvl-cmp { background-color: var(--lvl-cmp-bg); color: var(--lvl-cmp-ink); }
+    .lvl-mem { background-color: var(--lvl-mem-bg); color: var(--lvl-mem-ink); }
+    .lvl-bin { background-color: var(--lvl-bin-bg); color: var(--lvl-bin-ink); }
+
+    .deep-q-text {
+      font-size: var(--fs-body);
+      color: var(--ink-primary);
+      margin-bottom: 8px;
+    }
+
+    .deep-q-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .scratch-input {
+      flex: 1 1 260px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-code);
+      padding: 6px 10px;
+      border: 1px solid var(--border-mid);
+      border-radius: 4px;
+      background-color: var(--surface-code);
+      color: var(--ink-primary);
+    }
+
+    .reveal-btn {
+      background-color: var(--surface-subtle);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .reveal-btn:hover {
+      background-color: var(--accent-ink);
+      color: var(--ink-inverse);
+      border-color: var(--accent-ink);
+    }
+
+    .deep-ans {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+      font-size: var(--fs-body);
+      color: var(--ink-secondary);
+    }
+
+    .deep-ans.visible { display: block; }
+    .deep-ans p { margin-bottom: 6px; }
+    .deep-ans strong { color: var(--ink-primary); }
+
+    /* =========================================================================
+     * KHUNG CODE + NUT BIEN DICH + TERMINAL TUONG TAC (C CODE LAB)
+     * ========================================================================= */
+    .code-lab {
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-mid);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-mid);
+    }
+
+    .lab-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lab-filename {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .lab-status {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background-color: var(--surface-main);
+      color: var(--ink-muted);
+      border: 1px solid var(--border-light);
+    }
+
+    .lab-status.st-ok { background-color: var(--accent-bg); color: var(--accent-ink); border-color: var(--accent-line); }
+    .lab-status.st-dirty { background-color: var(--pad-bg); color: var(--pad-ink); border-color: var(--pad-line); }
+    .lab-status.st-err { background-color: var(--err-bg); color: var(--err-ink); border-color: var(--err-line); }
+
+    .lab-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .lab-btn {
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-main);
+      color: var(--ink-primary);
+    }
+
+    .lab-btn:hover { background-color: var(--surface-code); }
+
+    .lab-btn.btn-compile {
+      background-color: #d97706;
+      border-color: #b45309;
+      color: #ffffff;
+    }
+    .lab-btn.btn-compile:hover { background-color: #b45309; }
+
+    .lab-btn.btn-run {
+      background-color: var(--accent-ink);
+      border-color: var(--accent-ink);
+      color: #ffffff;
+    }
+    .lab-btn.btn-run:hover { background-color: #103c7c; }
+
+    .lab-editor-wrap {
+      display: flex;
+      background-color: var(--surface-code);
+      border-bottom: 1px solid var(--border-mid);
+      position: relative;
+    }
+
+    .lab-gutter {
+      width: 40px;
+      padding: 10px 6px 10px 4px;
+      background-color: var(--surface-subtle);
+      border-right: 1px solid var(--border-light);
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      line-height: 1.55;
+      color: var(--ink-muted);
+      text-align: right;
+      user-select: none;
+      white-space: pre;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .lab-editor {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 180px;
+      padding: 10px 12px;
+      border: none;
+      resize: vertical;
+      background-color: var(--surface-code);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .lab-editor:focus { outline: none; background-color: #ffffff; }
+
+    .lab-hint {
+      padding: 7px 12px;
+      background-color: var(--accent-bg);
+      border-bottom: 1px solid var(--border-light);
+      font-size: var(--fs-xs);
+      color: var(--ink-secondary);
+    }
+
+    .lab-hint strong { color: var(--accent-ink); }
+
+    .lab-terminal {
+      background-color: var(--console-bg);
+      color: var(--console-ink);
+      font-family: var(--font-mono);
+    }
+
+    .term-bar {
+      background-color: #2b3038;
+      padding: 5px 12px;
+      font-size: var(--fs-xs);
+      color: var(--console-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .term-clear-btn {
+      background: transparent;
+      color: var(--console-muted);
+      border: 1px solid #475569;
+      border-radius: 3px;
+      padding: 2px 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .term-clear-btn:hover { color: #ffffff; border-color: #94a3b8; }
+
+    .term-output {
+      padding: 10px 12px;
+      min-height: 82px;
+      max-height: 240px;
+      overflow-y: auto;
+      font-size: var(--fs-code);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .t-cmd { color: var(--console-prompt); font-weight: 700; }
+    .t-out { color: var(--console-ink); }
+    .t-ok { color: #93c5fd; }
+    .t-warn { color: var(--console-warn); }
+    .t-err { color: var(--console-err); }
+    .t-muted { color: var(--console-muted); font-style: italic; }
+
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 8px;
+      border-top: 1px solid #2e3440;
+      background-color: #181b20;
+    }
+
+    .term-prompt-lbl {
+      color: var(--console-prompt);
+      font-size: var(--fs-code);
+      font-weight: 700;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .term-cmd-input {
+      flex: 1 1 auto;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      padding: 2px 0;
+      min-width: 80px;
+    }
+
+    .term-cmd-input:focus { outline: none; }
+
+    /* =========================================================================
+     * CONTROLS, TABS, STEP TOOLBAR & TABLES
+     * ========================================================================= */
+    .decl-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .decl-btn {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      font-weight: 600;
+      padding: 6px 11px;
+      background-color: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-mid);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .decl-btn.active { background-color: var(--accent-ink); color: var(--ink-inverse); border-color: var(--accent-ink); }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px 14px;
+      padding: 10px 12px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+    .ctrl-group label { font-size: var(--fs-xs); font-weight: 600; color: var(--ink-secondary); }
+    .ctrl-input, .ctrl-select {
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background-color: var(--surface-main);
+      color: var(--ink-primary);
+      min-width: 140px;
+    }
+
+    .step-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background-color: var(--surface-code);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .step-btn {
+      font-family: var(--font-sans);
+      font-size: var(--fs-code);
+      font-weight: 700;
+      padding: 6px 12px;
+      background-color: var(--surface-main);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .step-btn:hover { background-color: var(--surface-subtle); }
+    .step-btn.primary { background-color: var(--accent-ink); color: var(--ink-inverse); border-color: var(--accent-ink); }
+    .step-slider { flex: 1 1 140px; accent-color: var(--accent-ink); cursor: pointer; }
+
+    .step-narration {
+      padding: 9px 12px;
+      background-color: var(--accent-bg);
+      border-left: 4px solid var(--accent-ink);
+      border-radius: 0 4px 4px 0;
+      font-size: var(--fs-body);
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      min-height: 42px;
+    }
+
+    .metric-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .metric-chip {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background-color: var(--surface-subtle);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-mid);
+    }
+
+    .metric-chip.chip-pad {
+      background-color: var(--pad-bg);
+      color: var(--pad-ink);
+      border-color: var(--pad-line);
+    }
+
+    .metric-chip.chip-blue {
+      background-color: var(--accent-bg);
+      color: var(--accent-ink);
+      border-color: var(--accent-line);
+    }
+
+    .simple-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-code);
+      margin-top: 8px;
+      background-color: var(--surface-main);
+    }
+    .simple-table th, .simple-table td {
+      border: 1px solid var(--border-mid);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .simple-table th {
+      background-color: var(--surface-subtle);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* =========================================================================
+     * CHE DO CHI HIEN PHAN GHI VO
+     * ========================================================================= */
+    body.notebook-only .module-nav,
+    body.notebook-only .study-only,
+    body.notebook-only .beat-title,
+    body.notebook-only .deep-q,
+    body.notebook-only .code-lab {
+      display: none !important;
+    }
+
+    body.notebook-only .module-section {
+      display: block !important;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 2px dashed var(--border-mid);
+    }
+
+    body.notebook-only .module-goal { display: none !important; }
+    body.notebook-only .beat-block { padding-top: 0; }
+
+    @media (max-width: 600px) {
+      .page-shell { padding: 12px 12px 44px; }
+      .panel { padding: 13px 12px; }
+      .lab-gutter { width: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="header-title">
+        <a class="back-link" href="./index.html">&larr; Về trang chủ Algo Lab</a>
+        <h1>Kiểu cấu trúc (Struct) trong C</h1>
+        <p class="header-subtitle">Học theo từng nhịp: Mô phỏng bộ nhớ -> Biên dịch &amp; Chạy trên Terminal -> Câu hỏi dự đoán -> Ghi vở ngay.</p>
+      </div>
+      <div class="header-actions">
+        <div class="font-ctrl-group" aria-label="Chỉnh cỡ chữ">
+          <button type="button" class="font-ctrl-btn" id="btn-font-dec" title="Giảm cỡ chữ">A-</button>
+          <button type="button" class="font-ctrl-btn" id="btn-font-inc" title="Tăng cỡ chữ">A+</button>
+        </div>
+        <button type="button" class="tool-btn" id="btn-notebook-mode">Chỉ hiện phần ghi vở</button>
+      </div>
+    </header>
+
+    <!-- QUY UOC BO NHO -->
+    <div class="mem-legend-bar" aria-label="Quy ước đọc hình bộ nhớ">
+      <strong>Quy ước bộ nhớ (x86-64):</strong>
+      <span class="legend-item">1 hàng = 1 byte (địa chỉ tăng xuống dưới)</span>
+      <span class="legend-item"><code>0x40..</code> .rodata | <code>0x7F..</code> Stack main | <code>0x7E..</code> Stack hàm</span>
+      <span class="legend-item"><span class="swatch swatch-norm"></span> Dữ liệu trường</span>
+      <span class="legend-item"><span class="swatch swatch-pad"></span> Byte đệm (Padding)</span>
+      <span class="legend-item"><span class="swatch swatch-ptr"></span> Con trỏ (8 byte)</span>
+      <span class="legend-item"><span class="swatch swatch-err"></span> Rác / Lỗi</span>
+    </div>
+
+    <!-- THANH CHON 6 BAI HOC -->
+    <nav class="module-nav" aria-label="Danh sách bài học Struct">
+      <button type="button" class="module-nav-btn active" data-target="smod1">Bài 1. Khai báo &amp; Khởi tạo</button>
+      <button type="button" class="module-nav-btn" data-target="smod2">Bài 2. typedef &amp; Struct lồng</button>
+      <button type="button" class="module-nav-btn" data-target="smod3">Bài 3. Truyền hàm &amp; Con trỏ -&gt;</button>
+      <button type="button" class="module-nav-btn" data-target="smod4">Bài 4. Alignment &amp; Padding</button>
+      <button type="button" class="module-nav-btn" data-target="smod5">Bài 5. Sao chép, So sánh &amp; Mảng</button>
+      <button type="button" class="module-nav-btn" data-target="smod6">Bài 6. Thực hành tổng hợp</button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- BAI 1: KHAI BAO, KHOI TAO VA TOAN TU CHAM (.)                       -->
+    <!-- =================================================================== -->
+    <section id="smod1" class="module-section active">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 1: Khai báo Struct, Khởi tạo &amp; Toán tử chấm (<code>.</code>)</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Gom nhiều biến khác kiểu thành 1 kiểu tự định nghĩa (<em>Beej Ch. 8.1-8.2</em>), phân biệt khởi tạo theo thứ tự với khởi tạo chỉ định (designated initializer), và thực hành biên dịch ngay trên Terminal.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> So sánh 3 cách khởi tạo và xem bố cục trên Stack</div>
+          <div class="panel study-only">
+            <p class="problem-text">Mảng chỉ chứa các phần tử <strong>cùng kiểu</strong>. Khi cần gom thông tin khác kiểu của cùng một đối tượng (ví dụ <code>struct Car</code> gồm tên, năm sản xuất, tốc độ), ta dùng <code>struct</code>.</p>
+            <div class="decl-tabs" id="s1-init-tabs">
+              <button type="button" class="decl-btn active" data-init="dot">Gán từng trường (.)</button>
+              <button type="button" class="decl-btn" data-init="order">Theo thứ tự { ... }</button>
+              <button type="button" class="decl-btn" data-init="desig">Chỉ định { .speed = 175 }</button>
+            </div>
+            <div class="step-narration" id="s1-init-narr"></div>
+            <div class="mem-svg-slot" id="s1-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Khi viết định nghĩa <code>struct Car { char *name; int year; int speed; };</code> ở đầu file (chưa khai báo biến nào), máy tính đã cấp phát bao nhiêu byte trên RAM?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em vào đây..." />
+              <button type="button" class="reveal-btn" data-reveal="sans-1-1">Xem đáp án</button>
+            </div>
+            <div class="deep-ans" id="sans-1-1">
+              <p><strong>Đáp án:</strong> <strong>0 byte</strong>. Định nghĩa <code>struct Car { ... };</code> chỉ là <em>bản thiết kế kiểu dữ liệu</em> cho trình biên dịch biết cấu trúc (giống bản vẽ nhà). Chỉ khi ta khai báo biến <code>struct Car saturn;</code> thì Stack mới cấp phát RAM.</p>
+              <p>Lưu ý: Tên kiểu đầy đủ là <code>struct Car</code> (viết thiếu từ khóa <code>struct</code> sẽ báo lỗi biên dịch nếu chưa dùng <code>typedef</code> - <em>Beej Ch. 8.1</em>).</p>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Định nghĩa &amp; Cú pháp</span></div>
+            <ul class="nb-lines">
+              <li><code>struct</code> gom nhiều biến (trường/field) khác kiểu vào 1 biến duy nhất. Cuối khối <code>}</code> bắt buộc có dấu chấm phẩy <code>;</code>.</li>
+              <li>Khởi tạo chỉ định (designated initializer): <code>struct Car c = {.speed = 175, .name = "Saturn"};</code> không phụ thuộc thứ tự trường; các trường bị bỏ sót tự động nhận giá trị <code>0</code> (<em>Beej Ch. 8.2</em>).</li>
+              <li>Truy cập từng trường của biến struct bằng toán tử chấm: <code>c.speed</code>, <code>c.name</code>.</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-s1-1"></div>
+          </div>
+        </div>
+
+        <!-- NHIP 2: CODE LAB -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành trực tiếp: Sửa code, Biên dịch (gcc) &amp; Chạy trên Terminal</div>
+          <div class="code-lab" data-lab="lab1"></div>
+
+          <div class="deep-q challenge">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Thử thách * Bộ nhớ</span><strong>Mở rộng tư duy</strong></div>
+            <p class="deep-q-text">Nếu đổi trường <code>char *name;</code> thành mảng <code>char name[16];</code> thì câu lệnh <code>saturn.name = "VinFast";</code> (sau khi đã khai báo biến) có biên dịch được không? Vì sao?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Thử suy đoán (hoặc sửa code ở trên rồi bấm Biên dịch)..." />
+              <button type="button" class="reveal-btn" data-reveal="sans-1-2">Xem đáp án &amp; hình minh họa</button>
+            </div>
+            <div class="deep-ans" id="sans-1-2">
+              <p><strong>Đáp án:</strong> <strong>Không biên dịch được!</strong> Vì trong C không thể gán trực tiếp chuỗi cho tên mảng sau khi khai báo. Với <code>char name[16]</code>, ta phải dùng <code>strcpy(saturn.name, "VinFast");</code> (cần <code>#include &lt;string.h&gt;</code>).</p>
+              <p>Còn với <code>char *name</code>, <code>saturn.name</code> là biến con trỏ (8 byte) nên gán được địa chỉ của chuỗi hằng trong <code>.rodata</code>.</p>
+              <div class="mem-svg-slot" data-diagram="ans-s1-2"></div>
+              <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Ví dụ &amp; Lưu ý</span></div>
+            <div class="nb-code-inline">struct Car {
+  char *name;
+  float price;
+  int speed;
+};
+struct Car saturn = {.speed = 175, .name = "Saturn SL/2"};
+// saturn.price tự động bằng 0.0</div>
+            <ul class="nb-lines" style="margin-top: 6px;">
+              <li>Nếu trường là mảng <code>char name[20]</code>, muốn đổi chuỗi sau khi khai báo phải dùng <code>strcpy(c.name, "...")</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 2: TYPEDEF VA STRUCT LONG NHAU                                  -->
+    <!-- =================================================================== -->
+    <section id="smod2" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 2: <code>typedef</code> &amp; Struct lồng nhau (Nested Struct)</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Rút gọn tên kiểu với <code>typedef struct</code> (<em>Beej Ch. 10.2.1</em>) và tổ chức dữ liệu phân cấp bằng struct lồng nhau (<em>Head First C Ch. 5</em>).</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> 3 cách đặt tên kiểu với typedef &amp; sơ đồ Struct lồng nhau trên Stack</div>
+          <div class="panel study-only">
+            <p class="problem-text">Gõ lặp lại từ khóa <code>struct</code> ở mọi tham số hàm khá dài dòng. <code>typedef</code> tạo một tên gọi tắt (alias) cho kiểu sẵn có.</p>
+            <div class="decl-tabs" id="s2-td-tabs">
+              <button type="button" class="decl-btn active" data-td="named">typedef struct Date { ... } Date;</button>
+              <button type="button" class="decl-btn" data-td="anon">typedef struct { ... } Date;</button>
+              <button type="button" class="decl-btn" data-td="nested">Struct lồng nhau (Student + Date)</button>
+            </div>
+            <div class="step-narration" id="s2-td-narr"></div>
+            <div class="mem-svg-slot" id="s2-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Nếu khai báo ẩn danh <code>typedef struct { int x; int y; } Point;</code> thì hai dòng <code>Point p1;</code> và <code>struct Point p2;</code> dòng nào biên dịch lỗi?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="sans-2-1">Xem đáp án</button>
+            </div>
+            <div class="deep-ans" id="sans-2-1">
+              <p><strong>Đáp án:</strong> Dòng <code>struct Point p2;</code> bị <strong>lỗi biên dịch</strong>. Vì struct không có tên tag sau từ khóa <code>struct</code>, trình biên dịch chỉ biết tên alias <code>Point</code> (<em>Beej Ch. 10.2.1</em>).</p>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Cú pháp typedef &amp; Lồng nhau</span></div>
+            <ul class="nb-lines">
+              <li><code>typedef struct Tag { ... } Alias;</code> cho phép dùng cả <code>Alias</code> lẫn <code>struct Tag</code> (khuyên dùng khi cần tự tham chiếu bằng con trỏ).</li>
+              <li>Khi <code>Student</code> chứa trường <code>Date dob;</code>, toàn bộ byte của <code>dob</code> nằm <strong>trực tiếp bên trong</strong> khối nhớ của <code>Student</code>. Truy cập nối tiếp: <code>sv.dob.year</code>.</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-s2-1"></div>
+          </div>
+        </div>
+
+        <!-- NHIP 2: CODE LAB -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Struct lồng nhau trên Terminal</div>
+          <div class="code-lab" data-lab="lab2"></div>
+
+          <div class="deep-q challenge">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Thử thách * Thiết kế</span><strong>Mở rộng tư duy</strong></div>
+            <p class="deep-q-text">Vì sao trong danh sách liên kết, ta viết <code>struct Node { int val; struct Node *next; };</code> (dùng con trỏ) chứ không thể viết <code>struct Node { int val; struct Node next; };</code>?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Thử suy nghĩ về kích thước bộ nhớ..." />
+              <button type="button" class="reveal-btn" data-reveal="sans-2-2">Xem đáp án</button>
+            </div>
+            <div class="deep-ans" id="sans-2-2">
+              <p><strong>Đáp án:</strong> Nếu <code>Node</code> chứa trực tiếp một <code>Node</code> khác bên trong, kích thước <code>sizeof(struct Node)</code> sẽ là <strong>vô hạn</strong> (như búp bê Nga lồng mãi không dừng). Còn con trỏ <code>struct Node *next</code> luôn có kích thước cố định là <strong>8 byte</strong> (trên máy 64-bit) nên trình biên dịch tính được kích thước ngay (<em>Beej Ch. 20.3</em>).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 3: TRUYEN VAO HAM & TOAN TU MUI TEN (->)                        -->
+    <!-- =================================================================== -->
+    <section id="smod3" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 3: Truyền Struct vào hàm &amp; Toán tử mũi tên (<code>-&gt;</code>)</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Thấy tận mắt tại sao truyền giá trị không đổi được biến gốc (ví dụ rùa <code>happy_birthday</code> - <em>Head First C Ch. 5</em> &amp; <code>set_price</code> - <em>Beej Ch. 8.3-8.4</em>), và làm chủ toán tử <code>-&gt;</code>.</p>
+        </div>
+
+        <!-- NHIP 1: STEP BY STEP -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Mô phỏng từng bước trên Stack: Truyền giá trị vs Truyền con trỏ</div>
+          <div class="panel study-only">
+            <div class="panel-heading">
+              <span>Chúc mừng sinh nhật rùa Myrtle (99 tuổi -&gt; 100 tuổi)</span>
+              <span class="step-badge" id="s3-step-badge">Bước 1 / 4</span>
+            </div>
+            <div class="controls-row">
+              <div class="ctrl-group">
+                <label for="s3-mode">Chọn cách truyền tham số:</label>
+                <select id="s3-mode" class="ctrl-select">
+                  <option value="val">Cách 1: Truyền giá trị happy_birthday(myrtle) [BỊ LỖI LOGIC]</option>
+                  <option value="ptr">Cách 2: Truyền con trỏ happy_birthday(&amp;myrtle) [ĐÚNG]</option>
+                </select>
+              </div>
+            </div>
+            <div class="step-toolbar">
+              <button type="button" class="step-btn" id="s3-prev">Bước lùi</button>
+              <button type="button" class="step-btn primary" id="s3-next">Bước tiếp</button>
+              <button type="button" class="step-btn" id="s3-auto">Chạy tự động</button>
+              <button type="button" class="step-btn" id="s3-reset">Đặt lại</button>
+              <input type="range" class="step-slider" id="s3-slider" min="0" max="3" value="0" aria-label="Chọn bước Bài 3" />
+            </div>
+            <div class="step-narration" id="s3-narr"></div>
+            <div class="mem-svg-slot" id="s3-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch * Bẫy kinh điển</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Trong hàm <code>void happy_birthday(Turtle *t)</code>, vì sao viết <code>*t.age = 100;</code> lại <strong>báo lỗi biên dịch</strong>, còn <code>(*t).age = 100;</code> và <code>t-&gt;age = 100;</code> lại đúng?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="sans-3-1">Xem đáp án</button>
+            </div>
+            <div class="deep-ans" id="sans-3-1">
+              <p><strong>Đáp án:</strong> Vì độ ưu tiên của toán tử chấm <code>.</code> <strong>cao hơn</strong> dấu sao <code>*</code>. Khi viết <code>*t.age</code>, trình biên dịch hiểu thành <code>*(t.age)</code> - tức lấy trường <code>age</code> trên biến con trỏ <code>t</code> trước (sai vì <code>t</code> là con trỏ, không phải struct).</p>
+              <p>Bắt buộc phải bọc ngoặc <code>(*t).age</code>, hoặc dùng cách viết chuẩn trong C là <code>t-&gt;age</code> (<em>Head First C Ch. 5, Beej Ch. 8.4</em>).</p>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Quy tắc chọn dấu chấm (.) hay mũi tên (-&gt;)</span></div>
+            <ul class="nb-lines">
+              <li>Có <strong>biến struct</strong> -&gt; dùng dấu chấm: <code>myrtle.age</code>.</li>
+              <li>Có <strong>con trỏ tới struct</strong> -&gt; dùng mũi tên: <code>t-&gt;age</code> (tương đương 100% với <code>(*t).age</code>).</li>
+              <li>2 lý do nên truyền con trỏ <code>Struct *p</code>: (1) Sửa được dữ liệu gốc; (2) Tránh sao chép struct lớn lên Stack (nếu chỉ đọc thì thêm <code>const Struct *p</code> - <em>Beej Ch. 8.3</em>).</li>
+            </ul>
+            <div class="mem-svg-slot" data-diagram="nb-s3-1"></div>
+          </div>
+        </div>
+
+        <!-- NHIP 2: CODE LAB -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Thử lỗi <code>*t.age</code> và so sánh Truyền giá trị vs Con trỏ</div>
+          <div class="code-lab" data-lab="lab3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 4: BO CUC BO NHO, ALIGNMENT & PADDING BYTES                     -->
+    <!-- =================================================================== -->
+    <section id="smod4" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 4: Căn lề bộ nhớ (Alignment) &amp; Byte đệm (Padding)</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu vì sao <code>sizeof(struct)</code> thường lớn hơn tổng kích thước các trường (<em>Beej Ch. 20.5-20.6</em>), cách đọc <code>offsetof</code>, và mẹo sắp xếp lại thứ tự trường để tiết kiệm RAM.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Phòng thí nghiệm Padding: Đổi thứ tự trường và quan sát từng byte</div>
+          <div class="panel study-only">
+            <p class="problem-text">CPU đọc nhanh nhất khi biến 4 byte (<code>int</code>, <code>float</code>) nằm ở địa chỉ chia hết cho 4, và biến 8 byte (<code>double</code>, con trỏ) nằm ở địa chỉ chia hết cho 8. Trình biên dịch tự chèn các <strong>byte đệm (padding)</strong> để đạt căn lề đó.</p>
+            <div class="decl-tabs" id="s4-pad-tabs">
+              <button type="button" class="decl-btn active" data-pad="beej_bad">Beej: int, char, int, char (16B)</button>
+              <button type="button" class="decl-btn" data-pad="beej_opt">Tối ưu: int, int, char, char (12B)</button>
+              <button type="button" class="decl-btn" data-pad="small_bad">char, int, char (12B)</button>
+              <button type="button" class="decl-btn" data-pad="small_opt">Tối ưu: int, char, char (8B)</button>
+            </div>
+            <div class="metric-strip" id="s4-metrics"></div>
+            <div class="mem-svg-slot" id="s4-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bộ nhớ</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Trong <code>struct Foo { int a; char b; int c; char d; };</code> (tổng 4+1+4+1 = 10 byte), sau <code>char d</code> (ở offset 12) không còn trường nào nữa. Vì sao trình biên dịch vẫn chèn thêm <strong>3 byte padding ở cuối</strong> để tổng thành 16 byte?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Gợi ý: Nghĩ xem điều gì xảy ra khi tạo mảng struct Foo arr[2]..." />
+              <button type="button" class="reveal-btn" data-reveal="sans-4-1">Xem đáp án</button>
+            </div>
+            <div class="deep-ans" id="sans-4-1">
+              <p><strong>Đáp án:</strong> Để khi tạo <strong>mảng</strong> <code>struct Foo arr[2]</code>, phần tử thứ hai <code>arr[1]</code> bắt đầu ngay sau <code>arr[0]</code> vẫn nằm ở địa chỉ chia hết cho 4 (mức căn lề lớn nhất của struct). Do đó <code>sizeof(struct)</code> luôn là <strong>bội số của alignment lớn nhất</strong> trong struct.</p>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">2 quy tắc tính sizeof(struct) &amp; mẹo tối ưu</span></div>
+            <ul class="nb-lines">
+              <li><strong>Quy tắc 1 (Offset từng trường):</strong> Địa chỉ offset của trường có alignment $k$ phải là bội số của $k$ (<code>char</code>: 1, <code>short</code>: 2, <code>int/float</code>: 4, <code>double/pointer</code>: 8). Thiếu thì chèn byte padding.</li>
+              <li><strong>Quy tắc 2 (Trailing padding):</strong> Tổng kích thước <code>sizeof(struct)</code> phải là bội số của alignment lớn nhất trong các trường.</li>
+              <li><strong>Mẹo tối ưu RAM:</strong> Sắp xếp các trường theo thứ tự kích thước <strong>giảm dần</strong> (8B -&gt; 4B -&gt; 2B -&gt; 1B) để giảm tối đa byte đệm. Dùng <code>offsetof(Type, field)</code> trong <code>&lt;stddef.h&gt;</code> để kiểm tra (<em>Beej Ch. 20.6</em>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- NHIP 2: CODE LAB -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Tự đảo thứ tự trường, Biên dịch &amp; đo lại <code>sizeof</code> + <code>offsetof</code></div>
+          <div class="code-lab" data-lab="lab4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 5: SAO CHEP, SO SANH VA MANG STRUCT                             -->
+    <!-- =================================================================== -->
+    <section id="smod5" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 5: Sao chép (<code>=</code>), So sánh Struct &amp; Mảng Struct</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Phân biệt sao chép nông (shallow copy) khi dùng phép gán <code>b = a;</code> (<em>Beej Ch. 8.5</em>), biết vì sao cấm dùng <code>a == b</code> và cẩn trọng với <code>memcmp</code> (<em>Beej Ch. 8.6</em>).</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Hai cái bẫy lớn: Shallow Copy &amp; So sánh bằng memcmp</div>
+          <div class="panel study-only">
+            <div class="decl-tabs" id="s5-trap-tabs">
+              <button type="button" class="decl-btn active" data-trap="copy">Bẫy 1: b = a (Shallow Copy)</button>
+              <button type="button" class="decl-btn" data-trap="cmp">Bẫy 2: memcmp và Padding rác</button>
+            </div>
+            <div class="step-narration" id="s5-trap-narr"></div>
+            <div class="mem-svg-slot" id="s5-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-bin">Bộ nhớ * Bẫy ngầm</span><strong>Câu hỏi dự đoán</strong></div>
+            <p class="deep-q-text">Hai biến <code>struct Item a, b;</code> có <code>a.code == b.code</code> và <code>a.price == b.price</code>. Vì sao dùng <code>memcmp(&amp;a, &amp;b, sizeof(a)) == 0</code> vẫn có thể trả về <strong>khác 0 (không bằng nhau)</strong>?</p>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
+              <button type="button" class="reveal-btn" data-reveal="sans-5-1">Xem đáp án</button>
+            </div>
+            <div class="deep-ans" id="sans-5-1">
+              <p><strong>Đáp án:</strong> Vì <code>memcmp</code> so sánh <strong>từng byte thô</strong> kể cả các <strong>byte padding</strong> nằm xen giữa các trường! Các byte padding trên Stack có thể chứa giá trị rác khác nhau giữa <code>a</code> và <code>b</code>. Cách duy nhất an toàn và chuẩn là <strong>so sánh từng trường một</strong> (<em>Beej Ch. 8.6</em>).</p>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Quy tắc Sao chép &amp; So sánh</span></div>
+            <ul class="nb-lines">
+              <li>Phép gán <code>b = a;</code> hợp lệ và sao chép toàn bộ byte của <code>a</code> sang <code>b</code>, nhưng là <strong>shallow copy</strong>: nếu có trường con trỏ, cả hai sẽ cùng trỏ vào 1 địa chỉ (<em>Beej Ch. 8.5</em>).</li>
+              <li>C <strong>không hỗ trợ</strong> <code>a == b</code> cho struct (báo lỗi biên dịch). Không dùng <code>memcmp</code> vì bẫy byte padding -&gt; luôn viết hàm so sánh từng trường.</li>
+              <li>Mảng struct: <code>Point pts[3] = {{1, 2}, {3, 4}, {5, 6}};</code> truy cập bằng <code>pts[i].x</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- NHIP 2: CODE LAB -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Sao chép, So sánh từng trường &amp; Duyệt mảng Struct</div>
+          <div class="code-lab" data-lab="lab5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 6: THUC HANH TONG HOP (QUAN LY SINH VIEN)                       -->
+    <!-- =================================================================== -->
+    <section id="smod6" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2>Bài 6 (Cuối buổi): Tổng hợp - Quản lý Sinh viên với Mảng &amp; Con trỏ Struct</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Kết hợp toàn bộ <code>typedef struct</code>, struct lồng nhau, mảng struct và con trỏ <code>-&gt;</code> trong một chương trình hoàn chỉnh. Tự sửa code, biên dịch và chạy ngay trên Terminal.</p>
+        </div>
+
+        <!-- NHIP 1 -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Mô phỏng con trỏ <code>Student *best</code> duyệt tìm sinh viên GPA cao nhất</div>
+          <div class="panel study-only">
+            <div class="panel-heading">
+              <span>Con trỏ trỏ tới phần tử trong mảng ds[3]</span>
+              <span class="step-badge" id="s6-step-badge">Bước 1 / 4</span>
+            </div>
+            <div class="step-toolbar">
+              <button type="button" class="step-btn" id="s6-prev">Bước lùi</button>
+              <button type="button" class="step-btn primary" id="s6-next">Bước tiếp</button>
+              <button type="button" class="step-btn" id="s6-reset">Đặt lại</button>
+              <input type="range" class="step-slider" id="s6-slider" min="0" max="3" value="0" aria-label="Chọn bước Bài 6" />
+            </div>
+            <div class="step-narration" id="s6-narr"></div>
+            <div class="mem-svg-slot" id="s6-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+        </div>
+
+        <!-- NHIP 2: SANDBOX TONG HOP -->
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Phòng thực hành Terminal: Chỉnh sửa, Biên dịch &amp; Chạy chương trình hoàn chỉnh</div>
+          <div class="code-lab" data-lab="lab6"></div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Bảng tổng kết 6 quy tắc vàng về Struct</span></div>
+            <table class="simple-table">
+              <thead>
+                <tr><th>Chủ đề</th><th>Quy tắc nhớ nhanh</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Khai báo</td><td>Kết thúc bằng <code>};</code>. Không có <code>typedef</code> thì tên kiểu là <code>struct Ten</code>.</td></tr>
+                <tr><td>Khởi tạo</td><td>Ưu tiên designated initializer <code>{.a = 1}</code>; trường bỏ sót tự bằng <code>0</code>.</td></tr>
+                <tr><td>Truy cập</td><td>Biến dùng <code>s.x</code>; Con trỏ dùng <code>p-&gt;x</code> (tức <code>(*p).x</code>, cấm viết <code>*p.x</code>).</td></tr>
+                <tr><td>Truyền hàm</td><td>Truyền giá trị = bản sao; muốn sửa hoặc tránh copy lớn -&gt; truyền <code>&amp;s</code>.</td></tr>
+                <tr><td>Padding</td><td><code>sizeof</code> có thể lớn hơn tổng trường. Xếp trường lớn trước để tiết kiệm RAM.</td></tr>
+                <tr><td>So sánh</td><td>Cấm <code>a == b</code> và tránh <code>memcmp</code> (do byte padding rác); so sánh từng trường.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * PHAN 1: HAM VE BO NHO SVG THONG NHAT (1 hang = 1 byte, tu dong tinh rong)
+     * ========================================================================= */
+    var MEM_ROW_H = 28;
+    var MEM_ADDR_W = 68;
+    var MEM_VAL_W = 108;
+
+    function escXml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function hexAddr(a) {
+      return '0x' + a.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function estMonoWidth(str, fontSize) {
+      return Math.ceil(String(str || '').length * (fontSize * 0.63));
+    }
+
+    function estSansWidth(str, fontSize) {
+      return Math.ceil(String(str || '').length * (fontSize * 0.56));
+    }
+
+    function buildRegionGroup(cfg, ox, oy) {
+      var rows = cfg.rows || [];
+      var braces = cfg.braces || [];
+      var title = cfg.title || 'Bộ nhớ';
+      var base = typeof cfg.base === 'number' ? cfg.base : 0x7FF0;
+      var padX = 12;
+      var titleH = 28;
+      var headH = 22;
+
+      var maxLblW = 92;
+      for (var m = 0; m < rows.length; m++) {
+        var r0 = rows[m];
+        var tLbl = r0.label || '';
+        if (r0.active && r0.ptr) tLbl = (tLbl ? tLbl + ' ' : '') + '<- ' + r0.ptr;
+        var lw = estMonoWidth(tLbl, 13) + 14;
+        if (lw > maxLblW) maxLblW = lw;
+      }
+
+      var tblW = MEM_ADDR_W + MEM_VAL_W + maxLblW;
+      var titleMinW = estSansWidth(title, 14) + padX * 2 + 12;
+      var boxW = Math.max(tblW + padX * 2, titleMinW);
+
+      var tableX = ox + padX;
+      var tableY = oy + titleH + headH;
+      var tableH = rows.length * MEM_ROW_H;
+      var boxH = titleH + headH + tableH + 12;
+
+      var isRO = !!cfg.readOnly;
+      var frameStroke = isRO ? '#b91c1c' : '#8d8576';
+      var frameBg = isRO ? '#fffafa' : '#faf9f6';
+      var titleColor = isRO ? '#b91c1c' : '#181715';
+
+      var out = [];
+      out.push('<rect x="' + ox + '" y="' + oy + '" width="' + boxW + '" height="' + boxH + '" rx="5" fill="' + frameBg + '" stroke="' + frameStroke + '" stroke-width="1.4" />');
+      out.push('<text x="' + (ox + 12) + '" y="' + (oy + 19) + '" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="' + titleColor + '">' + escXml(title) + '</text>');
+
+      var hy = oy + titleH + 15;
+      out.push('<text x="' + (tableX + 2) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">Địa chỉ</text>');
+      out.push('<text x="' + (tableX + MEM_ADDR_W + 6) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">Giá trị</text>');
+      out.push('<text x="' + (tableX + MEM_ADDR_W + MEM_VAL_W + 8) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">Nhãn</text>');
+
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var ry = tableY + i * MEM_ROW_H;
+        var addr = typeof r.addr === 'number' ? r.addr : (base + i);
+        var kind = r.kind || 'norm';
+
+        var fill = '#ffffff';
+        var stroke = '#c9c1b0';
+        var dash = '';
+        var valColor = '#181715';
+        var lblColor = '#3f3d38';
+
+        if (kind === 'pad') {
+          fill = '#fdf3e4';
+          stroke = '#9a5204';
+          dash = ' stroke-dasharray="4,3"';
+          valColor = '#9a5204';
+          lblColor = '#9a5204';
+        } else if (kind === 'ptr') {
+          fill = '#eaf1fb';
+          stroke = '#164e9e';
+          valColor = '#164e9e';
+          lblColor = '#164e9e';
+        } else if (kind === 'err') {
+          fill = '#fef0f0';
+          stroke = '#b91c1c';
+          valColor = '#b91c1c';
+          lblColor = '#b91c1c';
+        } else if (kind === 'zero') {
+          fill = '#f4faf8';
+          stroke = '#0f5c52';
+          valColor = '#0f5c52';
+          lblColor = '#0f5c52';
+        }
+
+        if (r.active) {
+          fill = kind === 'err' ? '#fde2e2' : '#fef3c7';
+          stroke = '#181715';
+        }
+
+        out.push('<g>');
+        out.push('<text x="' + (tableX + 2) + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">' + hexAddr(addr) + '</text>');
+        var vx = tableX + MEM_ADDR_W;
+        out.push('<rect x="' + vx + '" y="' + (ry + 2) + '" width="' + MEM_VAL_W + '" height="' + (MEM_ROW_H - 4) + '" rx="2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (r.active ? '2' : '1.2') + '"' + dash + ' />');
+
+        var valTxt = typeof r.val === 'string' ? r.val : '00';
+        out.push('<text x="' + (vx + 8) + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + valColor + '">' + escXml(valTxt) + '</text>');
+
+        var lx = vx + MEM_VAL_W + 8;
+        var lblTxt = r.label || '';
+        if (r.active && r.ptr) lblTxt = (lblTxt ? lblTxt + ' ' : '') + '<- ' + r.ptr;
+        out.push('<text x="' + lx + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="' + (r.active ? '700' : '500') + '" fill="' + (r.active ? '#181715' : lblColor) + '">' + escXml(lblTxt) + '</text>');
+        out.push('</g>');
+      }
+
+      var maxBraceRight = ox + boxW;
+      var levelOffset = {};
+      for (var b0 = 0; b0 < braces.length; b0++) {
+        var br0 = braces[b0];
+        var lv0 = br0.level || 0;
+        var bw0 = estMonoWidth(br0.text, 13) + 28;
+        if (!levelOffset[lv0] || bw0 > levelOffset[lv0]) levelOffset[lv0] = bw0;
+      }
+
+      for (var b = 0; b < braces.length; b++) {
+        var br = braces[b];
+        var lv = br.level || 0;
+        var bx = ox + boxW + 10;
+        for (var k = 0; k < lv; k++) bx += (levelOffset[k] || 130);
+        var y1 = tableY + br.from * MEM_ROW_H + 5;
+        var y2 = tableY + (br.to + 1) * MEM_ROW_H - 5;
+        var ym = (y1 + y2) / 2;
+        var bCol = br.err ? '#b91c1c' : (br.pad ? '#9a5204' : '#3f3d38');
+        out.push('<path d="M ' + bx + ' ' + y1 + ' L ' + (bx + 9) + ' ' + y1 + ' L ' + (bx + 9) + ' ' + y2 + ' L ' + bx + ' ' + y2 + '" fill="none" stroke="' + bCol + '" stroke-width="1.5" />');
+        out.push('<text x="' + (bx + 15) + '" y="' + (ym + 5) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + bCol + '">' + escXml(br.text) + '</text>');
+        var estEnd = bx + 18 + estMonoWidth(br.text, 13);
+        if (estEnd > maxBraceRight) maxBraceRight = estEnd;
+      }
+
+      return { svg: out.join(''), boxW: boxW, boxH: boxH, totalRight: maxBraceRight };
+    }
+
+    function renderMem(cfg) {
+      var res = buildRegionGroup(cfg, 6, 6);
+      var note = cfg.note || '(địa chỉ minh họa, 1 hàng = 1 byte trừ khi ghi rõ nhóm)';
+      var noteW = estSansWidth(note, 13) + 24;
+      var w = Math.max(Math.ceil(res.totalRight + 14), Math.ceil(noteW), 340);
+      var h = res.boxH + 34;
+      return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + escXml(cfg.title || 'Sơ đồ bộ nhớ') + '">' +
+        res.svg +
+        '<text x="10" y="' + (h - 9) + '" font-family="Source Sans 3, sans-serif" font-size="13" fill="#66625a">' + escXml(note) + '</text>' +
+        '</svg>';
+    }
+
+    function renderMemPair(leftCfg, rightCfg, opts) {
+      opts = opts || {};
+      var gap = opts.arrowText ? Math.max(128, estMonoWidth(opts.arrowText, 13) + 42) : 26;
+      var left = buildRegionGroup(leftCfg, 6, 6);
+      var rx = Math.ceil(left.totalRight + gap);
+      var right = buildRegionGroup(rightCfg, rx, 6);
+
+      var midArrow = '';
+      if (opts.arrowText) {
+        var ax1 = Math.ceil(left.totalRight + 10);
+        var ax2 = rx - 10;
+        var ay = Math.min(left.boxH, right.boxH) / 2 + 16;
+        var aCol = opts.arrowErr ? '#b91c1c' : '#164e9e';
+        if (opts.arrowReverse) {
+          midArrow =
+            '<line x1="' + (ax1 + 7) + '" y1="' + ay + '" x2="' + ax2 + '" y2="' + ay + '" stroke="' + aCol + '" stroke-width="1.8" />' +
+            '<polygon points="' + ax1 + ',' + ay + ' ' + (ax1 + 9) + ',' + (ay - 4.5) + ' ' + (ax1 + 9) + ',' + (ay + 4.5) + '" fill="' + aCol + '" />' +
+            '<text x="' + ((ax1 + ax2) / 2) + '" y="' + (ay - 9) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + aCol + '">' + escXml(opts.arrowText) + '</text>';
+        } else {
+          midArrow =
+            '<line x1="' + ax1 + '" y1="' + ay + '" x2="' + (ax2 - 7) + '" y2="' + ay + '" stroke="' + aCol + '" stroke-width="1.8" />' +
+            '<polygon points="' + ax2 + ',' + ay + ' ' + (ax2 - 9) + ',' + (ay - 4.5) + ' ' + (ax2 - 9) + ',' + (ay + 4.5) + '" fill="' + aCol + '" />' +
+            '<text x="' + ((ax1 + ax2) / 2) + '" y="' + (ay - 9) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + aCol + '">' + escXml(opts.arrowText) + '</text>';
+        }
+      }
+
+      var note = opts.note || '(địa chỉ minh họa; mỗi trường hiển thị theo đúng kích thước căn lề)';
+      var noteW = estSansWidth(note, 13) + 24;
+      var w = Math.max(Math.ceil(right.totalRight + 14), Math.ceil(noteW));
+      var h = Math.max(left.boxH, right.boxH) + 34;
+      return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="So sánh bộ nhớ">' +
+        left.svg + midArrow + right.svg +
+        '<text x="10" y="' + (h - 9) + '" font-family="Source Sans 3, sans-serif" font-size="13" fill="#66625a">' + escXml(note) + '</text>' +
+        '</svg>';
+    }
+
+    /* =========================================================================
+     * PHAN 2: ENGINE TINH BO CUC STRUCT X86-64 (SIZEOF / OFFSETOF / PADDING)
+     * ========================================================================= */
+    var PRIMITIVE_LAYOUT = {
+      'char': { size: 1, align: 1 },
+      'unsigned char': { size: 1, align: 1 },
+      'signed char': { size: 1, align: 1 },
+      'short': { size: 2, align: 2 },
+      'unsigned short': { size: 2, align: 2 },
+      'int': { size: 4, align: 4 },
+      'unsigned int': { size: 4, align: 4 },
+      'float': { size: 4, align: 4 },
+      'long': { size: 8, align: 8 },
+      'unsigned long': { size: 8, align: 8 },
+      'double': { size: 8, align: 8 },
+      'size_t': { size: 8, align: 8 }
+    };
+
+    function resolveTypeLayout(typeStr, structDefs) {
+      var t = typeStr.replace(/\bconst\b/g, '').trim();
+      if (t.indexOf('*') !== -1) {
+        return { size: 8, align: 8, isPtr: true, baseType: t.replace(/\*/g, '').trim() };
+      }
+      if (PRIMITIVE_LAYOUT[t]) {
+        return { size: PRIMITIVE_LAYOUT[t].size, align: PRIMITIVE_LAYOUT[t].align, isPtr: false, baseType: t };
+      }
+      var clean = t.replace(/^struct\s+/, '').trim();
+      if (structDefs && structDefs[clean]) {
+        var sd = computeStructLayout(structDefs[clean].fields, structDefs);
+        return { size: sd.totalSize, align: sd.maxAlign, isPtr: false, isStruct: true, structName: clean };
+      }
+      return { size: 4, align: 4, isPtr: false, baseType: t };
+    }
+
+    function computeStructLayout(fields, structDefs) {
+      var offset = 0;
+      var maxAlign = 1;
+      var items = [];
+      var rawSum = 0;
+
+      for (var i = 0; i < fields.length; i++) {
+        var f = fields[i];
+        var tl = resolveTypeLayout(f.type, structDefs);
+        var count = f.arrayLen || 1;
+        var fSize = tl.size * count;
+        var fAlign = tl.align;
+        if (fAlign > maxAlign) maxAlign = fAlign;
+
+        var pad = (fAlign - (offset % fAlign)) % fAlign;
+        if (pad > 0) {
+          items.push({ kind: 'pad', offset: offset, size: pad, name: 'padding' });
+          offset += pad;
+        }
+        items.push({
+          kind: tl.isPtr ? 'ptr' : 'field',
+          offset: offset,
+          size: fSize,
+          align: fAlign,
+          name: f.name,
+          type: f.type + (f.arrayLen ? '[' + f.arrayLen + ']' : '')
+        });
+        rawSum += fSize;
+        offset += fSize;
+      }
+
+      var trailPad = (maxAlign - (offset % maxAlign)) % maxAlign;
+      if (trailPad > 0) {
+        items.push({ kind: 'pad', offset: offset, size: trailPad, name: 'trailing padding' });
+        offset += trailPad;
+      }
+
+      return {
+        items: items,
+        totalSize: offset,
+        rawSum: rawSum,
+        padBytes: offset - rawSum,
+        maxAlign: maxAlign
+      };
+    }
+
+    /* =========================================================================
+     * PHAN 3: MINI-C COMPILER & RUNTIME CHO STRUCT (CHAY TRUC TIEP TREN TRINH DUYET)
+     * ========================================================================= */
+    function stripComments(code) {
+      var out = '';
+      var inStr = false;
+      var inChr = false;
+      for (var i = 0; i < code.length; i++) {
+        var c = code[i];
+        var n = code[i + 1];
+        if (!inStr && !inChr && c === '/' && n === '/') {
+          while (i < code.length && code[i] !== '\n') i++;
+          out += '\n';
+          continue;
+        }
+        if (!inStr && !inChr && c === '/' && n === '*') {
+          i += 2;
+          while (i < code.length - 1 && !(code[i] === '*' && code[i + 1] === '/')) {
+            if (code[i] === '\n') out += '\n';
+            i++;
+          }
+          i++;
+          continue;
+        }
+        if (c === '"' && !inChr && code[i - 1] !== '\\') inStr = !inStr;
+        if (c === "'" && !inStr && code[i - 1] !== '\\') inChr = !inChr;
+        out += c;
+      }
+      return out;
+    }
+
+    function parseCProgram(rawCode, filename) {
+      var errors = [];
+      var warnings = [];
+      var clean = stripComments(rawCode);
+      var lines = clean.split('\n');
+
+      // 1. Kiem tra can bang ngoac nhon
+      var depth = 0;
+      for (var li = 0; li < lines.length; li++) {
+        var ln = lines[li];
+        for (var ci = 0; ci < ln.length; ci++) {
+          if (ln[ci] === '{') depth++;
+          else if (ln[ci] === '}') depth--;
+          if (depth < 0) {
+            errors.push(filename + ':' + (li + 1) + ': error: extraneous closing brace \'}\'');
+            depth = 0;
+          }
+        }
+      }
+      if (depth > 0) {
+        errors.push(filename + ':' + lines.length + ': error: expected \'}\' at end of input');
+      }
+
+      // 2. Parse struct & typedef struct definitions
+      var structDefs = {};
+      var typedefMap = {};
+      var anonTags = {};
+
+      var structRe = /(typedef\s+)?struct(?:\s+([A-Za-z_]\w*))?\s*\{([\s\S]*?)\}\s*([A-Za-z_]\w*)?([ \t]*;?)/g;
+      var m;
+      while ((m = structRe.exec(clean)) !== null) {
+        var isTd = !!m[1];
+        var tag = m[2] || '';
+        var body = m[3] || '';
+        var alias = m[4] || '';
+        var semi = (m[5] || '').trim();
+        var lineNo = clean.slice(0, m.index).split('\n').length;
+
+        if (semi !== ';') {
+          errors.push(filename + ':' + lineNo + ': error: expected \';\' after struct definition');
+        }
+        if (!isTd && !tag) {
+          errors.push(filename + ':' + lineNo + ': error: anonymous struct without typedef or variable name');
+        }
+        if (isTd && !alias) {
+          errors.push(filename + ':' + lineNo + ': error: typedef struct missing alias name before \';\'');
+        }
+
+        var fields = [];
+        var fLines = body.split(';');
+        for (var fi = 0; fi < fLines.length; fi++) {
+          var fl = fLines[fi].trim();
+          if (!fl) continue;
+          var fm = fl.match(/^((?:const\s+)?(?:struct\s+)?(?:unsigned\s+|signed\s+)?[A-Za-z_]\w*(?:\s*\*+)?)\s*(\*+)?\s*([A-Za-z_]\w*)(?:\s*\[\s*(\d+)\s*\])?$/);
+          if (fm) {
+            var fType = (fm[1] + (fm[2] ? ' ' + fm[2] : '')).replace(/\s+/g, ' ').trim();
+            if (fType.indexOf('*') !== -1) fType = fType.replace(/\s*\*\s*/g, ' *');
+            fields.push({
+              type: fType,
+              name: fm[3],
+              arrayLen: fm[4] ? parseInt(fm[4], 10) : 0
+            });
+          }
+        }
+
+        var keyName = tag || alias;
+        if (keyName) {
+          var defObj = { tag: tag, alias: alias, isTypedef: isTd, fields: fields };
+          if (tag) structDefs[tag] = defObj;
+          if (alias) {
+            structDefs[alias] = defObj;
+            typedefMap[alias] = keyName;
+            if (!tag) anonTags[alias] = true;
+          }
+        }
+      }
+
+      // 3. Kiem tra cac loi kinh dien ve Struct trong tung dong
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        var lnNum = i + 1;
+        if (!line || line.startsWith('#')) continue;
+
+        // Loi *p.field (uu tien toan tu)
+        var starDot = line.match(/\*([A-Za-z_]\w*)\.([A-Za-z_]\w*)/);
+        if (starDot) {
+          errors.push(filename + ':' + lnNum + ': error: \'' + starDot[1] + '\' is a pointer; \'.\' has higher precedence than \'*\'. Use \'' + starDot[1] + '->' + starDot[2] + '\' or \'(*' + starDot[1] + ').' + starDot[2] + '\'');
+        }
+
+        // Loi dung struct Alias cho anonymous typedef struct
+        var anonUse = line.match(/\bstruct\s+([A-Za-z_]\w*)\s+[A-Za-z_]\w*/);
+        if (anonUse && anonTags[anonUse[1]] && !line.includes('{')) {
+          errors.push(filename + ':' + lnNum + ': error: storage size of variable isn\'t known (anonymous struct; use \'' + anonUse[1] + '\' without \'struct\')');
+        }
+
+        // Loi thieu tu khoa struct khi chua typedef
+        var bareDecl = line.match(/^([A-Za-z_]\w*)\s+(?:\*\s*)?([A-Za-z_]\w*)\s*(?:=|;|\[)/);
+        if (bareDecl) {
+          var tName = bareDecl[1];
+          if (structDefs[tName] && !typedefMap[tName] && tName !== 'return' && tName !== 'struct') {
+            errors.push(filename + ':' + lnNum + ': error: unknown type name \'' + tName + '\'; use \'struct ' + tName + '\' or add typedef');
+          }
+        }
+      }
+
+      // 4. Parse functions
+      var functions = {};
+      var funcRe = /\b(void|int|float|double|struct\s+[A-Za-z_]\w*|[A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{/g;
+      var fm2;
+      while ((fm2 = funcRe.exec(clean)) !== null) {
+        var retType = fm2[1].trim();
+        var fnName = fm2[2].trim();
+        if (fnName === 'if' || fnName === 'for' || fnName === 'while' || fnName === 'switch') continue;
+        var paramsStr = fm2[3].trim();
+        var startIdx = fm2.index + fm2[0].length;
+        var bDepth = 1;
+        var idx = startIdx;
+        while (idx < clean.length && bDepth > 0) {
+          if (clean[idx] === '{') bDepth++;
+          else if (clean[idx] === '}') bDepth--;
+          idx++;
+        }
+        var fnBody = clean.slice(startIdx, idx - 1);
+        var fnLine = clean.slice(0, fm2.index).split('\n').length;
+
+        var params = [];
+        if (paramsStr && paramsStr !== 'void') {
+          var pParts = paramsStr.split(',');
+          for (var pi = 0; pi < pParts.length; pi++) {
+            var ps = pParts[pi].trim();
+            var pm = ps.match(/^((?:const\s+)?(?:struct\s+)?(?:unsigned\s+)?[A-Za-z_]\w*(?:\s*\*+)?)\s*(\*+)?\s*([A-Za-z_]\w*)(\[\])?$/);
+            if (pm) {
+              var pt = (pm[1] + (pm[2] ? ' ' + pm[2] : '')).replace(/\s+/g, ' ').trim();
+              var isConst = /\bconst\b/.test(pt);
+              var isArr = !!pm[4];
+              params.push({ type: pt, name: pm[3], isPtr: pt.indexOf('*') !== -1 || isArr, isConst: isConst, isArr: isArr });
+            }
+          }
+        }
+
+        // Kiem tra loi dung . tren con tro hoac -> tren bien thuong hoac sua const
+        var ptrNames = {};
+        var constPtrNames = {};
+        var valStructNames = {};
+        for (var pk = 0; pk < params.length; pk++) {
+          if (params[pk].isPtr && !params[pk].isArr) {
+            ptrNames[params[pk].name] = true;
+            if (params[pk].isConst) constPtrNames[params[pk].name] = true;
+          } else if (!params[pk].isArr) {
+            var bt = params[pk].type.replace(/^const\s+/, '').replace(/^struct\s+/, '').trim();
+            if (structDefs[bt]) valStructNames[params[pk].name] = bt;
+          }
+        }
+
+        var bLines = fnBody.split('\n');
+        for (var bi = 0; bi < bLines.length; bi++) {
+          var bl = bLines[bi].trim();
+          var absLine = fnLine + bi;
+          for (var pn in ptrNames) {
+            if (new RegExp('(?<!\\*\\()\\b' + pn + '\\.[A-Za-z_]\\w*').test(bl) && !new RegExp('\\(\\*' + pn + '\\)\\.').test(bl)) {
+              errors.push(filename + ':' + absLine + ': error: \'' + pn + '\' is a pointer; did you mean to use \'->\'?');
+            }
+            if (constPtrNames[pn] && new RegExp('\\b' + pn + '->[A-Za-z_]\\w*\\s*(?:=(?!=)|\\+\\+|--|\\+=|-=)').test(bl)) {
+              errors.push(filename + ':' + absLine + ': error: assignment of member in read-only object (\'const\')');
+            }
+          }
+          for (var vn in valStructNames) {
+            if (new RegExp('\\b' + vn + '->[A-Za-z_]\\w*').test(bl)) {
+              errors.push(filename + ':' + absLine + ': error: invalid type argument of \'->\' (have \'struct ' + valStructNames[vn] + '\'; use \'.\')');
+            }
+          }
+          // Kiem tra a == b giua 2 struct
+          var eqM = bl.match(/\b([A-Za-z_]\w*)\s*(==|!=)\s*([A-Za-z_]\w*)/);
+          if (eqM && valStructNames[eqM[1]] && valStructNames[eqM[3]]) {
+            errors.push(filename + ':' + absLine + ': error: invalid operands to binary ' + eqM[2] + ' (cannot compare structs directly; compare fields)');
+          }
+        }
+
+        functions[fnName] = { retType: retType, name: fnName, params: params, body: fnBody, line: fnLine };
+      }
+
+      // Kiem tra loi trong main: gan mang char[N] = "..." va a == b giua 2 struct
+      if (!functions.main) {
+        errors.push(filename + ': error: undefined reference to \'main\'');
+      } else {
+        var mainVars = {};
+        var mLines = functions.main.body.split('\n');
+        for (var mi = 0; mi < mLines.length; mi++) {
+          var ml = mLines[mi].trim();
+          var mAbs = functions.main.line + mi;
+          var vdRe = /(?:struct\s+)?([A-Za-z_]\w*)\s+(\*?)([A-Za-z_]\w*)(?:\s*\[(\d+)\])?/g;
+          var vd;
+          while ((vd = vdRe.exec(ml)) !== null) {
+            if (structDefs[vd[1]] && vd[3] !== 'return') {
+              mainVars[vd[3]] = { type: vd[1], isPtr: !!vd[2], isArr: !!vd[4] };
+            }
+          }
+          // Check s.arr = "..."
+          var arrAssign = ml.match(/^([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*=\s*"/);
+          if (arrAssign && mainVars[arrAssign[1]]) {
+            var sDef = structDefs[mainVars[arrAssign[1]].type];
+            if (sDef) {
+              for (var sf = 0; sf < sDef.fields.length; sf++) {
+                if (sDef.fields[sf].name === arrAssign[2] && sDef.fields[sf].arrayLen > 0) {
+                  errors.push(filename + ':' + mAbs + ': error: assignment to expression with array type \'' + arrAssign[2] + '[' + sDef.fields[sf].arrayLen + ']\' (use strcpy)');
+                }
+              }
+            }
+          }
+          // Check s1 == s2
+          var mEq = ml.match(/\b([A-Za-z_]\w*)\s*(==|!=)\s*([A-Za-z_]\w*)/);
+          if (mEq && mainVars[mEq[1]] && mainVars[mEq[3]] && !mainVars[mEq[1]].isPtr && !mainVars[mEq[3]].isPtr) {
+            errors.push(filename + ':' + mAbs + ': error: invalid operands to binary ' + mEq[2] + ' (have \'' + mainVars[mEq[1]].type + '\' and \'' + mainVars[mEq[3]].type + '\')');
+          }
+          // Check ptr.field in main
+          for (var mv in mainVars) {
+            if (mainVars[mv].isPtr && new RegExp('(?<!\\*\\()\\b' + mv + '\\.[A-Za-z_]\\w*').test(ml)) {
+              errors.push(filename + ':' + mAbs + ': error: \'' + mv + '\' is a pointer; did you mean to use \'->\'?');
+            }
+            if (!mainVars[mv].isPtr && !mainVars[mv].isArr && new RegExp('\\b' + mv + '->[A-Za-z_]\\w*').test(ml)) {
+              errors.push(filename + ':' + mAbs + ': error: invalid type argument of \'->\' (have \'' + mainVars[mv].type + '\'; use \'.\')');
+            }
+          }
+        }
+      }
+
+      return {
+        ok: errors.length === 0,
+        errors: errors,
+        warnings: warnings,
+        structDefs: structDefs,
+        typedefMap: typedefMap,
+        functions: functions
+      };
+    }
+
+    function splitArgs(str) {
+      var res = [];
+      var cur = '';
+      var depth = 0;
+      var inStr = false;
+      var inChr = false;
+      for (var i = 0; i < str.length; i++) {
+        var c = str[i];
+        if (c === '"' && !inChr && str[i - 1] !== '\\') inStr = !inStr;
+        else if (c === "'" && !inStr && str[i - 1] !== '\\') inChr = !inChr;
+        else if (!inStr && !inChr) {
+          if (c === '(' || c === '{' || c === '[') depth++;
+          else if (c === ')' || c === '}' || c === ']') depth--;
+          else if (c === ',' && depth === 0) {
+            res.push(cur.trim());
+            cur = '';
+            continue;
+          }
+        }
+        cur += c;
+      }
+      if (cur.trim()) res.push(cur.trim());
+      return res;
+    }
+
+    function cloneStructVal(v) {
+      if (v && typeof v === 'object' && v.__struct) {
+        var fCopy = {};
+        for (var k in v.fields) {
+          fCopy[k] = cloneStructVal(v.fields[k]);
+        }
+        return { __struct: v.__struct, __addr: v.__addr, fields: fCopy };
+      }
+      return v;
+    }
+
+    function makeDefaultStruct(typeName, structDefs, nextAddrFn) {
+      var def = structDefs[typeName];
+      var obj = { __struct: typeName, __addr: nextAddrFn(), fields: {} };
+      if (!def) return obj;
+      for (var i = 0; i < def.fields.length; i++) {
+        var f = def.fields[i];
+        var bt = f.type.replace(/^const\s+/, '').replace(/^struct\s+/, '').trim();
+        if (f.arrayLen > 0 && bt === 'char') {
+          obj.fields[f.name] = '';
+        } else if (bt.indexOf('*') !== -1) {
+          obj.fields[f.name] = '(null)';
+        } else if (structDefs[bt]) {
+          obj.fields[f.name] = makeDefaultStruct(bt, structDefs, nextAddrFn);
+        } else {
+          obj.fields[f.name] = 0;
+        }
+      }
+      return obj;
+    }
+
+    function formatPrintf(fmt, args) {
+      var s = fmt.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\"/g, '"');
+      var idx = 0;
+      return s.replace(/%(%|(-?)(\d*)(?:\.(\d+))?(zu|ld|lf|d|i|u|f|s|c|p))/g, function (match, full, alignLeft, widthStr, prec, spec) {
+        if (full === '%') return '%';
+        var val = args[idx++];
+        var outStr = '';
+        if (spec === 's') outStr = String(val === undefined ? '(null)' : val);
+        else if (spec === 'c') outStr = typeof val === 'number' ? String.fromCharCode(val) : String(val || '');
+        else if (spec === 'p') outStr = (val && val.__ptrAddr) ? val.__ptrAddr : String(val || '0x0');
+        else if (spec === 'f' || spec === 'lf') {
+          var num = Number(val || 0);
+          outStr = prec !== undefined ? num.toFixed(parseInt(prec, 10)) : num.toFixed(6);
+        } else {
+          outStr = String(Math.trunc(Number(val || 0)));
+        }
+        if (widthStr) {
+          var w = parseInt(widthStr, 10);
+          if (outStr.length < w) {
+            var pad = ' '.repeat(w - outStr.length);
+            outStr = alignLeft ? (outStr + pad) : (pad + outStr);
+          }
+        }
+        return outStr;
+      });
+    }
+
+    function executeCProgram(parsed) {
+      var stdout = [];
+      var addrCounter = 0x7FF0;
+      function nextAddr() {
+        var a = '0x' + addrCounter.toString(16).toUpperCase();
+        addrCounter -= 0x20;
+        return a;
+      }
+
+      var structDefs = parsed.structDefs;
+      var functions = parsed.functions;
+
+      function parseStatements(body) {
+        var stmts = [];
+        var cur = '';
+        var depth = 0;
+        var paren = 0;
+        var inStr = false;
+        for (var i = 0; i < body.length; i++) {
+          var c = body[i];
+          if (c === '"' && body[i - 1] !== '\\') inStr = !inStr;
+          if (!inStr) {
+            if (c === '(') paren++;
+            else if (c === ')') paren--;
+            else if (c === '{') depth++;
+            else if (c === '}') {
+              depth--;
+              cur += c;
+              if (depth === 0 && paren === 0) {
+                var trimmed = cur.trim();
+                if (/^(if|else|for|while)\b/.test(trimmed)) {
+                  stmts.push(trimmed);
+                  cur = '';
+                }
+              }
+              continue;
+            } else if (c === ';' && depth === 0 && paren === 0) {
+              if (cur.trim()) stmts.push(cur.trim());
+              cur = '';
+              continue;
+            }
+          }
+          cur += c;
+        }
+        if (cur.trim()) stmts.push(cur.trim());
+        return stmts;
+      }
+
+      function getTargetRef(expr, env) {
+        expr = expr.trim();
+        // (*p).field
+        var derefDot = expr.match(/^\(\*([A-Za-z_]\w*)\)\.(.+)$/);
+        if (derefDot) expr = derefDot[1] + '->' + derefDot[2];
+
+        // arr[idx].field
+        var arrDot = expr.match(/^([A-Za-z_]\w*)\[([^\]]+)\]\.(.+)$/);
+        if (arrDot) {
+          var arr = env[arrDot[1]];
+          var idx = Math.trunc(Number(evalExpr(arrDot[2], env)));
+          return resolveNestedRef(arr[idx], arrDot[3]);
+        }
+
+        // p->field(.sub)?
+        if (expr.indexOf('->') !== -1) {
+          var parts = expr.split('->');
+          var pObj = env[parts[0].trim()];
+          if (pObj && pObj.__ptrTarget) {
+            return resolveNestedRef(pObj.__ptrTarget(), parts[1].trim());
+          }
+        }
+
+        // a.b.c
+        if (expr.indexOf('.') !== -1) {
+          var dotIdx = expr.indexOf('.');
+          var root = expr.slice(0, dotIdx).trim();
+          var rest = expr.slice(dotIdx + 1).trim();
+          return resolveNestedRef(env[root], rest);
+        }
+
+        return {
+          get: function () { return env[expr]; },
+          set: function (v) { env[expr] = v; }
+        };
+      }
+
+      function resolveNestedRef(obj, pathStr) {
+        var segs = pathStr.split('.');
+        var cur = obj;
+        for (var i = 0; i < segs.length - 1; i++) {
+          cur = cur.fields[segs[i]];
+        }
+        var last = segs[segs.length - 1];
+        return {
+          get: function () { return cur && cur.fields ? cur.fields[last] : 0; },
+          set: function (v) { if (cur && cur.fields) cur.fields[last] = v; }
+        };
+      }
+
+      function initStructFromBraces(typeName, braceContent, env) {
+        var obj = makeDefaultStruct(typeName, structDefs, nextAddr);
+        var def = structDefs[typeName];
+        if (!def) return obj;
+        var items = splitArgs(braceContent);
+        var pos = 0;
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i].trim();
+          if (!it) continue;
+          var dm = it.match(/^\.([A-Za-z_]\w*)\s*=\s*([\s\S]+)$/);
+          var fieldName, valExpr;
+          if (dm) {
+            fieldName = dm[1];
+            valExpr = dm[2].trim();
+          } else {
+            if (pos >= def.fields.length) break;
+            fieldName = def.fields[pos++].name;
+            valExpr = it;
+          }
+          var fMeta = null;
+          for (var j = 0; j < def.fields.length; j++) {
+            if (def.fields[j].name === fieldName) { fMeta = def.fields[j]; break; }
+          }
+          if (valExpr.startsWith('{') && valExpr.endsWith('}') && fMeta) {
+            var subType = fMeta.type.replace(/^struct\s+/, '').trim();
+            obj.fields[fieldName] = initStructFromBraces(subType, valExpr.slice(1, -1), env);
+          } else {
+            obj.fields[fieldName] = evalExpr(valExpr, env);
+          }
+        }
+        return obj;
+      }
+
+      function evalExpr(expr, env) {
+        expr = expr.trim();
+        if (!expr) return 0;
+
+        // String literal
+        if (expr.startsWith('"') && expr.endsWith('"') && expr.indexOf('"', 1) === expr.length - 1) {
+          return expr.slice(1, -1);
+        }
+        // Char literal
+        if (expr.startsWith("'") && expr.endsWith("'") && expr.length <= 4) {
+          var ch = expr.slice(1, -1);
+          if (ch === '\\0') return 0;
+          if (ch === '\\n') return 10;
+          return ch.charCodeAt(0);
+        }
+        // Number literal
+        if (/^-?\d+(\.\d+)?f?$/.test(expr)) {
+          return parseFloat(expr);
+        }
+        // sizeof(...)
+        var szM = expr.match(/^sizeof\s*\(\s*([^)]+)\s*\)$/);
+        if (szM) {
+          var arg = szM[1].trim();
+          if (env[arg] && env[arg].__struct) {
+            return computeStructLayout(structDefs[env[arg].__struct].fields, structDefs).totalSize;
+          }
+          if (Array.isArray(env[arg]) && env[arg].length > 0 && env[arg][0].__struct) {
+            return env[arg].length * computeStructLayout(structDefs[env[arg][0].__struct].fields, structDefs).totalSize;
+          }
+          return resolveTypeLayout(arg, structDefs).size;
+        }
+        // offsetof(Type, field)
+        var offM = expr.match(/^offsetof\s*\(\s*([^,]+)\s*,\s*([A-Za-z_]\w*)\s*\)$/);
+        if (offM) {
+          var tClean = offM[1].replace(/^struct\s+/, '').trim();
+          var fTarget = offM[2].trim();
+          if (structDefs[tClean]) {
+            var lay = computeStructLayout(structDefs[tClean].fields, structDefs);
+            for (var oi = 0; oi < lay.items.length; oi++) {
+              if (lay.items[oi].name === fTarget) return lay.items[oi].offset;
+            }
+          }
+          return 0;
+        }
+        // &var or &arr[i]
+        if (expr.startsWith('&')) {
+          var inner = expr.slice(1).trim();
+          var arrIdxM = inner.match(/^([A-Za-z_]\w*)\[([^\]]+)\]$/);
+          if (arrIdxM) {
+            var aName = arrIdxM[1];
+            var idxVal = Math.trunc(Number(evalExpr(arrIdxM[2], env)));
+            return {
+              __ptrAddr: env[aName][idxVal].__addr || nextAddr(),
+              __ptrTarget: function () { return env[aName][idxVal]; }
+            };
+          }
+          return {
+            __ptrAddr: (env[inner] && env[inner].__addr) ? env[inner].__addr : nextAddr(),
+            __ptrTarget: function () { return env[inner]; }
+          };
+        }
+
+        // Function call
+        var callM = expr.match(/^([A-Za-z_]\w*)\s*\(([\s\S]*)\)$/);
+        if (callM) {
+          var fn = callM[1];
+          var rawArgs = splitArgs(callM[2]);
+          if (fn === 'strcmp') {
+            var s1 = String(evalExpr(rawArgs[0], env));
+            var s2 = String(evalExpr(rawArgs[1], env));
+            return s1 === s2 ? 0 : (s1 < s2 ? -1 : 1);
+          }
+          if (fn === 'strlen') {
+            return String(evalExpr(rawArgs[0], env)).length;
+          }
+          if (functions[fn]) {
+            var argVals = rawArgs.map(function (a) { return evalExpr(a, env); });
+            return callFunction(functions[fn], argVals);
+          }
+        }
+
+        // Logical / comparison / arithmetic via safe JS evaluator after resolving tokens
+        var replaced = expr
+          .replace(/sizeof\s*\(\s*([^)]+)\s*\)/g, function (_, a) { return String(evalExpr('sizeof(' + a + ')', env)); })
+          .replace(/offsetof\s*\(\s*([^,]+)\s*,\s*([A-Za-z_]\w*)\s*\)/g, function (_, t, f) { return String(evalExpr('offsetof(' + t + ',' + f + ')', env)); })
+          .replace(/\(\*([A-Za-z_]\w*)\)\.([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/g, function (_, p, rest) {
+            var v = getTargetRef(p + '->' + rest, env).get();
+            return typeof v === 'string' ? JSON.stringify(v) : String(v);
+          })
+          .replace(/\b([A-Za-z_]\w*)\[([^\]]+)\]\.([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/g, function (_, a, idxE, rest) {
+            var v = getTargetRef(a + '[' + idxE + '].' + rest, env).get();
+            return typeof v === 'string' ? JSON.stringify(v) : String(v);
+          })
+          .replace(/\b([A-Za-z_]\w*)->([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/g, function (_, p, rest) {
+            var v = getTargetRef(p + '->' + rest, env).get();
+            return typeof v === 'string' ? JSON.stringify(v) : String(v);
+          })
+          .replace(/\b([A-Za-z_]\w*)\.([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/g, function (_, o, rest) {
+            if (!env.hasOwnProperty(o)) return o + '.' + rest;
+            var v = getTargetRef(o + '.' + rest, env).get();
+            return typeof v === 'string' ? JSON.stringify(v) : String(v);
+          })
+          .replace(/\b([A-Za-z_]\w*)\b/g, function (tok) {
+            if (env.hasOwnProperty(tok)) {
+              var v = env[tok];
+              if (typeof v === 'string') return JSON.stringify(v);
+              if (typeof v === 'number') return String(v);
+            }
+            return tok;
+          });
+
+        if (env.hasOwnProperty(expr)) return env[expr];
+
+        try {
+          return Function('"use strict"; return (' + replaced + ');')();
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function execBlock(body, env) {
+        var stmts = parseStatements(body);
+        for (var i = 0; i < stmts.length; i++) {
+          var st = stmts[i].trim();
+          if (!st) continue;
+
+          // return
+          if (st.startsWith('return')) {
+            var rExpr = st.slice(6).trim();
+            return { returned: true, value: rExpr ? evalExpr(rExpr, env) : undefined };
+          }
+
+          // for loop
+          var forM = st.match(/^for\s*\(([^;]*);([^;]*);([^)]*)\)\s*\{([\s\S]*)\}$/);
+          if (forM) {
+            if (forM[1].trim()) execBlock(forM[1].trim() + ';', env);
+            var guard = 0;
+            while (guard++ < 200 && (!forM[2].trim() || evalExpr(forM[2].trim(), env))) {
+              var resF = execBlock(forM[4], env);
+              if (resF && resF.returned) return resF;
+              if (forM[3].trim()) execBlock(forM[3].trim() + ';', env);
+            }
+            continue;
+          }
+
+          // if / else
+          var ifElseM = st.match(/^if\s*\(([^)]+)\)\s*\{([\s\S]*)\}\s*else\s*\{([\s\S]*)\}$/);
+          if (ifElseM) {
+            var cond = evalExpr(ifElseM[1], env);
+            var resIE = execBlock(cond ? ifElseM[2] : ifElseM[3], env);
+            if (resIE && resIE.returned) return resIE;
+            continue;
+          }
+          var ifM = st.match(/^if\s*\(([^)]+)\)\s*\{([\s\S]*)\}$/);
+          if (ifM) {
+            if (evalExpr(ifM[1], env)) {
+              var resI = execBlock(ifM[2], env);
+              if (resI && resI.returned) return resI;
+            }
+            continue;
+          }
+
+          // printf(...)
+          var pfM = st.match(/^printf\s*\(([\s\S]*)\)$/);
+          if (pfM) {
+            var pArgs = splitArgs(pfM[1]);
+            var fmt = evalExpr(pArgs[0], env);
+            var vals = pArgs.slice(1).map(function (a) { return evalExpr(a, env); });
+            stdout.push(formatPrintf(String(fmt), vals));
+            continue;
+          }
+
+          // strcpy(dest, src)
+          var scM = st.match(/^strcpy\s*\(([\s\S]*)\)$/);
+          if (scM) {
+            var scArgs = splitArgs(scM[1]);
+            var destRef = getTargetRef(scArgs[0], env);
+            destRef.set(String(evalExpr(scArgs[1], env)));
+            continue;
+          }
+
+          // Array of structs declaration: Type arr[N] = { {...}, {...} }
+          var arrDecl = st.match(/^(?:struct\s+)?([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*\[\s*(\d*)\s*\]\s*=\s*\{([\s\S]+)\}$/);
+          if (arrDecl && structDefs[arrDecl[1]]) {
+            var elemType = arrDecl[1];
+            var arrName = arrDecl[2];
+            var elemExprs = splitArgs(arrDecl[4]);
+            var arrVal = [];
+            for (var ei = 0; ei < elemExprs.length; ei++) {
+              var ee = elemExprs[ei].trim();
+              if (ee.startsWith('{') && ee.endsWith('}')) {
+                arrVal.push(initStructFromBraces(elemType, ee.slice(1, -1), env));
+              }
+            }
+            env[arrName] = arrVal;
+            continue;
+          }
+
+          // Struct pointer declaration: Type *p = &x;
+          var ptrDecl = st.match(/^(?:const\s+)?(?:struct\s+)?([A-Za-z_]\w*)\s*\*\s*([A-Za-z_]\w*)\s*=\s*([\s\S]+)$/);
+          if (ptrDecl && structDefs[ptrDecl[1]]) {
+            env[ptrDecl[2]] = evalExpr(ptrDecl[3], env);
+            continue;
+          }
+
+          // Struct variable declaration with init: Type s = { ... } or Type s = other;
+          var stDecl = st.match(/^(?:struct\s+)?([A-Za-z_]\w*)\s+([A-Za-z_]\w*)(?:\s*=\s*([\s\S]+))?$/);
+          if (stDecl && structDefs[stDecl[1]]) {
+            var stType = stDecl[1];
+            var stVar = stDecl[2];
+            var initRhs = (stDecl[3] || '').trim();
+            if (!initRhs) {
+              env[stVar] = makeDefaultStruct(stType, structDefs, nextAddr);
+            } else if (initRhs.startsWith('{') && initRhs.endsWith('}')) {
+              env[stVar] = initStructFromBraces(stType, initRhs.slice(1, -1), env);
+            } else {
+              var srcVal = evalExpr(initRhs, env);
+              env[stVar] = cloneStructVal(srcVal);
+              env[stVar].__addr = nextAddr();
+            }
+            continue;
+          }
+
+          // Primitive variable declaration: int/float/double x = expr;
+          var primDecl = st.match(/^(?:const\s+)?(?:unsigned\s+)?(int|float|double|long|short|char|size_t)\s+([A-Za-z_]\w*)(?:\s*=\s*([\s\S]+))?$/);
+          if (primDecl) {
+            env[primDecl[2]] = primDecl[3] ? evalExpr(primDecl[3], env) : 0;
+            continue;
+          }
+
+          // Postfix ++ / --
+          var incM = st.match(/^(.+?)(\+\+|--)$/);
+          if (incM) {
+            var refI = getTargetRef(incM[1], env);
+            refI.set(Number(refI.get()) + (incM[2] === '++' ? 1 : -1));
+            continue;
+          }
+
+          // Compound assignment += / -=
+          var compM = st.match(/^(.+?)\s*(\+=|-=)\s*([\s\S]+)$/);
+          if (compM) {
+            var refC = getTargetRef(compM[1], env);
+            var delta = Number(evalExpr(compM[3], env));
+            refC.set(Number(refC.get()) + (compM[2] === '+=' ? delta : -delta));
+            continue;
+          }
+
+          // Simple assignment lhs = rhs
+          var asgnM = st.match(/^([^=]+?)\s*=\s*([\s\S]+)$/);
+          if (asgnM && !/==|!=|<=|>=/.test(asgnM[1])) {
+            var lhs = asgnM[1].trim();
+            var rhsVal = evalExpr(asgnM[2].trim(), env);
+            var refA = getTargetRef(lhs, env);
+            if (rhsVal && rhsVal.__struct) {
+              var cp = cloneStructVal(rhsVal);
+              cp.__addr = nextAddr();
+              refA.set(cp);
+            } else {
+              refA.set(rhsVal);
+            }
+            continue;
+          }
+
+          // Standalone function call
+          var callSt = st.match(/^([A-Za-z_]\w*)\s*\(([\s\S]*)\)$/);
+          if (callSt && functions[callSt[1]]) {
+            var cArgs = splitArgs(callSt[2]).map(function (a) { return evalExpr(a, env); });
+            callFunction(functions[callSt[1]], cArgs);
+            continue;
+          }
+        }
+        return { returned: false, value: undefined };
+      }
+
+      function callFunction(fnObj, argVals) {
+        var localEnv = {};
+        for (var i = 0; i < fnObj.params.length; i++) {
+          var p = fnObj.params[i];
+          var val = argVals[i];
+          if (!p.isPtr && val && val.__struct) {
+            // Pass by value = shallow copy!
+            localEnv[p.name] = cloneStructVal(val);
+            localEnv[p.name].__addr = nextAddr();
+          } else {
+            localEnv[p.name] = val;
+          }
+        }
+        var res = execBlock(fnObj.body, localEnv);
+        return res ? res.value : undefined;
+      }
+
+      callFunction(functions.main, []);
+      return stdout.join('');
+    }
+
+    /* =========================================================================
+     * PHAN 4: DU LIEU 6 CODE LABS (KHUNG CODE + NUT BIEN DICH + TERMINAL)
+     * ========================================================================= */
+    var LAB_PRESETS = {
+      lab1: {
+        filename: 'bai1_car.c',
+        exe: './bai1_car',
+        hint: 'Thử sửa giá trị <code>.speed</code>, xóa thử dấu <code>;</code> sau <code>}</code> rồi bấm <strong>Biên dịch (gcc)</strong> để xem lỗi thật, hoặc bấm <strong>Chạy</strong>!',
+        code: [
+          '#include <stdio.h>',
+          '',
+          'struct Car {',
+          '  char *name;',
+          '  float price;',
+          '  int speed;',
+          '};',
+          '',
+          'int main(void) {',
+          '  // Khởi tạo chỉ định (Beej Ch. 8.2): bỏ sót .price -> tự về 0',
+          '  struct Car saturn = {.speed = 175, .name = "Saturn SL/2"};',
+          '  printf("Xe: %s\\n", saturn.name);',
+          '  printf("Toc do: %d km/h\\n", saturn.speed);',
+          '  printf("Gia mac dinh: %.2f USD\\n", saturn.price);',
+          '',
+          '  saturn.price = 15999.50;',
+          '  printf("Gia sau khi gan: %.2f USD\\n", saturn.price);',
+          '  return 0;',
+          '}'
+        ].join('\n')
+      },
+      lab2: {
+        filename: 'bai2_nested.c',
+        exe: './bai2_nested',
+        hint: 'Thử đổi năm sinh <code>sv.dob.year</code> hoặc sửa <code>Date</code> thành <code>struct Date</code> rồi biên dịch &amp; chạy thử.',
+        code: [
+          '#include <stdio.h>',
+          '',
+          'typedef struct Date {',
+          '  int day;',
+          '  int month;',
+          '  int year;',
+          '} Date;',
+          '',
+          'typedef struct Student {',
+          '  char *name;',
+          '  Date dob;',
+          '  float gpa;',
+          '} Student;',
+          '',
+          'int main(void) {',
+          '  Student sv = {"Minh Anh", {15, 8, 2006}, 3.85};',
+          '  printf("Ho ten: %s\\n", sv.name);',
+          '  printf("Ngay sinh: %d/%d/%d\\n", sv.dob.day, sv.dob.month, sv.dob.year);',
+          '  printf("GPA: %.2f\\n", sv.gpa);',
+          '  printf("sizeof(Date) = %zu, sizeof(Student) = %zu\\n", sizeof(Date), sizeof(Student));',
+          '  return 0;',
+          '}'
+        ].join('\n')
+      },
+      lab3: {
+        filename: 'bai3_turtle.c',
+        exe: './bai3_turtle',
+        hint: 'Thử đổi <code>t->age = t->age + 1;</code> thành <code>*t.age = 100;</code> rồi bấm <strong>Biên dịch (gcc)</strong> để xem bẫy độ ưu tiên toán tử!',
+        code: [
+          '#include <stdio.h>',
+          '',
+          'typedef struct {',
+          '  char *name;',
+          '  int age;',
+          '} Turtle;',
+          '',
+          'void birthday_by_value(Turtle t) {',
+          '  t.age = t.age + 1;',
+          '  printf("  [Trong ham truyen gia tri] %s -> %d tuoi\\n", t.name, t.age);',
+          '}',
+          '',
+          'void birthday_by_pointer(Turtle *t) {',
+          '  t->age = t->age + 1;',
+          '  printf("  [Trong ham truyen con tro] %s -> %d tuoi\\n", t->name, t->age);',
+          '}',
+          '',
+          'int main(void) {',
+          '  Turtle myrtle = {"Myrtle", 99};',
+          '  birthday_by_value(myrtle);',
+          '  printf("Sau truyen gia tri, trong main: %d tuoi\\n", myrtle.age);',
+          '',
+          '  birthday_by_pointer(&myrtle);',
+          '  printf("Sau truyen con tro, trong main: %d tuoi\\n", myrtle.age);',
+          '  return 0;',
+          '}'
+        ].join('\n')
+      },
+      lab4: {
+        filename: 'bai4_padding.c',
+        exe: './bai4_padding',
+        hint: 'Thử đảo thứ tự các trường trong <code>struct FooBad</code> (gom 2 biến <code>int</code> lên đầu) rồi bấm <strong>Biên dịch</strong> và <strong>Chạy</strong> xem <code>sizeof</code> giảm từ 16 xuống 12!',
+        code: [
+          '#include <stdio.h>',
+          '#include <stddef.h>',
+          '',
+          'struct FooBad {',
+          '  int a;',
+          '  char b;',
+          '  int c;',
+          '  char d;',
+          '};',
+          '',
+          'struct FooOpt {',
+          '  int a;',
+          '  int c;',
+          '  char b;',
+          '  char d;',
+          '};',
+          '',
+          'int main(void) {',
+          '  printf("Tong cac kieu: %zu byte\\n", sizeof(int) + sizeof(char) + sizeof(int) + sizeof(char));',
+          '  printf("sizeof(struct FooBad) = %zu byte\\n", sizeof(struct FooBad));',
+          '  printf("offsetof FooBad: a=%zu, b=%zu, c=%zu, d=%zu\\n",',
+          '         offsetof(struct FooBad, a), offsetof(struct FooBad, b),',
+          '         offsetof(struct FooBad, c), offsetof(struct FooBad, d));',
+          '  printf("sizeof(struct FooOpt) = %zu byte\\n", sizeof(struct FooOpt));',
+          '  return 0;',
+          '}'
+        ].join('\n')
+      },
+      lab5: {
+        filename: 'bai5_copy_cmp.c',
+        exe: './bai5_copy_cmp',
+        hint: 'Thử viết <code>if (p1 == p2)</code> trong <code>main()</code> rồi bấm <strong>Biên dịch (gcc)</strong> để thấy trình biên dịch C báo lỗi ngay.',
+        code: [
+          '#include <stdio.h>',
+          '',
+          'typedef struct {',
+          '  int x;',
+          '  int y;',
+          '} Point;',
+          '',
+          'int same_point(const Point *a, const Point *b) {',
+          '  if (a->x == b->x && a->y == b->y) {',
+          '    return 1;',
+          '  }',
+          '  return 0;',
+          '}',
+          '',
+          'int main(void) {',
+          '  Point p1 = {3, 4};',
+          '  Point p2 = p1;  // Sao chep toan bo truong',
+          '  printf("p1=(%d,%d), p2=(%d,%d)\\n", p1.x, p1.y, p2.x, p2.y);',
+          '  printf("Bang nhau? %d (1=Co, 0=Khong)\\n", same_point(&p1, &p2));',
+          '',
+          '  Point ds[3] = {{1, 2}, {5, 8}, {3, 4}};',
+          '  for (int i = 0; i < 3; i++) {',
+          '    printf("ds[%d] = (%d, %d)\\n", i, ds[i].x, ds[i].y);',
+          '  }',
+          '  return 0;',
+          '}'
+        ].join('\n')
+      },
+      lab6: {
+        filename: 'bai6_students.c',
+        exe: './bai6_students',
+        hint: 'Gõ lệnh trực tiếp vào Terminal bên dưới (ví dụ <code>gcc</code>, <code>./bai6_students</code>, <code>clear</code>) hoặc sửa điểm GPA của các sinh viên rồi chạy lại!',
+        code: [
+          '#include <stdio.h>',
+          '',
+          'typedef struct {',
+          '  char *name;',
+          '  int age;',
+          '  float gpa;',
+          '} Student;',
+          '',
+          'void bonus_gpa(Student *s, float add) {',
+          '  s->gpa += add;',
+          '}',
+          '',
+          'int main(void) {',
+          '  Student ds[3] = {',
+          '    {"An", 19, 3.40},',
+          '    {"Binh", 20, 3.85},',
+          '    {"Chi", 19, 3.60}',
+          '  };',
+          '',
+          '  // Cong 0.30 diem thuong cho An qua con tro',
+          '  bonus_gpa(&ds[0], 0.30);',
+          '',
+          '  Student *best = &ds[0];',
+          '  for (int i = 1; i < 3; i++) {',
+          '    if (ds[i].gpa > best->gpa) {',
+          '      best = &ds[i];',
+          '    }',
+          '  }',
+          '',
+          '  for (int i = 0; i < 3; i++) {',
+          '    printf("%d. %-5s | Tuoi: %d | GPA: %.2f\\n", i + 1, ds[i].name, ds[i].age, ds[i].gpa);',
+          '  }',
+          '  printf("=> Thu khoa: %s (GPA %.2f)\\n", best->name, best->gpa);',
+          '  return 0;',
+          '}'
+        ].join('\n')
+      }
+    };
+
+    var LAB_INSTANCES = {};
+
+    function initCodeLabs() {
+      var hosts = document.querySelectorAll('.code-lab[data-lab]');
+      hosts.forEach(function (host) {
+        var key = host.getAttribute('data-lab');
+        var cfg = LAB_PRESETS[key];
+        if (!cfg) return;
+
+        host.innerHTML =
+          '<div class="lab-toolbar">' +
+            '<div class="lab-meta">' +
+              '<span class="lab-filename">' + escXml(cfg.filename) + '</span>' +
+              '<span class="lab-status" data-role="status">Chưa biên dịch</span>' +
+            '</div>' +
+            '<div class="lab-actions">' +
+              '<button type="button" class="lab-btn btn-compile" data-act="compile">Biên dịch (gcc)</button>' +
+              '<button type="button" class="lab-btn btn-run" data-act="run">Chạy (' + escXml(cfg.exe) + ')</button>' +
+              '<button type="button" class="lab-btn" data-act="reset">Khôi phục mẫu</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="lab-hint"><strong>Gợi ý thực hành:</strong> ' + cfg.hint + '</div>' +
+          '<div class="lab-editor-wrap">' +
+            '<div class="lab-gutter" data-role="gutter" aria-hidden="true"></div>' +
+            '<textarea class="lab-editor" data-role="editor" spellcheck="false" aria-label="Khung code ' + escXml(cfg.filename) + '"></textarea>' +
+          '</div>' +
+          '<div class="lab-terminal">' +
+            '<div class="term-bar"><span>Terminal - gcc -Wall -Wextra -std=c11</span><button type="button" class="term-clear-btn" data-act="clear">Xóa màn hình</button></div>' +
+            '<div class="term-output" data-role="term-out"><span class="t-muted">Bấm "Biên dịch (gcc)" rồi "Chạy", hoặc gõ lệnh trực tiếp bên dưới (gõ help để xem lệnh).</span></div>' +
+            '<div class="term-input-row">' +
+              '<span class="term-prompt-lbl">student@algo-lab:~$</span>' +
+              '<input type="text" class="term-cmd-input" data-role="term-in" placeholder="Gõ gcc, ' + escXml(cfg.exe) + ', clear hoặc help rồi Enter..." aria-label="Dòng lệnh Terminal" />' +
+            '</div>' +
+          '</div>';
+
+        var editor = host.querySelector('[data-role="editor"]');
+        var gutter = host.querySelector('[data-role="gutter"]');
+        var statusEl = host.querySelector('[data-role="status"]');
+        var termOut = host.querySelector('[data-role="term-out"]');
+        var termIn = host.querySelector('[data-role="term-in"]');
+
+        var state = {
+          compiled: null,
+          dirty: true,
+          firstOutput: true
+        };
+
+        function syncGutter() {
+          var count = editor.value.split('\n').length;
+          var nums = [];
+          for (var i = 1; i <= count; i++) nums.push(i);
+          gutter.textContent = nums.join('\n');
+          editor.style.height = Math.max(170, Math.min(440, count * 22 + 24)) + 'px';
+        }
+
+        function appendTerm(htmlLine) {
+          if (state.firstOutput) {
+            termOut.innerHTML = '';
+            state.firstOutput = false;
+          }
+          termOut.innerHTML += htmlLine + '\n';
+          termOut.scrollTop = termOut.scrollHeight;
+        }
+
+        function setStatus(txt, cls) {
+          statusEl.textContent = txt;
+          statusEl.className = 'lab-status' + (cls ? ' ' + cls : '');
+        }
+
+        function doCompile() {
+          appendTerm('<span class="t-cmd">$ gcc -Wall -Wextra -std=c11 ' + escXml(cfg.filename) + ' -o ' + escXml(cfg.exe.replace('./', '')) + '</span>');
+          var parsed = parseCProgram(editor.value, cfg.filename);
+          if (!parsed.ok) {
+            state.compiled = null;
+            state.dirty = true;
+            setStatus('Lỗi biên dịch (' + parsed.errors.length + ')', 'st-err');
+            parsed.errors.forEach(function (err) {
+              appendTerm('<span class="t-err">' + escXml(err) + '</span>');
+            });
+            return false;
+          }
+          state.compiled = parsed;
+          state.dirty = false;
+          setStatus('Đã biên dịch OK', 'st-ok');
+          appendTerm('<span class="t-ok">[OK] Biên dịch thành công -> tạo file thực thi ' + escXml(cfg.exe) + ' (0 lỗi)</span>');
+          return true;
+        }
+
+        function doRun() {
+          if (!state.compiled || state.dirty) {
+            if (!doCompile()) return false;
+          }
+          appendTerm('<span class="t-cmd">$ ' + escXml(cfg.exe) + '</span>');
+          try {
+            var out = executeCProgram(state.compiled);
+            if (!out) {
+              appendTerm('<span class="t-muted">(Chương trình chạy xong, không in gì ra stdout)</span>');
+            } else {
+              appendTerm('<span class="t-out">' + escXml(out.replace(/\n$/, '')) + '</span>');
+            }
+          } catch (e) {
+            appendTerm('<span class="t-err">Runtime error: ' + escXml(e.message) + '</span>');
+          }
+          return true;
+        }
+
+        editor.value = cfg.code;
+        syncGutter();
+
+        editor.addEventListener('input', function () {
+          state.dirty = true;
+          setStatus('Đã sửa (cần biên dịch lại)', 'st-dirty');
+          syncGutter();
+        });
+
+        editor.addEventListener('keydown', function (e) {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            var s = editor.selectionStart;
+            var en = editor.selectionEnd;
+            editor.value = editor.value.substring(0, s) + '  ' + editor.value.substring(en);
+            editor.selectionStart = editor.selectionEnd = s + 2;
+            syncGutter();
+          }
+        });
+
+        host.querySelector('[data-act="compile"]').addEventListener('click', doCompile);
+        host.querySelector('[data-act="run"]').addEventListener('click', doRun);
+        host.querySelector('[data-act="reset"]').addEventListener('click', function () {
+          editor.value = cfg.code;
+          state.compiled = null;
+          state.dirty = true;
+          setStatus('Đã khôi phục mẫu', '');
+          syncGutter();
+          appendTerm('<span class="t-muted">Đã khôi phục mã nguồn mẫu ' + escXml(cfg.filename) + '.</span>');
+        });
+        host.querySelector('[data-act="clear"]').addEventListener('click', function () {
+          termOut.innerHTML = '';
+          state.firstOutput = false;
+        });
+
+        termIn.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter') return;
+          var cmd = termIn.value.trim();
+          termIn.value = '';
+          if (!cmd) return;
+          if (cmd === 'clear' || cmd === 'cls') {
+            termOut.innerHTML = '';
+            state.firstOutput = false;
+          } else if (cmd === 'help') {
+            appendTerm('<span class="t-cmd">$ help</span>');
+            appendTerm('<span class="t-ok">Lệnh hỗ trợ: gcc (biên dịch), ' + escXml(cfg.exe) + ' hoặc run (chạy), ls (xem file), clear (xóa màn hình).</span>');
+          } else if (cmd === 'ls') {
+            appendTerm('<span class="t-cmd">$ ls</span>');
+            appendTerm('<span class="t-out">' + escXml(cfg.filename) + (state.compiled ? '  ' + escXml(cfg.exe.replace('./', '')) : '') + '</span>');
+          } else if (cmd.startsWith('gcc')) {
+            doCompile();
+          } else if (cmd === cfg.exe || cmd === 'run' || cmd === './a.out') {
+            doRun();
+          } else {
+            appendTerm('<span class="t-cmd">$ ' + escXml(cmd) + '</span>');
+            appendTerm('<span class="t-err">bash: ' + escXml(cmd.split(' ')[0]) + ': command not found (gõ help để xem lệnh)</span>');
+          }
+        });
+
+        LAB_INSTANCES[key] = { compile: doCompile, run: doRun, editor: editor, termOut: termOut };
+      });
+    }
+
+    /* =========================================================================
+     * PHAN 5: HINH BO NHO TINH (GHI VO & DAP AN) + MO PHONG TUONG TAC 6 BAI
+     * ========================================================================= */
+    function renderStaticDiagrams() {
+      var diagrams = {
+        'nb-s1-1': function () {
+          return renderMem({
+            title: 'Stack: struct Car saturn = {.speed=175, .name="Saturn"};',
+            base: 0x7FF0,
+            rows: [
+              { addr: 0x7FF0, val: '0x4010', kind: 'ptr', label: 'saturn.name (8B ptr)' },
+              { addr: 0x7FF8, val: '0.00', kind: 'zero', label: 'saturn.price (4B float)' },
+              { addr: 0x7FFC, val: '175', kind: 'norm', label: 'saturn.speed (4B int)' }
+            ],
+            braces: [{ from: 0, to: 2, text: 'sizeof(struct Car) = 16 byte' }],
+            note: '(rút gọn mỗi trường thành 1 hàng để ghi vở; .price không ghi tự về 0.00)'
+          });
+        },
+        'ans-s1-2': function () {
+          return renderMemPair(
+            {
+              title: 'char *name (con trỏ 8B)',
+              base: 0x7FF0,
+              rows: [
+                { addr: 0x7FF0, val: '0x4020', kind: 'ptr', label: 's.name (đổi được địa chỉ)' }
+              ]
+            },
+            {
+              title: '.rodata (chỉ đọc)',
+              readOnly: true,
+              base: 0x4020,
+              rows: [
+                { addr: 0x4020, val: '"VinFast\\0"', kind: 'norm', label: 'chuỗi hằng' }
+              ]
+            },
+            { arrowText: 'trỏ tới', note: 'Gán s.name = "VinFast" chỉ đổi địa chỉ con trỏ; mảng char name[16] phải dùng strcpy().' }
+          );
+        },
+        'nb-s2-1': function () {
+          return renderMem({
+            title: 'Stack: Student sv = {"Minh Anh", {15,8,2006}, 3.85};',
+            base: 0x7FE0,
+            rows: [
+              { addr: 0x7FE0, val: '0x4040', kind: 'ptr', label: 'sv.name (8B)' },
+              { addr: 0x7FE8, val: '15', kind: 'norm', label: 'sv.dob.day (4B)' },
+              { addr: 0x7FEC, val: '8', kind: 'norm', label: 'sv.dob.month (4B)' },
+              { addr: 0x7FF0, val: '2006', kind: 'norm', label: 'sv.dob.year (4B)' },
+              { addr: 0x7FF4, val: '3.85', kind: 'norm', label: 'sv.gpa (4B)' }
+            ],
+            braces: [
+              { from: 1, to: 3, text: 'Date dob (12B)' },
+              { from: 0, to: 4, text: 'Student sv (24B)', level: 1 }
+            ],
+            note: '(struct con Date nằm liền kề ngay bên trong khối nhớ của Student)'
+          });
+        },
+        'nb-s3-1': function () {
+          return renderMemPair(
+            {
+              title: 'Stack: main()',
+              base: 0x7FF0,
+              rows: [
+                { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                { addr: 0x7FF8, val: '100', kind: 'zero', label: 'myrtle.age (đã đổi!)', active: true }
+              ]
+            },
+            {
+              title: 'Stack: birthday(Turtle *t)',
+              base: 0x7E80,
+              rows: [
+                { addr: 0x7E80, val: '0x7FF0', kind: 'ptr', label: 't = &myrtle' }
+              ]
+            },
+            { arrowText: 't->age++', arrowReverse: true, note: 'Con trỏ t giữ địa chỉ 0x7FF0 của myrtle nên t->age sửa thẳng biến gốc.' }
+          );
+        }
+      };
+
+      document.querySelectorAll('.mem-svg-slot[data-diagram]').forEach(function (slot) {
+        var key = slot.getAttribute('data-diagram');
+        if (diagrams[key]) slot.innerHTML = diagrams[key]();
+      });
+    }
+
+    // --- BAI 1 INTERACTIVE INIT TABS ---
+    function initMod1() {
+      var modes = {
+        dot: {
+          narr: '<strong>Gán từng trường bằng dấu chấm (.):</strong> Khai báo <code>struct Car saturn;</code> trước (ban đầu chứa rác), rồi gán từng trường <code>saturn.name</code>, <code>saturn.price</code>, <code>saturn.speed</code>.',
+          svg: renderMem({
+            title: 'Stack: struct Car saturn; rồi gán từng trường',
+            base: 0x7FF0,
+            rows: [
+              { addr: 0x7FF0, val: '0x4010', kind: 'ptr', label: 'saturn.name = "Saturn"' },
+              { addr: 0x7FF8, val: '15999.5', kind: 'norm', label: 'saturn.price' },
+              { addr: 0x7FFC, val: '175', kind: 'norm', label: 'saturn.speed' }
+            ],
+            braces: [{ from: 0, to: 2, text: '16 byte trên Stack' }]
+          })
+        },
+        order: {
+          narr: '<strong>Khởi tạo theo thứ tự { ... }:</strong> Phải ghi đúng thứ tự các trường như lúc định nghĩa struct. Nếu sau này ai đó đảo thứ tự trong định nghĩa, code cũ dễ gán nhầm trường!',
+          svg: renderMem({
+            title: 'Stack: struct Car saturn = {"Saturn", 16000.0, 175};',
+            base: 0x7FF0,
+            rows: [
+              { addr: 0x7FF0, val: '0x4010', kind: 'ptr', label: 'trường 1: name' },
+              { addr: 0x7FF8, val: '16000.0', kind: 'norm', label: 'trường 2: price' },
+              { addr: 0x7FFC, val: '175', kind: 'norm', label: 'trường 3: speed' }
+            ],
+            braces: [{ from: 0, to: 2, text: 'Khớp đúng thứ tự 1-2-3' }]
+          })
+        },
+        desig: {
+          narr: '<strong>Khởi tạo chỉ định (Khuyên dùng - Beej Ch. 8.2):</strong> Ghi rõ tên trường <code>.speed = 175, .name = "Saturn"</code>. Không sợ sai thứ tự, và trường bị bỏ sót (<code>.price</code>) tự động được điền <code>0</code>!',
+          svg: renderMem({
+            title: 'Stack: struct Car saturn = {.speed=175, .name="Saturn"};',
+            base: 0x7FF0,
+            rows: [
+              { addr: 0x7FF0, val: '0x4010', kind: 'ptr', label: '.name = "Saturn"' },
+              { addr: 0x7FF8, val: '0.00', kind: 'zero', label: '.price (tự về 0!)', active: true },
+              { addr: 0x7FFC, val: '175', kind: 'norm', label: '.speed = 175' }
+            ],
+            braces: [{ from: 0, to: 2, text: 'An toàn, không chứa rác' }]
+          })
+        }
+      };
+
+      var btns = document.querySelectorAll('#s1-init-tabs .decl-btn');
+      function render(k) {
+        btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-init') === k); });
+        document.getElementById('s1-init-narr').innerHTML = modes[k].narr;
+        document.getElementById('s1-mem-svg').innerHTML = modes[k].svg;
+      }
+      btns.forEach(function (b) { b.addEventListener('click', function () { render(b.getAttribute('data-init')); }); });
+      render('dot');
+    }
+
+    // --- BAI 2 INTERACTIVE TYPEDEF TABS ---
+    function initMod2() {
+      var modes = {
+        named: {
+          narr: '<strong>Có tên tag + typedef:</strong> <code>typedef struct Date { int day, month, year; } Date;</code> -> Dùng được cả <code>Date d;</code> lẫn <code>struct Date d;</code>. Cách viết linh hoạt nhất.',
+          svg: renderMem({
+            title: 'Stack: Date d = {15, 8, 2006};',
+            base: 0x7FE8,
+            rows: [
+              { addr: 0x7FE8, val: '15', kind: 'norm', label: 'd.day (4B)' },
+              { addr: 0x7FEC, val: '8', kind: 'norm', label: 'd.month (4B)' },
+              { addr: 0x7FF0, val: '2006', kind: 'norm', label: 'd.year (4B)' }
+            ],
+            braces: [{ from: 0, to: 2, text: 'sizeof(Date) = 12 byte' }]
+          })
+        },
+        anon: {
+          narr: '<strong>Struct ẩn danh + typedef:</strong> <code>typedef struct { int day, month, year; } Date;</code> -> Chỉ dùng được <code>Date d;</code>. Viết <code>struct Date d;</code> sẽ báo lỗi biên dịch!',
+          svg: renderMem({
+            title: 'Stack: Anonymous struct (chỉ gọi qua alias Date)',
+            base: 0x7FE8,
+            rows: [
+              { addr: 0x7FE8, val: '15', kind: 'norm', label: 'd.day (4B)' },
+              { addr: 0x7FEC, val: '8', kind: 'norm', label: 'd.month (4B)' },
+              { addr: 0x7FF0, val: '2006', kind: 'norm', label: 'd.year (4B)' }
+            ],
+            braces: [{ from: 0, to: 2, text: 'Chỉ dùng tên kiểu: Date' }]
+          })
+        },
+        nested: {
+          narr: '<strong>Struct lồng nhau:</strong> <code>Student</code> chứa <code>Date dob;</code>. Toàn bộ 12 byte của <code>dob</code> nằm gọn ngay bên trong <code>sv</code>, truy cập nối tiếp bằng <code>sv.dob.year</code>.',
+          svg: renderMem({
+            title: 'Stack: Student sv = {"Minh Anh", {15, 8, 2006}, 3.85};',
+            base: 0x7FE0,
+            rows: [
+              { addr: 0x7FE0, val: '0x4040', kind: 'ptr', label: 'sv.name (8B)' },
+              { addr: 0x7FE8, val: '15', kind: 'norm', label: 'sv.dob.day (4B)' },
+              { addr: 0x7FEC, val: '8', kind: 'norm', label: 'sv.dob.month (4B)' },
+              { addr: 0x7FF0, val: '2006', kind: 'norm', label: 'sv.dob.year (4B)', active: true },
+              { addr: 0x7FF4, val: '3.85', kind: 'norm', label: 'sv.gpa (4B)' }
+            ],
+            braces: [
+              { from: 1, to: 3, text: 'sv.dob (12B)' },
+              { from: 0, to: 4, text: 'Student sv (24B)', level: 1 }
+            ]
+          })
+        }
+      };
+
+      var btns = document.querySelectorAll('#s2-td-tabs .decl-btn');
+      function render(k) {
+        btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-td') === k); });
+        document.getElementById('s2-td-narr').innerHTML = modes[k].narr;
+        document.getElementById('s2-mem-svg').innerHTML = modes[k].svg;
+      }
+      btns.forEach(function (b) { b.addEventListener('click', function () { render(b.getAttribute('data-td')); }); });
+      render('named');
+    }
+
+    // --- BAI 3 STEP-BY-STEP PASS BY VALUE VS POINTER ---
+    function initMod3() {
+      var modeSel = document.getElementById('s3-mode');
+      var slider = document.getElementById('s3-slider');
+      var badge = document.getElementById('s3-step-badge');
+      var narr = document.getElementById('s3-narr');
+      var svgSlot = document.getElementById('s3-mem-svg');
+      var step = 0;
+      var timer = null;
+
+      function getSteps(mode) {
+        if (mode === 'val') {
+          return [
+            {
+              narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, tạo biến <code>myrtle = {"Myrtle", 99}</code> ở địa chỉ <code>0x7FF0</code>.',
+              svg: renderMem({
+                title: 'Stack: main()',
+                base: 0x7FF0,
+                rows: [
+                  { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                  { addr: 0x7FF8, val: '99', kind: 'norm', label: 'myrtle.age', active: true }
+                ]
+              })
+            },
+            {
+              narr: '<strong>Bước 2:</strong> Gọi <code>happy_birthday(myrtle)</code>. Máy tính <strong>sao chép toàn bộ</strong> <code>myrtle</code> sang biến cục bộ <code>t</code> ở vùng Stack mới (<code>0x7E80</code>).',
+              svg: renderMemPair(
+                {
+                  title: 'Stack: main() [Gốc]',
+                  base: 0x7FF0,
+                  rows: [
+                    { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                    { addr: 0x7FF8, val: '99', kind: 'norm', label: 'myrtle.age' }
+                  ]
+                },
+                {
+                  title: 'Stack: happy_birthday(t) [Bản sao]',
+                  base: 0x7E80,
+                  rows: [
+                    { addr: 0x7E80, val: '"Myrtle"', kind: 'ptr', label: 't.name (copy)' },
+                    { addr: 0x7E88, val: '99', kind: 'norm', label: 't.age (copy)', active: true }
+                  ]
+                },
+                { arrowText: 'copy 16B' }
+              )
+            },
+            {
+              narr: '<strong>Bước 3:</strong> Chạy <code>t.age = t.age + 1;</code> -> Chỉ có <strong>bản sao</strong> <code>t.age</code> tăng lên 100. Biến gốc <code>myrtle.age</code> vẫn là 99!',
+              svg: renderMemPair(
+                {
+                  title: 'Stack: main() [Không đổi!]',
+                  base: 0x7FF0,
+                  rows: [
+                    { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                    { addr: 0x7FF8, val: '99', kind: 'err', label: 'myrtle.age (vẫn 99!)' }
+                  ]
+                },
+                {
+                  title: 'Stack: happy_birthday(t)',
+                  base: 0x7E80,
+                  rows: [
+                    { addr: 0x7E80, val: '"Myrtle"', kind: 'ptr', label: 't.name' },
+                    { addr: 0x7E88, val: '100', kind: 'zero', label: 't.age = 100', active: true }
+                  ]
+                },
+                { arrowText: '2 vùng độc lập', arrowErr: true }
+              )
+            },
+            {
+              narr: '<strong>Bước 4:</strong> Hàm kết thúc, khung Stack của <code>t</code> bị hủy. Quay về <code>main()</code>, <code>myrtle.age</code> vẫn là <strong>99</strong> -> Lỗi logic!',
+              svg: renderMem({
+                title: 'Stack: main() sau khi hàm kết thúc',
+                base: 0x7FF0,
+                rows: [
+                  { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                  { addr: 0x7FF8, val: '99', kind: 'err', label: 'myrtle.age (vẫn 99!)', active: true }
+                ]
+              })
+            }
+          ];
+        }
+        return [
+          {
+            narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, tạo biến <code>myrtle = {"Myrtle", 99}</code> tại địa chỉ <code>0x7FF0</code>.',
+            svg: renderMem({
+              title: 'Stack: main()',
+              base: 0x7FF0,
+              rows: [
+                { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                { addr: 0x7FF8, val: '99', kind: 'norm', label: 'myrtle.age', active: true }
+              ]
+            })
+          },
+          {
+            narr: '<strong>Bước 2:</strong> Gọi <code>happy_birthday(&amp;myrtle)</code>. Máy chỉ truyền <strong>địa chỉ</strong> <code>0x7FF0</code> (8 byte) vào con trỏ <code>Turtle *t</code>.',
+            svg: renderMemPair(
+              {
+                title: 'Stack: main() [Gốc]',
+                base: 0x7FF0,
+                rows: [
+                  { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                  { addr: 0x7FF8, val: '99', kind: 'norm', label: 'myrtle.age' }
+                ]
+              },
+              {
+                title: 'Stack: happy_birthday(Turtle *t)',
+                base: 0x7E80,
+                rows: [
+                  { addr: 0x7E80, val: '0x7FF0', kind: 'ptr', label: 't = &myrtle', active: true }
+                ]
+              },
+              { arrowText: 'trỏ về 0x7FF0', arrowReverse: true }
+            )
+          },
+          {
+            narr: '<strong>Bước 3:</strong> Chạy <code>t-&gt;age = t-&gt;age + 1;</code> (tức <code>(*t).age++</code>). Máy lần theo địa chỉ <code>0x7FF0</code> sửa <strong>trực tiếp</strong> <code>myrtle.age</code> thành 100!',
+            svg: renderMemPair(
+              {
+                title: 'Stack: main() [Đã cập nhật!]',
+                base: 0x7FF0,
+                rows: [
+                  { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                  { addr: 0x7FF8, val: '100', kind: 'zero', label: 'myrtle.age = 100!', active: true }
+                ]
+              },
+              {
+                title: 'Stack: happy_birthday(Turtle *t)',
+                base: 0x7E80,
+                rows: [
+                  { addr: 0x7E80, val: '0x7FF0', kind: 'ptr', label: 't->age++' }
+                ]
+              },
+              { arrowText: 'ghi trực tiếp', arrowReverse: true }
+            )
+          },
+          {
+            narr: '<strong>Bước 4:</strong> Hàm kết thúc, con trỏ <code>t</code> biến mất, nhưng <code>myrtle.age</code> trong <code>main()</code> đã thành <strong>100</strong>!',
+            svg: renderMem({
+              title: 'Stack: main() sau khi hàm kết thúc',
+              base: 0x7FF0,
+              rows: [
+                { addr: 0x7FF0, val: '"Myrtle"', kind: 'ptr', label: 'myrtle.name' },
+                { addr: 0x7FF8, val: '100', kind: 'zero', label: 'myrtle.age = 100 (Đúng!)', active: true }
+              ]
+            })
+          }
+        ];
+      }
+
+      function render() {
+        var list = getSteps(modeSel.value);
+        if (step >= list.length) step = list.length - 1;
+        if (step < 0) step = 0;
+        slider.max = String(list.length - 1);
+        slider.value = String(step);
+        badge.textContent = 'Bước ' + (step + 1) + ' / ' + list.length;
+        narr.innerHTML = list[step].narr;
+        svgSlot.innerHTML = list[step].svg;
+      }
+
+      function stopAuto() {
+        if (timer) { clearInterval(timer); timer = null; }
+        document.getElementById('s3-auto').textContent = 'Chạy tự động';
+      }
+
+      document.getElementById('s3-prev').addEventListener('click', function () { stopAuto(); step--; render(); });
+      document.getElementById('s3-next').addEventListener('click', function () { stopAuto(); step++; render(); });
+      document.getElementById('s3-reset').addEventListener('click', function () { stopAuto(); step = 0; render(); });
+      slider.addEventListener('input', function () { stopAuto(); step = parseInt(slider.value, 10); render(); });
+      modeSel.addEventListener('change', function () { stopAuto(); step = 0; render(); });
+      document.getElementById('s3-auto').addEventListener('click', function () {
+        if (timer) { stopAuto(); return; }
+        document.getElementById('s3-auto').textContent = 'Dừng';
+        timer = setInterval(function () {
+          if (step >= 3) { stopAuto(); return; }
+          step++;
+          render();
+        }, 1200);
+      });
+      render();
+    }
+
+    // --- BAI 4 INTERACTIVE PADDING VISUALIZER ---
+    function initMod4() {
+      var presets = {
+        beej_bad: {
+          title: 'struct FooBad { int a; char b; int c; char d; };',
+          fields: [
+            { type: 'int', name: 'a' },
+            { type: 'char', name: 'b' },
+            { type: 'int', name: 'c' },
+            { type: 'char', name: 'd' }
+          ]
+        },
+        beej_opt: {
+          title: 'struct FooOpt { int a; int c; char b; char d; };',
+          fields: [
+            { type: 'int', name: 'a' },
+            { type: 'int', name: 'c' },
+            { type: 'char', name: 'b' },
+            { type: 'char', name: 'd' }
+          ]
+        },
+        small_bad: {
+          title: 'struct Bad { char a; int b; char c; };',
+          fields: [
+            { type: 'char', name: 'a' },
+            { type: 'int', name: 'b' },
+            { type: 'char', name: 'c' }
+          ]
+        },
+        small_opt: {
+          title: 'struct Opt { int b; char a; char c; };',
+          fields: [
+            { type: 'int', name: 'b' },
+            { type: 'char', name: 'a' },
+            { type: 'char', name: 'c' }
+          ]
+        }
+      };
+
+      var btns = document.querySelectorAll('#s4-pad-tabs .decl-btn');
+      function render(k) {
+        btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-pad') === k); });
+        var p = presets[k];
+        var lay = computeStructLayout(p.fields, {});
+        var rows = [];
+        var braces = [];
+        for (var i = 0; i < lay.items.length; i++) {
+          var it = lay.items[i];
+          var startRow = rows.length;
+          for (var b = 0; b < it.size; b++) {
+            rows.push({
+              addr: 0x7F00 + it.offset + b,
+              val: it.kind === 'pad' ? 'PAD' : ('byte ' + b),
+              kind: it.kind === 'pad' ? 'pad' : 'norm',
+              label: it.kind === 'pad' ? it.name : (it.name + ' (+' + b + ')')
+            });
+          }
+          braces.push({
+            from: startRow,
+            to: rows.length - 1,
+            text: it.kind === 'pad' ? (it.size + 'B padding') : (it.type + ' ' + it.name + ' @+' + it.offset),
+            pad: it.kind === 'pad'
+          });
+        }
+        document.getElementById('s4-metrics').innerHTML =
+          '<span class="metric-chip">Tổng trường thô: ' + lay.rawSum + ' byte</span>' +
+          '<span class="metric-chip chip-pad">Padding: ' + lay.padBytes + ' byte</span>' +
+          '<span class="metric-chip chip-blue">sizeof = ' + lay.totalSize + ' byte (align ' + lay.maxAlign + ')</span>';
+        document.getElementById('s4-mem-svg').innerHTML = renderMem({
+          title: p.title,
+          base: 0x7F00,
+          rows: rows,
+          braces: braces,
+          note: '(1 hàng = đúng 1 byte thật trên RAM x86-64; các ô nét đứt là byte đệm do compiler tự chèn)'
+        });
+      }
+
+      btns.forEach(function (b) { b.addEventListener('click', function () { render(b.getAttribute('data-pad')); }); });
+      render('beej_bad');
+    }
+
+    // --- BAI 5 TRAPS VISUALIZER ---
+    function initMod5() {
+      var modes = {
+        copy: {
+          narr: '<strong>Shallow Copy khi gán <code>b = a;</code>:</strong> Trường số (<code>id</code>) được sao chép độc lập, nhưng trường con trỏ (<code>char *name</code>) chỉ sao chép <strong>địa chỉ</strong> -> cả <code>a.name</code> và <code>b.name</code> cùng trỏ vào 1 chỗ!',
+          svg: renderMemPair(
+            {
+              title: 'Stack: a và b (sau lệnh b = a)',
+              base: 0x7FE0,
+              rows: [
+                { addr: 0x7FE0, val: '101', kind: 'norm', label: 'a.id' },
+                { addr: 0x7FE8, val: '0x4060', kind: 'ptr', label: 'a.name', active: true },
+                { addr: 0x7FF0, val: '101', kind: 'norm', label: 'b.id (copy)' },
+                { addr: 0x7FF8, val: '0x4060', kind: 'ptr', label: 'b.name (cùng địa chỉ!)', active: true }
+              ]
+            },
+            {
+              title: 'Vùng nhớ chuỗi (0x4060)',
+              base: 0x4060,
+              rows: [
+                { addr: 0x4060, val: '"Robot\\0"', kind: 'norm', label: 'cùng trỏ về đây' }
+              ]
+            },
+            { arrowText: 'chung địa chỉ' }
+          )
+        },
+        cmp: {
+          narr: '<strong>Bẫy <code>memcmp(&amp;a, &amp;b, sizeof(a))</code>:</strong> Cả <code>a</code> và <code>b</code> đều có <code>tag = \'A\'</code> và <code>val = 5</code>, nhưng 3 byte padding ở giữa chứa <strong>rác khác nhau</strong> (<code>0xFA</code> vs <code>0x12</code>) làm <code>memcmp</code> báo 2 struct khác nhau!',
+          svg: renderMemPair(
+            {
+              title: 'Stack: struct S a',
+              base: 0x7FE0,
+              rows: [
+                { addr: 0x7FE0, val: "41 'A'", kind: 'norm', label: 'a.tag' },
+                { addr: 0x7FE1, val: 'FA (rác)', kind: 'err', label: 'padding +1', active: true },
+                { addr: 0x7FE2, val: '00 (rác)', kind: 'pad', label: 'padding +2' },
+                { addr: 0x7FE3, val: '7B (rác)', kind: 'pad', label: 'padding +3' },
+                { addr: 0x7FE4, val: '5', kind: 'norm', label: 'a.val (4B)' }
+              ]
+            },
+            {
+              title: 'Stack: struct S b',
+              base: 0x7FF0,
+              rows: [
+                { addr: 0x7FF0, val: "41 'A'", kind: 'norm', label: 'b.tag' },
+                { addr: 0x7FF1, val: '12 (rác)', kind: 'err', label: 'padding +1', active: true },
+                { addr: 0x7FF2, val: '00 (rác)', kind: 'pad', label: 'padding +2' },
+                { addr: 0x7FF3, val: '00 (rác)', kind: 'pad', label: 'padding +3' },
+                { addr: 0x7FF4, val: '5', kind: 'norm', label: 'b.val (4B)' }
+              ]
+            },
+            { arrowText: 'memcmp != 0!', arrowErr: true }
+          )
+        }
+      };
+
+      var btns = document.querySelectorAll('#s5-trap-tabs .decl-btn');
+      function render(k) {
+        btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-trap') === k); });
+        document.getElementById('s5-trap-narr').innerHTML = modes[k].narr;
+        document.getElementById('s5-mem-svg').innerHTML = modes[k].svg;
+      }
+      btns.forEach(function (b) { b.addEventListener('click', function () { render(b.getAttribute('data-trap')); }); });
+      render('copy');
+    }
+
+    // --- BAI 6 STEP-BY-STEP POINTER SCAN ON ARRAY OF STRUCTS ---
+    function initMod6() {
+      var steps = [
+        {
+          narr: '<strong>Bước 1 (Khởi tạo):</strong> Cho <code>best = &amp;ds[0]</code> (trỏ vào An, GPA 3.70 sau thưởng).',
+          bestIdx: 0,
+          scanIdx: 0
+        },
+        {
+          narr: '<strong>Bước 2 (i = 1):</strong> So sánh <code>ds[1].gpa (3.85) &gt; best-&gt;gpa (3.70)</code> -> Đúng! Dời con trỏ <code>best = &amp;ds[1]</code> (Bình).',
+          bestIdx: 1,
+          scanIdx: 1
+        },
+        {
+          narr: '<strong>Bước 3 (i = 2):</strong> So sánh <code>ds[2].gpa (3.60) &gt; best-&gt;gpa (3.85)</code> -> Sai! Giữ nguyên <code>best</code> trỏ vào Bình.',
+          bestIdx: 1,
+          scanIdx: 2
+        },
+        {
+          narr: '<strong>Bước 4 (Kết quả):</strong> Kết thúc vòng lặp. In <code>best-&gt;name</code> và <code>best-&gt;gpa</code> -> Thủ khoa: <strong>Bình (3.85)</strong>.',
+          bestIdx: 1,
+          scanIdx: -1
+        }
+      ];
+
+      var idx = 0;
+      var slider = document.getElementById('s6-slider');
+      var badge = document.getElementById('s6-step-badge');
+      var narr = document.getElementById('s6-narr');
+      var svgSlot = document.getElementById('s6-mem-svg');
+      var data = [
+        { addr: 0x7FC0, label: 'ds[0]: An (3.70)', val: '3.70' },
+        { addr: 0x7FD0, label: 'ds[1]: Binh (3.85)', val: '3.85' },
+        { addr: 0x7FE0, label: 'ds[2]: Chi (3.60)', val: '3.60' }
+      ];
+
+      function render() {
+        if (idx < 0) idx = 0;
+        if (idx >= steps.length) idx = steps.length - 1;
+        var st = steps[idx];
+        slider.value = String(idx);
+        badge.textContent = 'Bước ' + (idx + 1) + ' / ' + steps.length;
+        narr.innerHTML = st.narr;
+
+        var rows = data.map(function (d, i) {
+          return {
+            addr: d.addr,
+            val: d.val,
+            kind: i === st.bestIdx ? 'zero' : 'norm',
+            label: d.label + (i === st.bestIdx ? ' [BEST]' : ''),
+            active: i === st.scanIdx || (st.scanIdx === -1 && i === st.bestIdx)
+          };
+        });
+
+        svgSlot.innerHTML = renderMemPair(
+          { title: 'Stack: Student ds[3]', base: 0x7FC0, rows: rows },
+          {
+            title: 'Con trỏ duyệt',
+            base: 0x7FF0,
+            rows: [
+              { addr: 0x7FF0, val: hexAddr(data[st.bestIdx].addr), kind: 'ptr', label: 'Student *best', active: true }
+            ]
+          },
+          { arrowText: 'best -> ds[' + st.bestIdx + ']', arrowReverse: true, note: 'Dùng con trỏ best tránh copy cả struct khi cập nhật ứng viên dẫn đầu.' }
+        );
+      }
+
+      document.getElementById('s6-prev').addEventListener('click', function () { idx--; render(); });
+      document.getElementById('s6-next').addEventListener('click', function () { idx++; render(); });
+      document.getElementById('s6-reset').addEventListener('click', function () { idx = 0; render(); });
+      slider.addEventListener('input', function () { idx = parseInt(slider.value, 10); render(); });
+      render();
+    }
+
+    /* =========================================================================
+     * PHAN 6: DIEU HUONG, CO CHU, CHE DO GHI VO & CAU HOI DU DOAN
+     * ========================================================================= */
+    function initShell() {
+      // Module nav
+      var navBtns = document.querySelectorAll('.module-nav-btn');
+      var sections = document.querySelectorAll('.module-section');
+      navBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-target');
+          navBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          sections.forEach(function (sec) { sec.classList.toggle('active', sec.id === target); });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Font scale
+      var scale = 1;
+      function applyScale() {
+        document.documentElement.style.setProperty('--fs-scale', String(scale));
+      }
+      document.getElementById('btn-font-dec').addEventListener('click', function () {
+        scale = Math.max(0.85, Math.round((scale - 0.1) * 100) / 100);
+        applyScale();
+      });
+      document.getElementById('btn-font-inc').addEventListener('click', function () {
+        scale = Math.min(1.3, Math.round((scale + 0.1) * 100) / 100);
+        applyScale();
+      });
+
+      // Notebook mode
+      var nbBtn = document.getElementById('btn-notebook-mode');
+      nbBtn.addEventListener('click', function () {
+        var on = document.body.classList.toggle('notebook-only');
+        nbBtn.classList.toggle('nb-active', on);
+        nbBtn.textContent = on ? 'Quay lại chế độ học' : 'Chỉ hiện phần ghi vở';
+      });
+
+      // Reveal answers
+      document.querySelectorAll('.reveal-btn[data-reveal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var ans = document.getElementById(btn.getAttribute('data-reveal'));
+          if (!ans) return;
+          var vis = ans.classList.toggle('visible');
+          btn.textContent = vis ? 'Ẩn đáp án' : 'Xem đáp án';
+        });
+      });
+    }
+
+    initShell();
+    renderStaticDiagrams();
+    initMod1();
+    initMod2();
+    initMod3();
+    initMod4();
+    initMod5();
+    initMod6();
+    initCodeLabs();
+  </script>
+</body>
+</html>

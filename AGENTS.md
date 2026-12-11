@@ -6,9 +6,10 @@ Tài liệu này ghi lại các quy tắc bắt buộc cho repository `algo-lab`
 - Chỉ làm việc bên trong thư mục `algo-lab`, tuyệt đối không đọc/ghi/truy cập file hoặc thư mục bên ngoài.
 - Mọi lệnh trên máy phải chạy thông qua `bash -c "<cmd>"`, không chạy trực tiếp lệnh `cmd` hoặc `powershell`.
 - **Cấu trúc trang web**:
-  - `index.html`: Trang chủ chọn chuyên đề (trỏ tới `./dsa.html` và `./c-string.html`).
+  - `index.html`: Trang chủ chọn chuyên đề (trỏ tới `./dsa.html`, `./c-string.html` và `./c-struct.html`).
   - `dsa.html`: Trang học Giải thuật & Cấu trúc dữ liệu (DSA).
   - `c-string.html`: File bài giảng Chuỗi trong C do người dùng cung cấp. **Tuyệt đối không được chỉnh sửa `c-string.html`** trừ khi có yêu cầu hoặc lý do chính đáng.
+  - `c-struct.html`: Trang học Kiểu cấu trúc (Struct) trong C với trực quan bộ nhớ, câu hỏi dự đoán, chế độ ghi vở, khung code chỉnh sửa, nút biên dịch và Terminal chạy trực tiếp.
 
 ## 2. Văn bản, Font chữ và LaTeX
 - **Dùng hyphen (`-`), cấm tuyệt đối emdash (`U+2014`)** trong toàn bộ mã nguồn, giao diện và tài liệu.
