@@ -182,6 +182,73 @@
     .swatch-heap { background-color: #f4faf8; border: 1.5px solid #0f5c52; }
     .swatch-err { background-color: #fef0f0; border: 1.5px solid #b91c1c; }
 
+        /* TWO-GROUP NAVIGATION: CO BAN vs NANG CAO */
+    .nav-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      background-color: var(--surface-main);
+      border: 1px solid var(--border-mid);
+      border-radius: 7px;
+    }
+    .nav-group-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .nav-group-lbl {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+    .nav-lbl-basic { background-color: #e6f2ec; color: #0f5c52; border: 1px solid #9bd0c2; }
+    .nav-lbl-adv { background-color: #f3eafc; color: #6d28d9; border: 1px solid #c4b5fd; }
+    .module-nav-btn.nav-adv.active { background-color: #6d28d9; border-color: #6d28d9; color: #ffffff; }
+    .level-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .pill-basic { background-color: #e6f2ec; color: #0f5c52; border: 1px solid #9bd0c2; }
+    .pill-adv { background-color: #f3eafc; color: #6d28d9; border: 1px solid #c4b5fd; }
+
+    /* POINTER REFRESHER BOX & MOTIVATION FLOW */
+    .refresher-box {
+      padding: 12px 15px;
+      background-color: #eef6ff;
+      border: 1px solid #b8d4f8;
+      border-left: 4px solid #164e9e;
+      border-radius: 0 6px 6px 0;
+      font-size: var(--fs-body);
+      color: var(--ink-primary);
+    }
+    .refresher-box strong { color: #164e9e; }
+    .refresher-list { margin: 6px 0 0 18px; }
+    .refresher-list li { margin-bottom: 4px; }
+
+    .why-new-box {
+      padding: 12px 15px;
+      background-color: #fdf8ee;
+      border: 1px solid #e5d2ad;
+      border-left: 4px solid #b45309;
+      border-radius: 0 6px 6px 0;
+      font-size: var(--fs-body);
+      color: var(--ink-primary);
+    }
+    .why-new-box strong { color: #9a5204; }
+
+    .lab-btn.btn-format { background-color: #0f766e; border-color: #14b8a6; color: #ffffff; }
+    .lab-btn.btn-format:hover { background-color: #115e59; }
+
     .module-nav {
       display: flex;
       flex-wrap: wrap;
@@ -772,6 +839,7 @@
 
     /* CHE DO CHI HIEN PHAN GHI VO */
     body.notebook-only .module-nav,
+    body.notebook-only .nav-groups,
     body.notebook-only .study-only,
     body.notebook-only .beat-title,
     body.notebook-only .deep-q,
@@ -817,29 +885,35 @@
 
     <!-- BANNER NGU CANH XUYEN SUOT -->
     <div class="story-banner">
-      <strong>Bài toán xuyên suốt 7 bài:</strong> Ta cùng xây dựng dần một <strong>Hệ thống Quản lý Sinh viên (<code>Student</code>)</strong> - bắt đầu từ lưu 1 hồ sơ đơn giản (Bài 1), thêm ngày sinh &amp; viết gọn code (Bài 2), viết hàm cập nhật GPA (Bài 3), quản lý cả lớp học (Bài 4), tối ưu RAM cho 1 triệu hồ sơ (Bài 5), nén cờ học vụ &amp; điểm đa kiểu (Bài 6), rồi ghép thành ứng dụng hoàn chỉnh (Bài 7).
+      <strong>Bài toán xuyên suốt:</strong> Ta cùng xây dựng dần một <strong>Hệ thống Quản lý Sinh viên (<code>Student</code>)</strong>. <strong>Phần Cơ bản (Bài 1-4)</strong> ưu tiên dùng mảng <code>char name[16]</code> quen thuộc (hạn chế tối đa con trỏ) để nắm chắc nền tảng; <strong>Phần Nâng cao (Bài 5-7)</strong> mới đi vào tối ưu phần cứng (Padding, Bit-fields), tự nhiên giới thiệu <code>union</code> / <code>enum</code> từ hạn chế của cách cũ, và ghép thành ứng dụng hoàn chỉnh.
     </div>
 
     <!-- QUY UOC BO NHO -->
     <div class="mem-legend-bar" aria-label="Quy ước đọc hình bộ nhớ">
       <strong>Quy ước bộ nhớ (x86-64):</strong>
-      <span class="legend-item"><code>0x40..</code> .rodata | <code>0x60..</code> Heap | <code>0x7F../0x7E..</code> Stack</span>
+      <span class="legend-item"><code>0x60..</code> Heap | <code>0x7F../0x7E..</code> Stack</span>
       <span class="legend-item"><span class="swatch swatch-norm"></span> Dữ liệu trường</span>
       <span class="legend-item"><span class="swatch swatch-pad"></span> Padding</span>
       <span class="legend-item"><span class="swatch swatch-ptr"></span> Con trỏ (8B)</span>
-      <span class="legend-item"><span class="swatch swatch-heap"></span> Đã về 0 / Heap</span>
+      <span class="legend-item"><span class="swatch swatch-heap"></span> Đã về 0 / An toàn</span>
       <span class="legend-item"><span class="swatch swatch-err"></span> Rác / Lỗi</span>
     </div>
 
-    <!-- THANH CHON 7 BAI HOC (DI TU DON GIAN DEN PHUC TAP) -->
-    <nav class="module-nav" aria-label="Danh sách 7 bài học Struct">
-      <button type="button" class="module-nav-btn active" data-target="smod1">Bài 1. Khởi đầu với 1 Sinh viên</button>
-      <button type="button" class="module-nav-btn" data-target="smod2">Bài 2. typedef &amp; Ngày sinh lồng nhau</button>
-      <button type="button" class="module-nav-btn" data-target="smod3">Bài 3. Hàm cập nhật GPA &amp; Con trỏ -&gt;</button>
-      <button type="button" class="module-nav-btn" data-target="smod4">Bài 4. Cả lớp học: Mảng, Copy &amp; So sánh</button>
-      <button type="button" class="module-nav-btn" data-target="smod5">Bài 5. Tối ưu 1 triệu hồ sơ: Padding</button>
-      <button type="button" class="module-nav-btn" data-target="smod6">Bài 6. Nâng cao: Cờ bit, FAM &amp; Union</button>
-      <button type="button" class="module-nav-btn" data-target="smod7">Bài 7. Ứng dụng hoàn chỉnh &amp; Tổng kết</button>
+    <!-- THANH CHON 2 NHOM: CO BAN & NANG CAO -->
+    <nav class="nav-groups" aria-label="Danh sách bài học chia 2 nhóm Cơ bản và Nâng cao">
+      <div class="nav-group-row">
+        <span class="nav-group-lbl nav-lbl-basic">Cơ bản (Nền tảng)</span>
+        <button type="button" class="module-nav-btn active" data-target="smod1">Bài 1. Khởi đầu với 1 Sinh viên</button>
+        <button type="button" class="module-nav-btn" data-target="smod2">Bài 2. typedef &amp; Ngày sinh lồng nhau</button>
+        <button type="button" class="module-nav-btn" data-target="smod3">Bài 3. Hàm cập nhật GPA &amp; Con trỏ -&gt;</button>
+        <button type="button" class="module-nav-btn" data-target="smod4">Bài 4. Quản lý cả lớp: Mảng, Copy &amp; So sánh</button>
+      </div>
+      <div class="nav-group-row">
+        <span class="nav-group-lbl nav-lbl-adv">Nâng cao (Tối ưu &amp; Mở rộng)</span>
+        <button type="button" class="module-nav-btn nav-adv" data-target="smod5">Bài 5. Tối ưu 1 triệu hồ sơ: Padding</button>
+        <button type="button" class="module-nav-btn nav-adv" data-target="smod6">Bài 6. Giới hạn Struct -> Bit-field, Union &amp; Enum</button>
+        <button type="button" class="module-nav-btn nav-adv" data-target="smod7">Bài 7. Ứng dụng Lớp học hoàn chỉnh &amp; Tổng kết</button>
+      </div>
     </nav>
 
     <!-- =================================================================== -->
@@ -848,7 +922,7 @@
     <section id="smod1" class="module-section active">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2>Bài 1: Tại sao cần Struct? Khai báo, Khởi tạo &amp; Truy cập bằng dấu chấm (<code>.</code>)</h2>
+          <h2><span class="level-pill pill-basic">Cơ bản</span>Bài 1: Tại sao cần Struct? Khai báo, Khởi tạo &amp; Truy cập bằng dấu chấm (<code>.</code>)</h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu vì sao phải gom dữ liệu vào <code>struct Student</code>, nắm cách khai báo, khởi tạo và truy cập bằng dấu chấm <code>.</code> trước khi mở rộng sang các cú pháp khởi tạo hiện đại.</p>
         </div>
 
@@ -873,14 +947,14 @@
 
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Nền tảng * Biên dịch</span><strong>Câu hỏi dự đoán 1</strong></div>
-            <p class="deep-q-text">Khi mới viết định nghĩa <code>struct Student { int id; char *name; float gpa; };</code> ở đầu file (chưa tạo biến <code>sv1</code>), máy tính đã tốn bao nhiêu byte RAM?</p>
+            <p class="deep-q-text">Khi mới viết định nghĩa <code>struct Student { int id; float gpa; char name[16]; };</code> ở đầu file (chưa tạo biến <code>sv1</code>), máy tính đã tốn bao nhiêu byte RAM?</p>
             <div class="q-code-single">
               <div class="nb-code-inline q-code-src" data-filename="q1_1_blueprint.c" data-badge="Chạy thử được" data-badge-type="ok">#include &lt;stdio.h&gt;
 
 struct Student {
   int id;
   float gpa;
-  char *name;
+  char name[16];
 };
 
 int main(void) {
@@ -937,13 +1011,13 @@ int main(void) {
             <div class="extra-body">
               <p>Ngoài cách tách riêng định nghĩa và biến, ISO C11 còn cho phép 3 dạng viết gọn:</p>
               <div class="nb-code-inline">// Gộp khai báo biến ngay sau định nghĩa:
-struct Student { int id; char *name; float gpa; } sv1 = {101, "An", 3.5f};
+struct Student { int id; float gpa; char name[16]; } sv1 = {101, 3.5f, "An"};
 
 // Struct không đặt tên (dùng 1 lần tại chỗ):
 struct { int x, y; } toa_do = {10, 20};
 
 // Compound Literal (C99/C11) - tạo struct tạm để gán lại toàn bộ trong 1 dòng:
-sv1 = (struct Student){.id = 102, .name = "Binh", .gpa = 3.8f};</div>
+sv1 = (struct Student){.id = 102, .gpa = 3.8f, .name = "Binh"};</div>
               <p><em>Lưu ý bản chất:</em> Biến struct cục bộ trong hàm (Stack) không khởi tạo sẽ chứa <strong>rác</strong>; còn biến toàn cục / <code>static</code> (vùng <code>.bss</code>) luôn được hệ điều hành tự điền <code>0</code>.</p>
             </div>
           </details>
@@ -952,8 +1026,8 @@ sv1 = (struct Student){.id = 102, .name = "Binh", .gpa = 3.8f};</div>
             <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Khai báo, Khởi tạo &amp; Truy cập Struct cơ bản</span></div>
             <div class="nb-code-inline">struct Student {
   int id;
-  char *name;
   float gpa;
+  char name[16];
 };
 struct Student sv1 = {101, 3.5f, "An"};          // Theo thứ tự
 struct Student sv0 = {0};                        // Toàn bộ trường về 0 (an toàn)
@@ -979,7 +1053,7 @@ sv1 = (struct Student){103, 3.9f, "Chi"};        // Gán lại cả struct (Comp
     <section id="smod2" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2>Bài 2: Viết gọn bằng <code>typedef</code> &amp; Lồng <code>Date</code> vào trong <code>Student</code></h2>
+          <h2><span class="level-pill pill-basic">Cơ bản</span>Bài 2: Viết gọn bằng <code>typedef</code> &amp; Lồng <code>Date</code> vào trong <code>Student</code></h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Mở rộng hồ sơ <code>Student</code> ở Bài 1 thêm ngày sinh (<code>Date dob</code>), rút gọn tên kiểu bằng <code>typedef</code>, và biết cách nối nhiều sinh viên thành danh sách bằng struct có con trỏ trỏ tới chính kiểu của nó.</p>
         </div>
 
@@ -1073,9 +1147,9 @@ int main(void) {
           <div class="nb-beat">
             <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">typedef, Struct lồng nhau &amp; Con trỏ nối Node</span></div>
             <div class="nb-code-inline">typedef struct Date { int day, month, year; } Date;
-typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
+typedef struct Student { int id; float gpa; char name[16]; Date dob; } Student;
 
-// Khởi tạo lồng: Student sv = {101, "An", {15, 8, 2006}, 3.6f};
+// Khởi tạo lồng: Student sv = {101, 3.6f, "An", {15, 8, 2006}};
 // Truy cập nối tiếp: sv.dob.year   (Date nằm nhúng liền kề bên trong Student)</div>
             <ul class="nb-lines" style="margin-top: 6px;">
               <li>3 cách dùng <code>typedef</code>: tách 2 dòng (<code>typedef struct Date Date;</code>), gộp có đủ tên gốc (khuyên dùng), và bỏ trống tên gốc (không gọi được <code>struct Ten</code>).</li>
@@ -1097,12 +1171,21 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
     <section id="smod3" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2>Bài 3: Viết hàm xử lý <code>Student</code> - Truyền giá trị vs Con trỏ (<code>-&gt;</code>) &amp; <code>const</code></h2>
+          <h2><span class="level-pill pill-basic">Cơ bản</span>Bài 3: Viết hàm xử lý <code>Student</code> - Truyền giá trị vs Con trỏ (<code>-&gt;</code>) &amp; <code>const</code></h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Tự thấy tận mắt vì sao hàm cộng điểm thưởng <code>cong_diem(sv, 0.3)</code> không đổi được điểm gốc, làm chủ toán tử <code>-&gt;</code>, dùng <code>const Student *</code> cho hàm chỉ đọc, và hiểu quy tắc an toàn giữa Stack và Heap khi trả về struct từ hàm.</p>
         </div>
 
         <div class="realworld-box">
           <strong>Nâng cấp bài toán thực tế:</strong> Giảng viên muốn viết 2 hàm dùng lại được cho mọi sinh viên: (1) <code>cong_diem(...)</code> để cộng điểm thưởng vào <code>gpa</code>, và (2) <code>in_ho_so(...)</code> chỉ để in ra màn hình (tuyệt đối không được sửa nhầm dữ liệu!).
+        </div>
+
+        <div class="refresher-box study-only">
+          <strong>Ôn nhanh 30 giây về Con trỏ (trước khi bước vào Bài 3):</strong>
+          <ul class="refresher-list">
+            <li><code>&amp;sv</code> (toán tử lấy địa chỉ): hỏi máy tính <em>"biến <code>sv</code> đang nằm ở số nhà (địa chỉ RAM) nào?"</em> (ví dụ <code>0x7FF0</code>).</li>
+            <li><code>Student *s = &amp;sv;</code>: biến con trỏ <code>s</code> chỉ giữ <strong>số nhà <code>0x7FF0</code></strong> (tốn đúng 8 byte), không copy dữ liệu của <code>sv</code>.</li>
+            <li><strong>Vì sao Bài 3 bắt buộc cần con trỏ?</strong> Vì trong C, truyền thẳng <code>cong_diem(sv, 0.3)</code> sẽ tạo bản sao cục bộ - sửa xong hàm thoát là mất! Chỉ khi gửi địa chỉ <code>&amp;sv</code> thì hàm mới vào đúng số nhà gốc để cộng điểm thật, và viết gọn <code>s-&gt;gpa</code> thay cho <code>(*s).gpa</code>.</li>
+          </ul>
         </div>
 
         <div class="beat-block">
@@ -1239,7 +1322,7 @@ int main(void) {
     <section id="smod4" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2>Bài 4: Quản lý cả lớp học - Mảng <code>Student</code>, Sao chép &amp; So sánh</h2>
+          <h2><span class="level-pill pill-basic">Cơ bản</span>Bài 4: Quản lý cả lớp học - Mảng <code>Student</code>, Sao chép &amp; So sánh</h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Lưu danh sách nhiều sinh viên trong mảng <code>Student lop[N]</code>, duyệt bằng chỉ số <code>lop[i]</code> và con trỏ <code>p++</code>, phân biệt <strong>copy nông (Shallow Copy)</strong> với <strong>copy sâu (Deep Copy)</strong> khi dùng <code>b = a</code>, và hiểu vì sao không thể so sánh bằng <code>a == b</code> hay <code>memcmp</code>.</p>
         </div>
 
@@ -1251,7 +1334,7 @@ int main(void) {
           <div class="beat-title"><span class="beat-num">Nhịp 1</span> 3 khái niệm cốt lõi khi làm việc với nhiều <code>Student</code></div>
           <div class="panel study-only">
             <div class="decl-tabs" id="s4-arr-tabs">
-              <button type="button" class="decl-btn active" data-arr="ptr">1. Duyệt mảng bằng p++</button>
+              <button type="button" class="decl-btn active" data-arr="ptr">1. Mảng Student lop[3] trong RAM</button>
               <button type="button" class="decl-btn" data-arr="shallow">2. Copy: Shallow vs Deep</button>
               <button type="button" class="decl-btn" data-arr="cmp">3. Vì sao cấm memcmp?</button>
             </div>
@@ -1262,11 +1345,11 @@ int main(void) {
 
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Con trỏ * Bản chất</span><strong>Câu hỏi dự đoán 1</strong></div>
-            <p class="deep-q-text">Cho mảng <code>Student lop[3]</code> với <code>sizeof(Student) == 16</code> byte (<code>int</code> 4B + <code>float</code> 4B + <code>char*</code> 8B), bắt đầu tại địa chỉ <code>0x7FA0</code>. Nếu <code>Student *p = lop;</code> thì sau lệnh <code>p++;</code>, con trỏ <code>p</code> nhảy sang địa chỉ nào?</p>
+            <p class="deep-q-text">Cho mảng <code>Student lop[3]</code> với <code>sizeof(Student) == 24</code> byte (<code>int</code> 4B + <code>float</code> 4B + <code>char name[16]</code> 16B), bắt đầu tại địa chỉ <code>0x7FA0</code>. Phần tử kế tiếp <code>lop[1]</code> nằm ở địa chỉ nào (và nếu dùng con trỏ <code>p = lop; p++;</code> thì <code>p</code> nhảy sang đâu)?</p>
             <div class="q-code-single">
               <div class="nb-code-inline q-code-src" data-filename="q4_1_ptr_step.c" data-badge="Copy chạy thử" data-badge-type="ok">#include &lt;stdio.h&gt;
 
-typedef struct { int id; float gpa; char *name; } Student;
+typedef struct { int id; float gpa; char name[16]; } Student;
 
 int main(void) {
   Student lop[2] = {{101, 3.4f, "An"}, {102, 3.8f, "Binh"}};
@@ -1278,11 +1361,11 @@ int main(void) {
 }</div>
             </div>
             <div class="deep-q-actions">
-              <input type="text" class="scratch-input" placeholder="0x7FA1 hay 0x7FB0?" />
+              <input type="text" class="scratch-input" placeholder="0x7FA1 hay 0x7FB8?" />
               <button type="button" class="reveal-btn" data-reveal="sans-4-1">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-4-1">
-              <p><strong>Đáp án:</strong> <strong><code>0x7FB0</code></strong> (<code>0x7FA0 + 16 = 0x7FA0 + 0x10</code>). Trong C, phép cộng con trỏ <code>p + k</code> luôn tự động nhân thêm <code>sizeof(*p)</code> để nhảy chuẩn xác tới phần tử thứ <code>k</code>!</p>
+              <p><strong>Đáp án:</strong> <strong><code>0x7FB8</code></strong> (<code>0x7FA0 + 24 = 0x7FA0 + 0x18</code>). Trong C, phép cộng con trỏ <code>p + k</code> luôn tự động nhân thêm <code>sizeof(*p)</code> để nhảy chuẩn xác tới phần tử thứ <code>k</code>!</p>
             </div>
           </div>
 
@@ -1335,7 +1418,7 @@ int main(void) {
         </div>
 
         <div class="beat-block">
-          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Duyệt mảng <code>lop[3]</code> bằng <code>p++</code> và viết hàm kiểm tra trùng sinh viên</div>
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Duyệt mảng <code>lop[3]</code> bằng vòng lặp <code>for (int i = 0; ...)</code> và kiểm tra trùng sinh viên</div>
           <div class="code-lab" data-lab="lab4"></div>
         </div>
       </div>
@@ -1347,7 +1430,7 @@ int main(void) {
     <section id="smod5" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2>Bài 5: Tối ưu 1 triệu hồ sơ - Bản chất Alignment, Padding, <code>offsetof</code> &amp; <code>_Alignof</code></h2>
+          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 5: Tối ưu 1 triệu hồ sơ - Bản chất Alignment, Padding, <code>offsetof</code> &amp; <code>_Alignof</code></h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Khi đã dùng vững struct ở Bài 1-4, ta nhìn xuống tầng bộ nhớ thật xem CPU sắp xếp từng byte của <code>Student</code> trong RAM ra sao, vì sao <code>sizeof</code> lớn hơn tổng các trường, và cách sắp lại thứ tự trường để tiết kiệm ngay 33% RAM!</p>
         </div>
 
@@ -1457,16 +1540,24 @@ int main(void) {
     <section id="smod6" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2>Bài 6: Cú pháp nâng cao C11 trong thực tế - Bit-fields, FAM &amp; Tagged Union</h2>
-          <p class="module-goal"><strong>Mục tiêu:</strong> Giải quyết 3 bài toán thực tế cuối cùng của hệ thống Sinh viên bằng 3 kỹ thuật nâng cao của C: <strong>Bit-fields</strong> (gom nhiều cờ trạng thái vào chung 1 biến), <strong>Flexible Array Member - FAM</strong> (mảng độ dài động ở cuối struct cho bảng điểm), và <strong>Tagged Union</strong> (union có nhãn phân loại cho môn chấm điểm số vs chấm chữ).</p>
+          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 6: Khi Struct thuần gặp giới hạn - Bit-fields, Union, Enum &amp; FAM</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu <strong>vì sao <code>struct</code> thuần không giải quyết trọn vẹn được 3 bài toán thực tế</strong>, từ đó dẫn dắt tự nhiên ra <strong>Bit-fields</strong> (ứng dụng vi điều khiển/mạng), <strong><code>union</code> &amp; <code>enum</code></strong> (môn chấm điểm số hoặc điểm chữ), và <strong>Flexible Array Member (FAM)</strong>.</p>
         </div>
 
         <div class="realworld-box">
-          <strong>3 bài toán thực tế đặt ra cho hệ thống Sinh viên:</strong> (1) Mỗi sinh viên có 3 cờ trạng thái (đã đóng học phí, có học bổng, mức cảnh báo 0..3) - dùng 3 biến <code>int</code> tốn 12B quá phí! (2) Mỗi sinh viên học số lượng môn khác nhau - không thể đặt cứng mảng <code>float scores[100]</code>! (3) Môn Toán chấm điểm số (<code>8.5</code>), còn môn Thể chất chỉ chấm chữ (<code>'P'</code> đạt / <code>'F'</code> trượt)!
+          <strong>Vì sao cần học thêm kiến thức mới ở Bài 6?</strong> Khi mở rộng hệ thống Sinh viên ra đời thực, <code>struct</code> bình thường chạm <strong>3 giới hạn rõ ràng</strong>: (1) <em>Lãng phí bit ở tầng phần cứng:</em> 3 cờ bật/tắt dùng 3 biến <code>int</code> tốn 12B trong khi chỉ cần 4 bit -> sinh ra <strong>Bit-fields</strong> (dùng nhiều trong thanh ghi vi điều khiển STM32, header gói tin TCP/IP). (2) <em>Một lúc chỉ dùng 1 kiểu dữ liệu:</em> môn Toán chấm điểm số (<code>8.5</code>), môn Thể chất chỉ chấm chữ (<code>'P'</code>/<code>'F'</code>); nếu bỏ cả hai vào <code>struct</code> thường thì lúc nào cũng dư thừa một ô nhớ -> tự nhiên sinh ra <strong><code>union</code></strong> và <strong><code>enum</code></strong>. (3) <em>Số lượng môn thay đổi theo từng kỳ:</em> không thể đặt cứng <code>float scores[100]</code> -> sinh ra <strong>FAM</strong>.
         </div>
 
         <div class="beat-block">
-          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Trực quan bộ nhớ 3 kỹ thuật C11 giải quyết gọn 3 bài toán trên</div>
+          <div class="why-new-box study-only">
+            <strong>Làm quen tự nhiên với <code>union</code> và <code>enum</code> (dành cho học viên chưa từng học):</strong>
+            <ul class="refresher-list">
+              <li><strong><code>union</code> khác gì <code>struct</code>?</strong> Trong <code>struct</code>, mỗi trường có <em>phòng riêng</em> (tổng dung lượng = tổng các trường). Trong <code>union</code>, tất cả các trường <strong>dùng chung 1 phòng duy nhất</strong> (dung lượng = trường lớn nhất) - phù hợp khi tại một thời điểm bạn chỉ lưu <em>điểm số</em> <strong>HOẶC</strong> <em>điểm chữ</em>.</li>
+              <li><strong>Vì sao lại cần thêm <code>enum</code>?</strong> Vì <code>union</code> không tự nhớ lần gần nhất bạn cất điểm số hay điểm chữ vào phòng đó! Nếu dùng số <code>0</code>, <code>1</code> để đánh dấu thì rất khó đọc -> <code>enum GradeKind { GRADE_SCORE, GRADE_LETTER };</code> giúp đặt <strong>tên dễ đọc cho các hằng số 0, 1</strong>. Ghép <code>enum</code> + <code>union</code> vào 1 <code>struct</code> gọi là <strong>Tagged Union</strong> (ứng dụng thực tế: gói tin giao thức mạng, dữ liệu JSON, nút cây cú pháp).</li>
+            </ul>
+          </div>
+
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Trực quan bộ nhớ 3 giải pháp: Bit-fields, FAM &amp; Tagged Union (<code>enum</code> + <code>union</code>)</div>
           <div class="panel study-only">
             <div class="decl-tabs" id="s6-adv-tabs">
               <button type="button" class="decl-btn active" data-adv="bitfield">1. Bit-fields (Cờ học vụ 4B)</button>
@@ -1566,7 +1657,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     <section id="smod7" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2>Bài 7 (Tổng kết): Ứng dụng Quản lý Lớp học hoàn chỉnh &amp; Bảng tra cứu C11</h2>
+          <h2><span class="level-pill pill-adv">Tổng hợp</span>Bài 7: Ứng dụng Quản lý Lớp học hoàn chỉnh &amp; Bảng tra cứu C11</h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Ghép toàn bộ các mảnh ghép từ Bài 1 đến Bài 6 vào một chương trình Quản lý Lớp học chạy thực tế trên Terminal, kèm bảng tra cứu đầy đủ mọi cú pháp để ôn tập và ghi vở.</p>
         </div>
 
@@ -2520,25 +2611,27 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       lab1: {
         filename: 'bai1_student.c',
         exe: './bai1_student',
-        hint: 'Thử sửa điểm <code>sv1.gpa</code>, xóa thử dấu <code>;</code> sau <code>}</code> rồi bấm <strong>Biên dịch (gcc)</strong> xem lỗi thật!',
+        hint: 'Thử sửa điểm <code>sv1.gpa</code>, đổi tên bằng <code>strcpy(sv1.name, "Cuong");</code>, hoặc bấm <strong>Format code</strong> sau khi viết lộn xộn để xem Clean Code!',
         code: [
           '#include <stdio.h>',
+          '#include <string.h>',
           '',
-          'struct Student {' ,
+          'struct Student {',
           '  int id;',
-          '  char *name;',
           '  float gpa;',
+          '  char name[16];',
           '};',
           '',
           'int main(void) {',
-          '  struct Student sv1 = {101, "An", 3.50};',
+          '  struct Student sv1 = {101, 3.50, "An"};',
           '  printf("SV #%d: %s | GPA = %.2f\\n", sv1.id, sv1.name, sv1.gpa);',
           '',
-          '  // Cap nhat tung truong bang dau cham (.)',
+          '  // Cap nhat tung truong (chuoi mang char[] dung strcpy)',
           '  sv1.gpa = 3.75;',
-          '  printf("Sau khi cap nhat: %s | GPA = %.2f\\n", sv1.name, sv1.gpa);',
+          '  strcpy(sv1.name, "An Nguyen");',
+          '  printf("Sau cap nhat: %s | GPA = %.2f\\n", sv1.name, sv1.gpa);',
           '',
-          '  // Khoi tao theo ten truong: truong bo sot (.gpa) tu dong ve 0.00',
+          '  // Khoi tao theo ten truong: truong bo sot (.gpa) tu ve 0.00',
           '  struct Student sv2 = {.name = "Binh", .id = 102};',
           '  printf("SV #%d: %s | GPA mac dinh = %.2f\\n", sv2.id, sv2.name, sv2.gpa);',
           '  return 0;',
@@ -2548,7 +2641,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       lab2: {
         filename: 'bai2_student_dob.c',
         exe: './bai2_student_dob',
-        hint: 'Thử đổi <code>sv.dob.year</code> hoặc thử sửa <code>struct Node *next;</code> thành <code>struct Node next;</code> rồi bấm <strong>Biên dịch</strong>!',
+        hint: 'Thử đổi <code>sv.dob.year</code> hoặc thử bỏ chữ <code>struct</code> trong <code>struct Node *next;</code> rồi bấm <strong>Biên dịch</strong>!',
         code: [
           '#include <stdio.h>',
           '',
@@ -2560,22 +2653,16 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '',
           'typedef struct Student {',
           '  int id;',
-          '  char *name;',
-          '  Date dob;',
           '  float gpa;',
+          '  char name[16];',
+          '  Date dob;',
           '} Student;',
           '',
-          'typedef struct Node {',
-          '  Student data;',
-          '  struct Node *next;',
-          '} Node;',
-          '',
           'int main(void) {',
-          '  Student sv = {101, "An", {15, 8, 2006}, 3.60};',
+          '  Student sv = {101, 3.60, "An", {15, 8, 2006}};',
           '  printf("Ho ten: %s (ID %d)\\n", sv.name, sv.id);',
           '  printf("Ngay sinh: %d/%d/%d | GPA: %.2f\\n", sv.dob.day, sv.dob.month, sv.dob.year, sv.gpa);',
-          '  printf("sizeof(Date)=%zu, sizeof(Student)=%zu, sizeof(Node)=%zu\\n",',
-          '         sizeof(Date), sizeof(Student), sizeof(Node));',
+          '  printf("sizeof(Date) = %zuB, sizeof(Student) = %zuB\\n", sizeof(Date), sizeof(Student));',
           '  return 0;',
           '}'
         ].join('\n')
@@ -2589,21 +2676,16 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '',
           'typedef struct {',
           '  int id;',
-          '  char *name;',
           '  float gpa;',
+          '  char name[16];',
           '} Student;',
           '',
-          'Student tao_sinh_vien(int id, char *name, float gpa) {',
-          '  Student sv = {.id = id, .name = name, .gpa = gpa};',
-          '  return sv;  // Hop le: tra ve ban sao struct',
-          '}',
-          '',
           'void cong_diem_sai(Student s, float add) {',
-          '  s.gpa += add;  // Chi sua ban sao!',
+          '  s.gpa += add;  // Chi sua ban sao cuc bo!',
           '}',
           '',
           'void cong_diem_dung(Student *s, float add) {',
-          '  s->gpa += add; // Sua thang vao ban goc',
+          '  s->gpa += add; // Sua thang vao ban goc qua dia chi &sv',
           '}',
           '',
           'void in_ho_so(const Student *s) {',
@@ -2611,7 +2693,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '}',
           '',
           'int main(void) {',
-          '  Student sv = tao_sinh_vien(101, "An", 3.40);',
+          '  Student sv = {101, 3.40, "An"};',
           '  cong_diem_sai(sv, 0.30);',
           '  printf("Sau cong_diem_sai:  ");',
           '  in_ho_so(&sv);',
@@ -2634,7 +2716,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           'typedef struct {',
           '  int id;',
           '  float gpa;',
-          '  char *name;',
+          '  char name[16];',
           '} Student;',
           '',
           'int trung_sinh_vien(const Student *a, const Student *b) {',
@@ -2653,9 +2735,9 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '  printf("sizeof(Student) = %zu byte\\n", sizeof(Student));',
           '  printf("lop[0] trung lop[2]? %d (1=Co, 0=Khong)\\n", trung_sinh_vien(&lop[0], &lop[2]));',
           '',
-          '  // Duyet mang bang con tro p++ (nhay dung sizeof(Student) byte)',
-          '  for (Student *p = lop; p < lop + 3; p++) {',
-          '    printf("  #%d %-5s | GPA: %.2f\\n", p->id, p->name, p->gpa);',
+          '  // Duyet mang quen thuoc bang chi so i',
+          '  for (int i = 0; i < 3; i++) {',
+          '    printf("  #%d %-5s | GPA: %.2f\\n", lop[i].id, lop[i].name, lop[i].gpa);',
           '  }',
           '  return 0;',
           '}'
@@ -2741,7 +2823,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       lab7: {
         filename: 'bai7_student_app.c',
         exe: './bai7_student_app',
-        hint: 'Thử cộng điểm cho Chi hoặc thay đổi ngưỡng học bổng (3.70), rồi gõ trực tiếp <code>gcc</code> và <code>./bai7_student_app</code> trên Terminal!',
+        hint: 'Thử cộng điểm cho Chi hoặc đổi ngưỡng học bổng (3.70), rồi bấm <strong>Format code</strong>, <strong>Biên dịch</strong> &amp; <strong>Chạy</strong>!',
         code: [
           '#include <stdio.h>',
           '',
@@ -2752,8 +2834,8 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '',
           'typedef struct {',
           '  int id;',
-          '  char *name;',
           '  float gpa;',
+          '  char name[16];',
           '  Flags flags;',
           '} Student;',
           '',
@@ -2766,22 +2848,22 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '',
           'int main(void) {',
           '  Student lop[3] = {',
-          '    {101, "An", 3.45, {1, 0}},',
-          '    {102, "Binh", 3.85, {1, 1}},',
-          '    {103, "Chi", 3.60, {1, 0}}',
+          '    {101, 3.45, "An", {1, 0}},',
+          '    {102, 3.85, "Binh", {1, 1}},',
+          '    {103, 3.60, "Chi", {1, 0}}',
           '  };',
           '',
           '  // Cong 0.30 diem thuong cho An -> tu dong dat hoc bong!',
           '  cong_diem(&lop[0], 0.30);',
           '',
-          '  Student *best = &lop[0];',
-          '  for (Student *p = lop; p < lop + 3; p++) {',
-          '    printf("#%d %-5s | GPA: %.2f | Hoc bong: %u\\n", p->id, p->name, p->gpa, p->flags.scholar);',
-          '    if (p->gpa > best->gpa) {',
-          '      best = p;',
+          '  int bestIdx = 0;',
+          '  for (int i = 0; i < 3; i++) {',
+          '    printf("#%d %-5s | GPA: %.2f | Hoc bong: %u\\n", lop[i].id, lop[i].name, lop[i].gpa, lop[i].flags.scholar);',
+          '    if (lop[i].gpa > lop[bestIdx].gpa) {',
+          '      bestIdx = i;',
           '    }',
           '  }',
-          '  printf("=> Thu khoa: %s (GPA %.2f)\\n", best->name, best->gpa);',
+          '  printf("=> Thu khoa lop: %s (GPA %.2f)\\n", lop[bestIdx].name, lop[bestIdx].gpa);',
           '  return 0;',
           '}'
         ].join('\n')
@@ -2859,6 +2941,67 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       });
     }
 
+    function formatCCode(src) {
+      var lines = src.replace(/\r\n/g, '\n').split('\n');
+      var out = [], indent = 0, blankRun = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var trimmed = lines[i].trim();
+        if (!trimmed) {
+          if (out.length > 0 && blankRun === 0) { out.push(''); blankRun++; }
+          continue;
+        }
+        blankRun = 0;
+        if (trimmed.startsWith('#')) {
+          out.push(trimmed.replace(/^#\s*include\s*/, '#include '));
+          continue;
+        }
+        var codePart = trimmed, cmtPart = '', inS = false, inC = false;
+        for (var j = 0; j < trimmed.length; j++) {
+          var ch = trimmed[j], prev = trimmed[j - 1];
+          if (ch === '"' && !inC && prev !== '\\') inS = !inS;
+          else if (ch === "'" && !inS && prev !== '\\') inC = !inC;
+          else if (!inS && !inC && ch === '/' && trimmed[j + 1] === '/') {
+            codePart = trimmed.slice(0, j).trimEnd();
+            cmtPart = trimmed.slice(j);
+            break;
+          }
+        }
+        var lits = [];
+        var safeCode = codePart.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, function (m) {
+          lits.push(m);
+          return '__LIT' + (lits.length - 1) + '__';
+        });
+        if (safeCode) {
+          safeCode = safeCode
+            .replace(/\s+/g, ' ')
+            .replace(/\b(if|for|while|switch)\s*\(/g, '$1 (')
+            .replace(/\s*,\s*/g, ', ')
+            .replace(/\s*;\s*/g, '; ')
+            .replace(/;\s*$/, ';')
+            .replace(/\s*(==|!=|<=|>=|&&|\|\||\+=|-=)\s*/g, ' $1 ')
+            .replace(/([^=!<>+\-*/%&|^])\s*=\s*([^=])/g, '$1 = $2')
+            .replace(/\s*->\s*/g, '->')
+            .replace(/([\w)=])\s*\{/g, '$1 {')
+            .replace(/\}\s*else\s*\{/g, '} else {')
+            .replace(/\(\s+/g, '(')
+            .replace(/\s+\)/g, ')')
+            .replace(/__LIT(\d+)__/g, function (_, k) { return lits[parseInt(k, 10)]; })
+            .trim();
+        }
+        var startsClose = /^\}/.test(safeCode);
+        var curIndent = Math.max(0, startsClose ? indent - 1 : indent);
+        var rebuilt = '  '.repeat(curIndent) + safeCode + (cmtPart ? (safeCode ? '  ' : '') + cmtPart : '');
+        out.push(rebuilt);
+
+        var braceScan = codePart.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
+        var opens = (braceScan.match(/\{/g) || []).length;
+        var closes = (braceScan.match(/\}/g) || []).length;
+        indent = Math.max(0, indent + opens - closes);
+      }
+      while (out.length > 0 && out[out.length - 1] === '') out.pop();
+      return out.join('\n');
+    }
+
     function initCodeLabs() {
       document.querySelectorAll('.code-lab[data-lab]').forEach(function (host) {
         var key = host.getAttribute('data-lab'), cfg = LAB_PRESETS[key];
@@ -2872,6 +3015,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
               '<span class="lab-status" data-role="status">Chưa biên dịch</span>' +
             '</div>' +
             '<div class="lab-actions">' +
+              '<button type="button" class="lab-btn btn-format" data-act="format" title="Căn chỉnh thụt lề và khoảng trắng chuẩn Clean Code">Format code</button>' +
               '<button type="button" class="lab-btn btn-compile" data-act="compile">Biên dịch (gcc)</button>' +
               '<button type="button" class="lab-btn btn-run" data-act="run">Chạy (' + escXml(cfg.exe) + ')</button>' +
               '<button type="button" class="lab-btn" data-act="reset">Khôi phục mẫu</button>' +
@@ -2950,6 +3094,16 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
         editor.addEventListener('keydown', function (e) {
           if (e.key === 'Tab') { e.preventDefault(); var s = editor.selectionStart, en = editor.selectionEnd; editor.value = editor.value.substring(0, s) + '  ' + editor.value.substring(en); editor.selectionStart = editor.selectionEnd = s + 2; syncGutter(); }
         });
+        host.querySelector('[data-act="format"]').addEventListener('click', function () {
+          var formatted = formatCCode(editor.value);
+          if (formatted !== editor.value) {
+            editor.value = formatted;
+            state.dirty = true;
+            setStatus('Đã format Clean Code', 'st-dirty');
+            syncGutter();
+          }
+          appendTerm('<span class="t-ok">[Clean Code] Đã căn chỉnh thụt lề (2 dấu cách) và khoảng trắng chuẩn C!</span>');
+        });
         host.querySelector('[data-act="compile"]').addEventListener('click', doCompile);
         host.querySelector('[data-act="run"]').addEventListener('click', doRun);
         host.querySelector('[data-act="reset"]').addEventListener('click', function () {
@@ -2982,12 +3136,12 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           return renderMemPair(
             {
               title: 'Stack: main() - Student sv',
-              schema: 'struct Student { int id; float gpa; char *name; }; // 16B',
+              schema: 'struct Student { int id; float gpa; char name[16]; }; // 24B',
               base: 0x7FF0,
               rows: [
                 { addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' },
                 { addr: 0x7FF4, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa (đã sửa!)', active: true },
-                { addr: 0x7FF8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'sv.name -> "An"' }
+                { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'norm', label: 'sv.name' }
               ]
             },
             {
@@ -3009,10 +3163,10 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     }
 
     function initMod1() {
-      var stSchema = 'struct Student { int id; float gpa; char *name; }; // 4 + 4 + 8 = 16B';
+      var stSchema = 'struct Student { int id; float gpa; char name[16]; }; // 4 + 4 + 16 = 24B';
       var modes = {
         basic: {
-          narr: '<strong>1. Cách cơ bản nhất:</strong> <code>struct Student sv1 = {101, 3.50, "An"};</code> -> Nhìn cột <strong>Kiểu (Cỡ)</strong>: <code>int</code> chiếm 4B (<code>0x7FE0 -> 0x7FE4</code>), <code>float</code> chiếm 4B (<code>0x7FE4 -> 0x7FE8</code>), <code>char*</code> chiếm 8B (<code>0x7FE8 -> 0x7FF0</code>). Tổng đúng <strong>16 byte</strong> liền kề!',
+          narr: '<strong>1. Cách cơ bản nhất:</strong> <code>struct Student sv1 = {101, 3.50, "An"};</code> -> Nhìn cột <strong>Kiểu (Cỡ)</strong>: <code>int</code> chiếm 4B (<code>0x7FE0 -> 0x7FE4</code>), <code>float</code> chiếm 4B (<code>0x7FE4 -> 0x7FE8</code>), mảng <code>char[16]</code> chiếm 16B nằm thẳng trong struct (<code>0x7FE8 -> 0x7FF8</code>). Tổng đúng <strong>24 byte</strong> liền kề!',
           svg: renderMem({
             title: 'Stack: struct Student sv1 = {101, 3.50, "An"};',
             schema: stSchema,
@@ -3020,13 +3174,13 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv1.id' },
               { addr: 0x7FE4, type: 'float (4B)', val: '3.50', kind: 'norm', label: 'sv1.gpa', active: true },
-              { addr: 0x7FE8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'sv1.name -> "An"' }
+              { addr: 0x7FE8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'norm', label: 'sv1.name' }
             ],
-            braces: [{ from: 0, to: 2, text: '1 khối Student (16B)' }]
+            braces: [{ from: 0, to: 2, text: '1 khối Student (24B)' }]
           })
         },
         zero: {
-          narr: '<strong>2. Đưa toàn bộ về 0 (<code>{0}</code>):</strong> <code>struct Student sv0 = {0};</code> -> Mọi trường số về <code>0</code>, con trỏ <code>char*</code> về <code>NULL</code>. Cách khởi tạo sạch nhất trước khi nhập dữ liệu.',
+          narr: '<strong>2. Đưa toàn bộ về 0 (<code>{0}</code>):</strong> <code>struct Student sv0 = {0};</code> -> Mọi trường số về <code>0</code>, mảng chuỗi <code>name[16]</code> thành chuỗi rỗng <code>""</code> (toàn bộ 16 byte đều là <code>\0</code>). Cách khởi tạo sạch nhất trước khi nhập dữ liệu.',
           svg: renderMem({
             title: 'Stack: struct Student sv0 = {0};',
             schema: stSchema,
@@ -3034,7 +3188,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '0', kind: 'zero', label: 'sv0.id = 0' },
               { addr: 0x7FE4, type: 'float (4B)', val: '0.00', kind: 'zero', label: 'sv0.gpa = 0.00' },
-              { addr: 0x7FE8, type: 'char* (8B)', val: 'NULL', kind: 'zero', label: 'sv0.name = NULL' }
+              { addr: 0x7FE8, type: 'char[16] (16B)', val: '"" (16 byte 0)', kind: 'zero', label: 'sv0.name = ""' }
             ]
           })
         },
@@ -3047,7 +3201,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '102', kind: 'norm', label: '.id = 102' },
               { addr: 0x7FE4, type: 'float (4B)', val: '0.00', kind: 'zero', label: '.gpa (tự về 0!)', active: true },
-              { addr: 0x7FE8, type: 'char* (8B)', val: '0x4020', kind: 'ptr', label: '.name -> "Binh"' }
+              { addr: 0x7FE8, type: 'char[16] (16B)', val: '"Binh\\0..."', kind: 'norm', label: '.name = "Binh"' }
             ]
           })
         },
@@ -3060,7 +3214,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '?? (rác)', kind: 'err', label: 'sv.id' },
               { addr: 0x7FE4, type: 'float (4B)', val: '?? (rác)', kind: 'err', label: 'sv.gpa' },
-              { addr: 0x7FE8, type: 'char* (8B)', val: '0x????', kind: 'err', label: 'sv.name (nguy hiểm!)' }
+              { addr: 0x7FE8, type: 'char[16] (16B)', val: '?? (16B rác)', kind: 'err', label: 'sv.name (thiếu \\0!)' }
             ]
           })
         }
@@ -3146,30 +3300,30 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       var modeSel = document.getElementById('s3-mode'), slider = document.getElementById('s3-slider');
       var badge = document.getElementById('s3-step-badge'), narr = document.getElementById('s3-narr'), svgSlot = document.getElementById('s3-mem-svg');
       var step = 0, timer = null;
-      var stMini = 'typedef struct { int id; float gpa; char *name; } Student; // 16B';
+      var stMini = 'typedef struct { int id; float gpa; char name[16]; } Student; // 24B';
 
       function getSteps(mode) {
         if (mode === 'val') {
           return [
-            { narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, <code>sv = {101, 3.40, "An"}</code> nằm tại <code>0x7FF0</code> (<code>int</code> 4B -> <code>float</code> 4B ở <code>0x7FF4</code> -> <code>char*</code> 8B ở <code>0x7FF8</code>).', svg: renderMem({ title: 'Stack: main()', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) },
-            { narr: '<strong>Bước 2:</strong> Gọi <code>cong_diem_sai(sv, 0.30)</code> -> Máy <strong>copy toàn bộ 16 byte</strong> của <code>sv</code> sang biến cục bộ <code>s</code> ở <code>0x7E80</code>.', svg: renderMemPair({ title: 'Stack: main() [Gốc]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_sai(Student s)', schema: 'Student s = sv; // copy 16B', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 's.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 's.gpa (copy)', active: true }, { addr: 0x7E88, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 's.name' }] }, { arrowText: 'copy 16B' }) },
-            { narr: '<strong>Bước 3:</strong> <code>s.gpa += 0.30</code> chỉ đổi bản sao tại <code>0x7E84</code> lên <code>3.70</code>. Bản gốc <code>sv.gpa</code> tại <code>0x7FF4</code> vẫn là <code>3.40</code>!', svg: renderMemPair({ title: 'Stack: main() [Không đổi]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'err', label: 'sv.gpa (vẫn 3.40!)' }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_sai(Student s)', schema: 's.gpa += 0.30;', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 's.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.70', kind: 'zero', label: 's.gpa = 3.70', active: true }, { addr: 0x7E88, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 's.name' }] }, { arrowText: 'độc lập', arrowErr: true }) },
-            { narr: '<strong>Bước 4:</strong> Hàm kết thúc, bản sao <code>s</code> bị hủy. Quay về <code>main()</code>, điểm của An vẫn là <strong>3.40</strong>!', svg: renderMem({ title: 'Stack: main() sau khi gọi hàm', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'err', label: 'sv.gpa (chưa đổi!)', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) }
+            { narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, <code>sv = {101, 3.40, "An"}</code> nằm tại <code>0x7FF0</code> (<code>int</code> 4B -> <code>float</code> 4B ở <code>0x7FF4</code> -> <code>char*</code> 8B ở <code>0x7FF8</code>).', svg: renderMem({ title: 'Stack: main()', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa', active: true }, { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }) },
+            { narr: '<strong>Bước 2:</strong> Gọi <code>cong_diem_sai(sv, 0.30)</code> -> Máy <strong>copy toàn bộ 24 byte</strong> của <code>sv</code> sang biến cục bộ <code>s</code> ở <code>0x7E80</code>.', svg: renderMemPair({ title: 'Stack: main() [Gốc]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_sai(Student s)', schema: 'Student s = sv; // copy 24B', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 's.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 's.gpa (copy)', active: true }, { addr: 0x7E88, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 's.name' }] }, { arrowText: 'copy 24B' }) },
+            { narr: '<strong>Bước 3:</strong> <code>s.gpa += 0.30</code> chỉ đổi bản sao tại <code>0x7E84</code> lên <code>3.70</code>. Bản gốc <code>sv.gpa</code> tại <code>0x7FF4</code> vẫn là <code>3.40</code>!', svg: renderMemPair({ title: 'Stack: main() [Không đổi]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'err', label: 'sv.gpa (vẫn 3.40!)' }, { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_sai(Student s)', schema: 's.gpa += 0.30;', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 's.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.70', kind: 'zero', label: 's.gpa = 3.70', active: true }, { addr: 0x7E88, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 's.name' }] }, { arrowText: 'độc lập', arrowErr: true }) },
+            { narr: '<strong>Bước 4:</strong> Hàm kết thúc, bản sao <code>s</code> bị hủy. Quay về <code>main()</code>, điểm của An vẫn là <strong>3.40</strong>!', svg: renderMem({ title: 'Stack: main() sau khi gọi hàm', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'err', label: 'sv.gpa (chưa đổi!)', active: true }, { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }) }
           ];
         }
         if (mode === 'dangle') {
           return [
-            { narr: '<strong>Bước 1:</strong> Hàm lỗi <code>Student *tao_sai()</code> tạo biến cục bộ <code>Student sv</code> trên Stack hàm tại <code>0x7E80</code>.', svg: renderMem({ title: 'Stack: tao_sai()', schema: stMini, base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa (local)', active: true }, { addr: 0x7E88, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) },
-            { narr: '<strong>Bước 2:</strong> Hàm trả về <code>return &amp;sv;</code> (địa chỉ <code>0x7E80</code> trên Stack sắp bị hủy).', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p = tao_sai();', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x7E80', kind: 'ptr', label: 'p = tao_sai()', active: true }] }, { title: 'Stack: tao_sai() [Sắp hủy]', schema: stMini, base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7E88, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { arrowText: 'return &sv', arrowErr: true }) },
+            { narr: '<strong>Bước 1:</strong> Hàm lỗi <code>Student *tao_sai()</code> tạo biến cục bộ <code>Student sv</code> trên Stack hàm tại <code>0x7E80</code>.', svg: renderMem({ title: 'Stack: tao_sai()', schema: stMini, base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa (local)', active: true }, { addr: 0x7E88, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }) },
+            { narr: '<strong>Bước 2:</strong> Hàm trả về <code>return &amp;sv;</code> (địa chỉ <code>0x7E80</code> trên Stack sắp bị hủy).', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p = tao_sai();', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x7E80', kind: 'ptr', label: 'p = tao_sai()', active: true }] }, { title: 'Stack: tao_sai() [Sắp hủy]', schema: stMini, base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7E88, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }, { arrowText: 'return &sv', arrowErr: true }) },
             { narr: '<strong>Bước 3:</strong> Hàm kết thúc, vùng <code>0x7E80</code> bị thu hồi! Con trỏ <code>p</code> thành <strong>Dangling Pointer</strong> trỏ vào rác.', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p; // trỏ vùng đã xóa!', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x7E80', kind: 'err', label: 'p (trỏ vùng đã xóa!)', active: true }] }, { title: 'Vùng Stack đã giải phóng', schema: '// bộ nhớ bị hàm khác ghi đè', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'rác (4B)', val: '?? (rác)', kind: 'err', label: 'dữ liệu hỏng' }, { addr: 0x7E84, type: 'rác (4B)', val: '?? (rác)', kind: 'err', label: 'Undefined Behavior!' }] }, { arrowText: 'DANGLING!', arrowErr: true }) },
-            { narr: '<strong>Bước 4 (Cách đúng):</strong> Trả về <code>Student</code> theo giá trị, HOẶC cấp phát bằng <code>malloc(sizeof(Student))</code> trên <strong>Heap</strong> (sống tới khi gọi <code>free(p)</code>).', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p = malloc(16);', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x6020', kind: 'ptr', label: 'p (trỏ Heap)' }] }, { title: 'Heap (0x6020)', schema: stMini, base: 0x6020, rows: [{ addr: 0x6020, type: 'int (4B)', val: '101', kind: 'zero', label: 'p->id' }, { addr: 0x6024, type: 'float (4B)', val: '3.40', kind: 'zero', label: 'p->gpa (An toàn!)', active: true }, { addr: 0x6028, type: 'char* (8B)', val: '"An"', kind: 'zero', label: 'p->name' }] }, { arrowText: 'trỏ Heap 0x6020' }) }
+            { narr: '<strong>Bước 4 (Cách đúng):</strong> Trả về <code>Student</code> theo giá trị, HOẶC cấp phát bằng <code>malloc(sizeof(Student))</code> trên <strong>Heap</strong> (sống tới khi gọi <code>free(p)</code>).', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p = malloc(24);', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x6020', kind: 'ptr', label: 'p (trỏ Heap)' }] }, { title: 'Heap (0x6020)', schema: stMini, base: 0x6020, rows: [{ addr: 0x6020, type: 'int (4B)', val: '101', kind: 'zero', label: 'p->id' }, { addr: 0x6024, type: 'float (4B)', val: '3.40', kind: 'zero', label: 'p->gpa (An toàn!)', active: true }, { addr: 0x6028, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'zero', label: 'p->name' }] }, { arrowText: 'trỏ Heap 0x6020' }) }
           ];
         }
         return [
-          { narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, <code>sv = {101, 3.40, "An"}</code> nằm ở <code>0x7FF0</code> (<code>int</code> 4B -> <code>float</code> 4B ở <code>0x7FF4</code> -> <code>char*</code> 8B ở <code>0x7FF8</code>).', svg: renderMem({ title: 'Stack: main()', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) },
-          { narr: '<strong>Bước 2:</strong> Gọi <code>cong_diem_dung(&amp;sv, 0.30)</code> -> Chỉ truyền địa chỉ <code>0x7FF0</code> (<strong>8 byte</strong>) vào con trỏ <code>Student *s</code>.', svg: renderMemPair({ title: 'Stack: main() [Gốc]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_dung(Student *s)', schema: 'Student *s = &sv; // chỉ 8B', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's = &sv', active: true }] }, { arrowText: 'trỏ về 0x7FF0', arrowReverse: true }) },
-          { narr: '<strong>Bước 3:</strong> Chạy <code>s-&gt;gpa += 0.30;</code> -> Ghi thẳng vào ô <code>0x7FF4</code> của <code>main()</code> thành <strong>3.70</strong>!', svg: renderMemPair({ title: 'Stack: main() [Đã cập nhật]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa = 3.70!', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_dung(Student *s)', schema: 's->gpa += 0.30;', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's (trỏ 0x7FF0)' }] }, { arrowText: 'ghi trực tiếp', arrowReverse: true }) },
-          { narr: '<strong>Bước 4:</strong> Hàm kết thúc, điểm của An trong <code>main()</code> đã tăng thành <strong>3.70</strong>!', svg: renderMem({ title: 'Stack: main() sau khi gọi hàm', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa = 3.70 (Đúng!)', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) }
+          { narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, <code>sv = {101, 3.40, "An"}</code> nằm ở <code>0x7FF0</code> (<code>int</code> 4B -> <code>float</code> 4B ở <code>0x7FF4</code> -> <code>char*</code> 8B ở <code>0x7FF8</code>).', svg: renderMem({ title: 'Stack: main()', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa', active: true }, { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }) },
+          { narr: '<strong>Bước 2:</strong> Gọi <code>cong_diem_dung(&amp;sv, 0.30)</code> -> Chỉ truyền địa chỉ <code>0x7FF0</code> (<strong>8 byte</strong>) vào con trỏ <code>Student *s</code>.', svg: renderMemPair({ title: 'Stack: main() [Gốc]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_dung(Student *s)', schema: 'Student *s = &sv; // chỉ 8B', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's = &sv', active: true }] }, { arrowText: 'trỏ về 0x7FF0', arrowReverse: true }) },
+          { narr: '<strong>Bước 3:</strong> Chạy <code>s-&gt;gpa += 0.30;</code> -> Ghi thẳng vào ô <code>0x7FF4</code> của <code>main()</code> thành <strong>3.70</strong>!', svg: renderMemPair({ title: 'Stack: main() [Đã cập nhật]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa = 3.70!', active: true }, { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_dung(Student *s)', schema: 's->gpa += 0.30;', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's (trỏ 0x7FF0)' }] }, { arrowText: 'ghi trực tiếp', arrowReverse: true }) },
+          { narr: '<strong>Bước 4:</strong> Hàm kết thúc, điểm của An trong <code>main()</code> đã tăng thành <strong>3.70</strong>!', svg: renderMem({ title: 'Stack: main() sau khi gọi hàm', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa = 3.70 (Đúng!)', active: true }, { addr: 0x7FF8, type: 'char[16] (16B)', val: '"An\\0..."', kind: 'ptr', label: 'sv.name' }] }) }
         ];
       }
 
@@ -3198,15 +3352,15 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     function initMod4() {
       var modes = {
         ptr: {
-          narr: '<strong>Duyệt mảng bằng con trỏ <code>p++</code>:</strong> Mỗi phần tử <code>Student</code> nặng <strong>16 byte (0x10)</strong>, nên 3 hồ sơ nằm liên tiếp tại <code>0x7FA0</code>, <code>0x7FB0</code>, <code>0x7FC0</code>. Mỗi lần <code>p++</code>, địa chỉ tự tăng thêm đúng <code>+16B</code>!',
+          narr: '<strong>Duyệt mảng bằng con trỏ <code>p++</code>:</strong> Mỗi phần tử <code>Student</code> nặng <strong>24 byte (0x18)</strong>, nên 3 hồ sơ <code>lop[0..2]</code> nằm liên tiếp tại <code>0x7FA0</code>, <code>0x7FB8</code>, <code>0x7FD0</code>. Duyệt bằng <code>lop[i]</code> cực gọn (máy tính tự tính <code>địa_chỉ_gốc + i * 24</code>)!',
           svg: renderMem({
-            title: 'Stack: Student lop[3] (3 x 16B = 48B)',
-            schema: 'typedef struct { int id; float gpa; char *name; } Student; // 16B',
+            title: 'Stack: Student lop[3] (3 x 24B = 72B)',
+            schema: 'typedef struct { int id; float gpa; char name[16]; } Student; // 24B',
             base: 0x7FA0,
             rows: [
-              { addr: 0x7FA0, type: 'Student (16B)', val: 'An (3.45)', kind: 'norm', label: 'lop[0] <- p ban đầu' },
-              { addr: 0x7FB0, type: 'Student (16B)', val: 'Binh (3.85)', kind: 'zero', label: 'lop[1] <- p++ (+16B)', active: true },
-              { addr: 0x7FC0, type: 'Student (16B)', val: 'An (3.45)', kind: 'norm', label: 'lop[2] <- p++ (+16B)' }
+              { addr: 0x7FA0, type: 'Student (24B)', val: 'An (3.45)', kind: 'norm', label: 'lop[0]' },
+              { addr: 0x7FB8, type: 'Student (24B)', val: 'Binh (3.85)', kind: 'zero', label: 'lop[1] (+24B)', active: true },
+              { addr: 0x7FD0, type: 'Student (24B)', val: 'An (3.45)', kind: 'norm', label: 'lop[2] (+24B)' }
             ]
           })
         },
