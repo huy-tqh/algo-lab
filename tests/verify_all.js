@@ -103,7 +103,7 @@ assert(!errBf.ok, "Compiler must reject taking address of bit-field &f.r.");
 
 const errSelf = sCtx.parseCProgram("struct N { int v; struct N next; }; int main(void) { return 0; }", "n.c");
 assert(!errSelf.ok, "Compiler must reject direct self-inclusion struct N next.");
-assert(Object.keys(sCtx.LAB_PRESETS).length === 7, "Expected 7 labs in c-struct.html.");
+assert(Object.keys(sCtx.LAB_PRESETS).length === 6, "Expected 6 labs in c-struct.html.");
 
 // 1. No emdash anywhere
 assert(!html.includes("\u2014"), "dsa.html must not contain emdash (\u2014). Use hyphen (-).");

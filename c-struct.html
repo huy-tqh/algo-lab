@@ -887,7 +887,7 @@
 
     <!-- BANNER NGU CANH XUYEN SUOT -->
     <div class="story-banner">
-      <strong>Bài toán xuyên suốt:</strong> Ta cùng xây dựng dần một <strong>Hệ thống Quản lý Sinh viên (<code>Student</code>)</strong>. <strong>Phần Cơ bản (Bài 1-4)</strong> ưu tiên dùng mảng <code>char name[16]</code> quen thuộc (hạn chế tối đa con trỏ) để nắm chắc nền tảng; <strong>Phần Nâng cao (Bài 5-7)</strong> đi sâu vào cách tối ưu bộ nhớ khi xử lý danh sách lớn (Padding), giải quyết giới hạn của <code>struct</code> bằng <code>union</code> &amp; <code>enum</code>, và ghép thành ứng dụng phần mềm hoàn chỉnh.
+      <strong>Bài toán xuyên suốt:</strong> Ta cùng xây dựng dần một <strong>Hệ thống Quản lý Sinh viên (<code>Student</code>)</strong> thuần lập trình phần mềm. <strong>Phần Cơ bản (Bài 1-4)</strong> ưu tiên dùng mảng <code>char name[16]</code> quen thuộc (hạn chế tối đa con trỏ) để nắm chắc nền tảng; <strong>Phần Nâng cao (Bài 5-6)</strong> giải quyết giới hạn của <code>struct</code> bằng <code>enum</code> &amp; <code>union</code> (Tagged Union) và ghép thành ứng dụng Quản lý Lớp học hoàn chỉnh.
     </div>
 
     <!-- QUY UOC BO NHO -->
@@ -895,7 +895,6 @@
       <strong>Quy ước bộ nhớ (x86-64):</strong>
       <span class="legend-item"><code>0x7F../0x7E..</code> Stack (bộ nhớ hàm)</span>
       <span class="legend-item"><span class="swatch swatch-norm"></span> Dữ liệu trường</span>
-      <span class="legend-item"><span class="swatch swatch-pad"></span> Padding</span>
       <span class="legend-item"><span class="swatch swatch-ptr"></span> Con trỏ (8B)</span>
       <span class="legend-item"><span class="swatch swatch-heap"></span> Đã về 0 / An toàn</span>
       <span class="legend-item"><span class="swatch swatch-err"></span> Rác / Lỗi</span>
@@ -912,9 +911,8 @@
       </div>
       <div class="nav-group-row">
         <span class="nav-group-lbl nav-lbl-adv">Nâng cao (Tối ưu &amp; Mở rộng)</span>
-        <button type="button" class="module-nav-btn nav-adv" data-target="smod5">Bài 5. Tối ưu 1 triệu hồ sơ: Padding</button>
-        <button type="button" class="module-nav-btn nav-adv" data-target="smod6">Bài 6. Giới hạn Struct -> Union &amp; Enum</button>
-        <button type="button" class="module-nav-btn nav-adv" data-target="smod7">Bài 7. Ứng dụng Lớp học hoàn chỉnh &amp; Tổng kết</button>
+        <button type="button" class="module-nav-btn nav-adv" data-target="smod5">Bài 5. Giới hạn Struct -> Union &amp; Enum</button>
+        <button type="button" class="module-nav-btn nav-adv" data-target="smod6">Bài 6. Ứng dụng Lớp học hoàn chỉnh &amp; Tổng kết</button>
       </div>
     </nav>
 
@@ -1412,7 +1410,7 @@ int main(void) {
               <button type="button" class="reveal-btn" data-reveal="sans-4-2">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-4-2">
-              <p><strong>Đáp án:</strong> (1) <strong>Byte padding chứa rác</strong> nằm xen giữa các trường (sẽ giải mã kỹ ở Bài 5) khác nhau giữa <code>sv1</code> và <code>sv2</code>; (2) Trường con trỏ <code>char *name</code> chỉ so sánh <em>địa chỉ</em> chứ không so nội dung chuỗi (2 chuỗi <code>"An"</code> ở 2 chỗ khác nhau bị báo khác!); (3) Số thực IEEE 754 có <code>+0.0</code> và <code>-0.0</code> khác bit nhau! -&gt; Luôn viết hàm so sánh từng trường (<code>sv1.id == sv2.id &amp;&amp; strcmp(...) == 0</code>).</p>
+              <p><strong>Đáp án:</strong> <code>memcmp</code> chỉ so sánh thô từng byte nên dễ cho kết quả sai trong thực tế: (1) Với mảng <code>char name[16]</code>, các byte thừa nằm sau ký tự kết thúc <code>'\0'</code> có thể chứa giá trị rác khác nhau dù cả 2 tên đều là <code>"An"</code>; (2) Nếu struct có con trỏ thì <code>memcmp</code> chỉ so <em>địa chỉ</em> chứ không so nội dung; (3) Số thực <code>+0.0</code> và <code>-0.0</code> cũng khác nhau về bit. -&gt; Luôn viết hàm so sánh từng trường rõ ràng (<code>sv1.id == sv2.id &amp;&amp; strcmp(sv1.name, sv2.name) == 0</code>).</p>
             </div>
           </div>
 
@@ -1434,122 +1432,12 @@ int main(void) {
     </section>
 
     <!-- =================================================================== -->
-    <!-- BAI 5: BAN CHAT BO NHO - TOI UU 1 TRIEU HO SO (ALIGNMENT & PADDING) -->
+    <!-- BAI 5: GIOI HAN STRUCT -> UNION & ENUM (TAGGED UNION)               -->
     <!-- =================================================================== -->
     <section id="smod5" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 5: Tối ưu 1 triệu hồ sơ - Bản chất Alignment, Padding, <code>offsetof</code> &amp; <code>_Alignof</code></h2>
-          <p class="module-goal"><strong>Mục tiêu:</strong> Khi đã dùng vững struct ở Bài 1-4, ta nhìn xuống tầng bộ nhớ thật xem CPU sắp xếp từng byte của <code>Student</code> trong RAM ra sao, vì sao <code>sizeof</code> lớn hơn tổng các trường, và cách sắp lại thứ tự trường để tiết kiệm ngay 33% RAM!</p>
-        </div>
-
-        <div class="realworld-box">
-          <strong>Bài toán thực tế:</strong> Hệ thống đại học quốc gia cần nạp <strong>1.000.000 hồ sơ sinh viên</strong> lên RAM cùng lúc. Cùng 3 trường (<code>char rank; double gpa; char active;</code> - tổng kích thước các trường là 10 byte), chỉ cần <strong>đổi thứ tự 2 dòng khai báo</strong> là dung lượng giảm từ <strong>24 MB xuống 16 MB</strong> (tiết kiệm 8 MB miễn phí, cache CPU chạy nhanh hơn rõ rệt!).
-        </div>
-
-        <div class="beat-block">
-          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Phòng thí nghiệm từng byte RAM: Đổi thứ tự trường của hồ sơ <code>StudentCompact</code></div>
-          <div class="panel study-only">
-            <p class="problem-text"><strong>Padding là gì và vì sao xuất hiện?</strong> CPU 64-bit đọc RAM theo từng kệ <strong>8 byte (Word)</strong>. Nhìn hình dưới để thấy nếu không có byte đệm, biến <code>double</code> (8B) bị cắt làm đôi qua 2 kệ nên CPU phải đọc 2 lần:</p>
-            <div class="mem-svg-slot" id="s5-why-svg" style="margin-bottom: 12px;"></div>
-            <p class="problem-text"><strong>Cách xác định số byte padding trực quan:</strong> Bấm từng cách xếp bên dưới để xem từng trường rơi vào kệ Word nào và đếm ngay số ô đệm màu cam:</p>
-            <div class="decl-tabs" id="s5-pad-tabs">
-              <button type="button" class="decl-btn active" data-pad="mix_bad">Xếp lộn xộn: char, double, char (24B)</button>
-              <button type="button" class="decl-btn" data-pad="mix_opt">Xếp gọn: double, char, char (16B)</button>
-              <button type="button" class="decl-btn" data-pad="int_bad">Xếp lộn xộn: int, char, int, char (16B)</button>
-              <button type="button" class="decl-btn" data-pad="int_opt">Xếp gọn: int, int, char, char (12B)</button>
-            </div>
-            <div class="metric-strip" id="s5-metrics"></div>
-            <div class="mem-svg-slot" id="s5-mem-svg"></div>
-            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
-          </div>
-
-          <div class="deep-q">
-            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Phần cứng * Bản chất</span><strong>Câu hỏi dự đoán 1</strong></div>
-            <p class="deep-q-text">Trong cách xếp gọn <code>{ double gpa; char rank; char active; }</code>, 3 trường chỉ chiếm offset 0..9 (10 byte). Vì sao trình biên dịch vẫn chèn thêm <strong>6 byte đệm ở cuối (trailing padding)</strong> thành 16 byte?</p>
-            <div class="q-code-single">
-              <div class="nb-code-inline q-code-src" data-filename="q5_1_trailing_pad.c" data-badge="Copy chạy thử" data-badge-type="ok">#include &lt;stdio.h&gt;
-
-struct StudentOpt { double gpa; char rank; char active; };
-
-int main(void) {
-  struct StudentOpt lop[2];
-  printf("sizeof = %zu byte (du lieu that chi 10B!)\n", sizeof(struct StudentOpt));
-  printf("lop[1] - lop[0] = %td byte\n", (char *)&amp;lop[1] - (char *)&amp;lop[0]);
-  return 0;
-}</div>
-            </div>
-            <div class="deep-q-actions">
-              <input type="text" class="scratch-input" placeholder="Gợi ý: Nghĩ xem lop[1].gpa bắt đầu ở đâu trong mảng lop[1000000]..." />
-              <button type="button" class="reveal-btn" data-reveal="sans-5-1">Xem đáp án</button>
-            </div>
-            <div class="deep-ans" id="sans-5-1">
-              <p><strong>Đáp án:</strong> Để khi tạo <strong>mảng</strong> <code>lop[1000000]</code>, phần tử kế tiếp <code>lop[1]</code> bắt đầu ở offset 16 (chia hết cho 8) nên trường <code>lop[1].gpa</code> vẫn thẳng hàng 8-byte! Nếu không có 6 byte đệm cuối, <code>lop[1].gpa</code> sẽ rơi vào offset 10 (lệch ranh giới 8 byte!). Vì vậy <code>sizeof(Struct)</code> luôn là <strong>bội số của mức căn lề (alignment) lớn nhất</strong> trong struct.</p>
-            </div>
-          </div>
-
-          <div class="deep-q challenge">
-            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Thực hành * Tự tính sizeof</span><strong>Câu hỏi dự đoán 2</strong></div>
-            <p class="deep-q-text">Áp dụng đúng quy tắc kệ Word vừa học: hãy tự dự đoán <code>sizeof</code> của 2 cách sắp xếp dưới đây (cùng gồm 2 biến <code>char</code> 1B và 1 biến <code>int</code> 4B) trước khi copy chạy thử!</p>
-            <div class="q-code-grid">
-              <div class="nb-code-inline q-code-src" data-filename="Cách A: char, int, char" data-badge="Đoán sizeof?" data-badge-type="warn">#include &lt;stdio.h&gt;
-
-struct CachA {
-  char a;
-  int b;
-  char c;
-};
-
-int main(void) {
-  printf("CachA = %zu byte\n", sizeof(struct CachA));
-  return 0;
-}</div>
-              <div class="nb-code-inline q-code-src" data-filename="Cách B: int, char, char" data-badge="Gọn hơn!" data-badge-type="ok">#include &lt;stdio.h&gt;
-
-struct CachB {
-  int b;
-  char a;
-  char c;
-};
-
-int main(void) {
-  printf("CachB = %zu byte\n", sizeof(struct CachB));
-  return 0;
-}</div>
-            </div>
-            <div class="deep-q-actions">
-              <input type="text" class="scratch-input" placeholder="Cách A bao nhiêu byte? Cách B bao nhiêu byte?" />
-              <button type="button" class="reveal-btn" data-reveal="sans-5-2">Xem đáp án</button>
-            </div>
-            <div class="deep-ans" id="sans-5-2">
-              <p><strong>Đáp án:</strong> <strong>Cách A = 12 byte</strong> (<code>a</code> ở +0, chèn 3B đệm để <code>b</code> bắt đầu ở +4, <code>c</code> ở +8, thêm 3B đệm cuối thành 12B). <strong>Cách B = 8 byte</strong> (<code>b</code> ở +0..3, <code>a</code> ở +4, <code>c</code> ở +5, chỉ thêm 2B đệm cuối thành 8B). Chỉ đổi 1 dòng đã tiết kiệm ngay <strong>33% bộ nhớ</strong> mà code vẫn sạch đẹp!</p>
-            </div>
-          </div>
-
-          <div class="nb-beat">
-            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">2 quy tắc tính sizeof, offsetof &amp; _Alignof (C11)</span></div>
-            <ul class="nb-lines">
-              <li><strong>Quy tắc 1:</strong> <code>offset(f)</code> phải chia hết cho <code>_Alignof(type(f))</code> (<code>char</code>: 1, <code>short</code>: 2, <code>int/float</code>: 4, <code>double/long/con trỏ</code>: 8).</li>
-              <li><strong>Quy tắc 2:</strong> <code>sizeof(Struct)</code> phải chia hết cho <code>max(_Alignof(các trường))</code> nhờ các byte đệm ở cuối (<em>trailing padding</em>).</li>
-              <li><strong>Mẹo thực tế:</strong> Luôn khai báo trường theo thứ tự kích thước <strong>giảm dần</strong> (8B -&gt; 4B -&gt; 2B -&gt; 1B). Kiểm tra bằng <code>offsetof(Type, field)</code> (<code>&lt;stddef.h&gt;</code>) và <code>alignof(Type)</code> (<code>&lt;stdalign.h&gt;</code>).</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="beat-block">
-          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Tự đảo thứ tự trường trong <code>StudentBad</code>, Biên dịch &amp; đo lại RAM trên Terminal</div>
-          <div class="code-lab" data-lab="lab5"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- BAI 6: NANG CAO C11 GAN TRUC TIEP VAO HE THONG SINH VIEN            -->
-    <!-- =================================================================== -->
-    <section id="smod6" class="module-section">
-      <div class="lesson-flow">
-        <div class="module-head">
-          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 6: Khi Struct thuần gặp giới hạn - Làm quen <code>union</code> &amp; <code>enum</code></h2>
+          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 5: Khi Struct thuần gặp giới hạn - Làm quen <code>union</code> &amp; <code>enum</code></h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu <strong>vì sao <code>struct</code> bình thường bị dư thừa khi lưu dữ liệu đa kiểu</strong>, từ đó dẫn dắt tự nhiên ra <strong><code>union</code></strong> (dùng chung ô nhớ) và <strong><code>enum</code></strong> (đặt nhãn phân loại) để thiết kế dữ liệu thực tế như điểm môn học, JSON hay phản hồi API.</p>
         </div>
 
@@ -1580,13 +1468,13 @@ int main(void) {
 
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bản chất * struct vs union</span><strong>Câu hỏi dự đoán 1</strong></div>
-            <p class="deep-q-text">Cùng chứa 2 trường <code>double a;</code> (8B) và <code>int b;</code> (4B), nhưng bên trái là <code>struct</code> còn bên phải là <code>union</code>. Hãy dự đoán <code>sizeof</code> của mỗi kiểu!</p>
+            <p class="deep-q-text">Cùng chứa 2 trường <code>int a;</code> (4B) và <code>float b;</code> (4B), nhưng bên trái là <code>struct</code> còn bên phải là <code>union</code>. Hãy dự đoán <code>sizeof</code> của mỗi kiểu!</p>
             <div class="q-code-grid">
               <div class="nb-code-inline q-code-src" data-filename="Cách A: dùng struct" data-badge="Phòng riêng" data-badge-type="ok">#include &lt;stdio.h&gt;
 
 struct BoxS {
-  double a;
-  int b;
+  int a;
+  float b;
 };
 
 int main(void) {
@@ -1596,8 +1484,8 @@ int main(void) {
               <div class="nb-code-inline q-code-src" data-filename="Cách B: dùng union" data-badge="Dùng chung" data-badge-type="ok">#include &lt;stdio.h&gt;
 
 union BoxU {
-  double a;
-  int b;
+  int a;
+  float b;
 };
 
 int main(void) {
@@ -1607,10 +1495,10 @@ int main(void) {
             </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="struct bao nhiêu byte? union bao nhiêu byte?" />
-              <button type="button" class="reveal-btn" data-reveal="sans-6-1">Xem đáp án</button>
+              <button type="button" class="reveal-btn" data-reveal="sans-5-1">Xem đáp án</button>
             </div>
-            <div class="deep-ans" id="sans-6-1">
-              <p><strong>Đáp án:</strong> <strong><code>struct = 16 byte</code></strong> (<code>double</code> 8B + <code>int</code> 4B + 4B đệm cuối, vì 2 trường cần 2 chỗ riêng). Còn <strong><code>union = 8 byte</code></strong> (chỉ bằng kích thước trường lớn nhất là <code>double</code>, vì <code>a</code> và <code>b</code> nằm chồng lên chung 1 vùng nhớ ở offset 0!).</p>
+            <div class="deep-ans" id="sans-5-1">
+              <p><strong>Đáp án:</strong> <strong><code>struct = 8 byte</code></strong> (4B + 4B vì <code>a</code> và <code>b</code> nằm ở 2 phòng riêng độc lập). Còn <strong><code>union = 4 byte</code></strong> (bằng kích thước trường lớn nhất, vì <code>a</code> và <code>b</code> dùng chung 1 phòng duy nhất - tại 1 thời điểm chỉ lưu 1 trong 2 giá trị!).</p>
             </div>
           </div>
 
@@ -1644,9 +1532,9 @@ int main(void) {
             </div>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Điều gì xảy ra nếu ghi score rồi đọc nhầm letter?" />
-              <button type="button" class="reveal-btn" data-reveal="sans-6-2">Xem đáp án</button>
+              <button type="button" class="reveal-btn" data-reveal="sans-5-2">Xem đáp án</button>
             </div>
-            <div class="deep-ans" id="sans-6-2">
+            <div class="deep-ans" id="sans-5-2">
               <p><strong>Đáp án:</strong> Bản thân <code>union</code> <strong>không nhớ</strong> lần gần nhất bạn ghi trường nào vào nó. Đọc nhầm trường khác sẽ khiến máy đọc sai các byte đang lưu thành kiểu khác (ra giá trị vô nghĩa). Biến <code>tag</code> (kiểu <code>enum</code>) đóng vai trò nhãn phân loại để code kiểm tra <code>if (g.tag == SCORE)</code> trước khi đọc.</p>
             </div>
           </div>
@@ -1669,7 +1557,7 @@ typedef struct {
 
         <div class="beat-block">
           <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Quản lý môn chấm điểm số &amp; môn chấm chữ bằng <code>enum</code> + <code>union</code></div>
-          <div class="code-lab" data-lab="lab6"></div>
+          <div class="code-lab" data-lab="lab5"></div>
         </div>
       </div>
     </section>
@@ -1677,10 +1565,10 @@ typedef struct {
     <!-- =================================================================== -->
     <!-- BAI 7: UNG DUNG HOAN CHINH & BANG TRA CUU TRON BO CU PHAP           -->
     <!-- =================================================================== -->
-    <section id="smod7" class="module-section">
+    <section id="smod6" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2><span class="level-pill pill-adv">Tổng hợp</span>Bài 7: Ứng dụng Quản lý Lớp học hoàn chỉnh &amp; Bảng tra cứu C11</h2>
+          <h2><span class="level-pill pill-adv">Tổng hợp</span>Bài 6: Ứng dụng Quản lý Lớp học hoàn chỉnh &amp; Bảng tra cứu C11</h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Ghép toàn bộ các mảnh ghép từ Bài 1 đến Bài 6 vào một chương trình Quản lý Lớp học chạy thực tế trên Terminal, kèm bảng tra cứu đầy đủ mọi cú pháp để ôn tập và ghi vở.</p>
         </div>
 
@@ -1695,7 +1583,7 @@ typedef struct {
               <button type="button" class="step-btn" id="s7-prev">Bước lùi</button>
               <button type="button" class="step-btn primary" id="s7-next">Bước tiếp</button>
               <button type="button" class="step-btn" id="s7-reset">Đặt lại</button>
-              <input type="range" class="step-slider" id="s7-slider" min="0" max="3" value="0" aria-label="Chọn bước Bài 7" />
+              <input type="range" class="step-slider" id="s7-slider" min="0" max="3" value="0" aria-label="Chọn bước Bài 6" />
             </div>
             <div class="step-narration" id="s7-narr"></div>
             <div class="mem-svg-slot" id="s7-mem-svg"></div>
@@ -1705,7 +1593,7 @@ typedef struct {
 
         <div class="beat-block">
           <div class="beat-title"><span class="beat-num">Nhịp 2</span> Phòng thực hành Terminal: Chương trình Quản lý Lớp học hoàn chỉnh</div>
-          <div class="code-lab" data-lab="lab7"></div>
+          <div class="code-lab" data-lab="lab6"></div>
 
           <div class="nb-beat">
             <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Bảng tra cứu trọn bộ cú pháp &amp; bản chất Struct trong C</span></div>
@@ -1720,7 +1608,6 @@ typedef struct {
                   <tr><td>Truy cập</td><td><code>sv.gpa</code>, <code>s-&gt;gpa</code>, <code>(*s).gpa</code>, <code>lop[i].gpa</code></td><td>Độ ưu tiên <code>.</code> &gt; <code>*</code> nên cấm <code>*s.gpa</code>. <code>p++</code> tự nhảy <code>sizeof(T)</code> byte.</td></tr>
                   <tr><td>Hàm &amp; const</td><td><code>void f(const T *p)</code>, <code>T make(...)</code></td><td>Truyền giá trị = copy. Sửa bản gốc truyền <code>T *</code>; chỉ đọc truyền <code>const T *</code>. Cấm trả <code>&amp;local</code>.</td></tr>
                   <tr><td>Copy / So sánh</td><td><code>b = a;</code> / hàm so từng trường</td><td><code>b = a</code> copy độc lập toàn bộ trường (với mảng <code>char[]</code>). Cấm <code>a == b</code>; tránh <code>memcmp</code>.</td></tr>
-                  <tr><td>Padding</td><td><code>sizeof(T)</code>, <code>offsetof(T,f)</code>, <code>alignof(T)</code></td><td>CPU đọc theo word 4/8B. Xếp trường lớn trước để tiết kiệm RAM cho mảng lớn.</td></tr>
                   <tr><td>Union &amp; Enum</td><td><code>enum Kind</code> + <code>union</code></td><td><code>union</code> cho các trường dùng chung 1 ô nhớ; luôn bọc cùng <code>enum tag</code> (Tagged Union) để đọc đúng kiểu.</td></tr>
                 </tbody>
               </table>
@@ -1850,130 +1737,6 @@ typedef struct {
         if (estEnd > maxBraceRight) maxBraceRight = estEnd;
       }
       return { svg: out.join(''), boxW: boxW, boxH: boxH, totalRight: maxBraceRight };
-    }
-
-    function renderPaddingWhySVG() {
-      var w = 680, h = 210;
-      var cellW = 54, startX = 112;
-      var out = [];
-      out.push('<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Vì sao CPU cần Padding">');
-      out.push('<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="7" fill="#fbfaf7" stroke="#d2cabd" stroke-width="1.2" />');
-      out.push('<text x="14" y="24" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#181715">Vì sao có Padding? CPU 64-bit đọc RAM theo từng kệ 8 byte (Word):</text>');
-
-      // Byte index headers 0..7
-      for (var c = 0; c < 8; c++) {
-        out.push('<text x="' + (startX + c * cellW + cellW / 2) + '" y="46" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="11.5" fill="#7a756b">+' + c + '</text>');
-      }
-
-      // Case 1: No padding (bad - split across 2 words)
-      out.push('<text x="14" y="72" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#b91c1c">Nếu KHÔNG</text>');
-      out.push('<text x="14" y="88" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#b91c1c">có padding:</text>');
-      // Word 0 row
-      out.push('<rect x="' + startX + '" y="56" width="' + cellW + '" height="34" rx="3" fill="#eef4fc" stroke="#5b8bd1" stroke-width="1.2" />');
-      out.push('<text x="' + (startX + cellW / 2) + '" y="77" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12" font-weight="700" fill="#164e9e">rank</text>');
-      out.push('<rect x="' + (startX + cellW) + '" y="56" width="' + (cellW * 7) + '" height="34" rx="3" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="4,2" />');
-      out.push('<text x="' + (startX + cellW * 4.5) + '" y="77" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12" font-weight="700" fill="#b91c1c">double gpa bị cắt đôi (7B ở Word 0 + 1B ở Word 1)!</text>');
-      out.push('<text x="' + (startX + cellW * 8 + 10) + '" y="77" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" fill="#b91c1c">Đọc 2 lần!</text>');
-
-      // Divider
-      out.push('<line x1="14" y1="104" x2="' + (w - 14) + '" y2="104" stroke="#e4ded3" stroke-width="1" />');
-
-      // Case 2: With padding (good - aligned 1-cycle read)
-      out.push('<text x="14" y="132" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#0f5c52">Chèn 7B</text>');
-      out.push('<text x="14" y="148" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#0f5c52">padding:</text>');
-      // Word 0: rank + 7B pad
-      out.push('<rect x="' + startX + '" y="116" width="' + cellW + '" height="30" rx="3" fill="#eef4fc" stroke="#5b8bd1" stroke-width="1.2" />');
-      out.push('<text x="' + (startX + cellW / 2) + '" y="135" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12" font-weight="700" fill="#164e9e">rank</text>');
-      out.push('<rect x="' + (startX + cellW) + '" y="116" width="' + (cellW * 7) + '" height="30" rx="3" fill="#fdf4e7" stroke="#c47b27" stroke-width="1.3" stroke-dasharray="4,3" />');
-      out.push('<text x="' + (startX + cellW * 4.5) + '" y="135" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12" font-weight="700" fill="#9a5204">7 byte đệm (Padding: 8 - 1 = 7B)</text>');
-      out.push('<text x="' + (startX + cellW * 8 + 10) + '" y="135" font-family="Source Code Pro, monospace" font-size="11.5" fill="#7a756b">Word 0 (0..7)</text>');
-
-      // Word 1: double gpa full 8B
-      out.push('<rect x="' + startX + '" y="152" width="' + (cellW * 8) + '" height="30" rx="3" fill="#eef8f5" stroke="#0f5c52" stroke-width="1.5" />');
-      out.push('<text x="' + (startX + cellW * 4) + '" y="171" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12.5" font-weight="700" fill="#0f5c52">double gpa (8 byte nằm trọn trong Word 1 -> đọc 1 chu kỳ!)</text>');
-      out.push('<text x="' + (startX + cellW * 8 + 10) + '" y="171" font-family="Source Code Pro, monospace" font-size="11.5" fill="#0f5c52" font-weight="700">Word 1 (8..15)</text>');
-
-      out.push('<text x="14" y="199" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5c5850">Quy tắc đếm: địa chỉ mỗi trường phải chia hết cho cỡ kiểu của nó (double chia hết cho 8, int chia hết cho 4) -> phần bù chính là Padding.</text>');
-      out.push('</svg>');
-      return out.join('');
-    }
-
-    function renderWordGridSVG(p, lay) {
-      var cols = lay.maxAlign >= 8 ? 8 : 4;
-      var numRows = Math.ceil(lay.totalSize / cols);
-      var cellW = cols === 8 ? 60 : 96;
-      var rowH = 42;
-      var leftX = 104, topY = 76;
-      var w = leftX + cols * cellW + 130;
-      var h = topY + numRows * (rowH + 8) + 34;
-
-      var out = [];
-      out.push('<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + escXml(p.title) + '">');
-      out.push('<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="7" fill="#fbfaf7" stroke="#d2cabd" stroke-width="1.2" />');
-      out.push('<text x="14" y="23" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#181715">' + escXml(p.title) + '</text>');
-
-      // Schema strip
-      out.push('<rect x="14" y="31" width="' + (w - 28) + '" height="22" rx="4" fill="#f1ede5" stroke="#ded7ca" stroke-width="1" />');
-      out.push('<rect x="14" y="31" width="3" height="22" rx="1.5" fill="#164e9e" />');
-      out.push('<text x="24" y="46" font-family="Source Code Pro, monospace" font-size="12" font-weight="600" fill="#2c3e50">' + escXml(p.schema) + '</text>');
-
-      // Column byte offsets
-      for (var c = 0; c < cols; c++) {
-        out.push('<text x="' + (leftX + c * cellW + cellW / 2) + '" y="' + (topY - 8) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="11.5" fill="#7a756b">+' + c + '</text>');
-      }
-
-      // Row labels (Word 0, Word 1...)
-      for (var r = 0; r < numRows; r++) {
-        var ry = topY + r * (rowH + 8);
-        var baseOff = r * cols;
-        out.push('<text x="14" y="' + (ry + 18) + '" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" fill="#3f3d38">Word ' + r + '</text>');
-        out.push('<text x="14" y="' + (ry + 33) + '" font-family="Source Code Pro, monospace" font-size="11.5" fill="#7a756b">' + hexAddr(0x7F00 + baseOff) + ' (+' + baseOff + ')</text>');
-        // Subtle background slots
-        for (var sc = 0; sc < cols; sc++) {
-          out.push('<rect x="' + (leftX + sc * cellW) + '" y="' + ry + '" width="' + cellW + '" height="' + rowH + '" fill="#ffffff" stroke="#ebe6dc" stroke-width="1" />');
-        }
-      }
-
-      // Draw each field / padding block across rows
-      var palette = [
-        { bg: '#eef4fc', st: '#4a7ec7', ink: '#164e9e' },
-        { bg: '#eef8f5', st: '#3c9686', ink: '#0f5c52' },
-        { bg: '#f4effc', st: '#8363c7', ink: '#5b36a8' },
-        { bg: '#eef6fb', st: '#3b82b6', ink: '#145282' }
-      ];
-      var fIdx = 0;
-      for (var i = 0; i < lay.items.length; i++) {
-        var it = lay.items[i];
-        var isPad = it.kind === 'pad';
-        var col = isPad ? { bg: '#fdf4e7', st: '#c47b27', ink: '#9a5204' } : palette[fIdx++ % palette.length];
-        var rem = it.size, curOff = it.offset;
-        while (rem > 0) {
-          var rowIdx = Math.floor(curOff / cols);
-          var colIdx = curOff % cols;
-          var span = Math.min(rem, cols - colIdx);
-          var bx = leftX + colIdx * cellW + 1.5;
-          var by = topY + rowIdx * (rowH + 8) + 2;
-          var bw = span * cellW - 3;
-          var bh = rowH - 4;
-          out.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + col.bg + '" stroke="' + col.st + '" stroke-width="1.3"' + (isPad ? ' stroke-dasharray="4,3"' : '') + ' />');
-          var mainLbl = isPad ? ('PAD ' + span + 'B') : (it.name);
-          var subLbl = isPad ? ('bù ' + span + 'B') : (it.type + ' (' + it.size + 'B)');
-          out.push('<text x="' + (bx + bw / 2) + '" y="' + (by + 16) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="' + (span === 1 && cols === 8 ? '11' : '12.5') + '" font-weight="700" fill="' + col.ink + '">' + escXml(mainLbl) + '</text>');
-          out.push('<text x="' + (bx + bw / 2) + '" y="' + (by + 30) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="10.5" fill="' + col.ink + '">' + escXml(subLbl) + '</text>');
-          curOff += span;
-          rem -= span;
-        }
-      }
-
-      // Right-side summary per row
-      for (var r2 = 0; r2 < numRows; r2++) {
-        var ry2 = topY + r2 * (rowH + 8);
-        out.push('<text x="' + (leftX + cols * cellW + 12) + '" y="' + (ry2 + 25) + '" font-family="Source Code Pro, monospace" font-size="12" fill="#6b665d">' + cols + ' byte</text>');
-      }
-
-      out.push('<text x="14" y="' + (h - 10) + '" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#5c5850">Mỗi hàng = 1 CPU Word (' + cols + ' byte). Tổng: ' + numRows + ' hàng x ' + cols + 'B = ' + lay.totalSize + 'B (dữ liệu ' + lay.rawSum + 'B + padding ' + lay.padBytes + 'B).</text>');
-      out.push('</svg>');
-      return out.join('');
     }
 
     function renderMem(cfg) {
@@ -2628,7 +2391,7 @@ typedef struct {
     }
 
     /* =========================================================================
-     * PHAN 4: 7 CODE LABS XUYEN SUOT 1 HE THONG SINH VIEN (DON GIAN -> NANG CAO)
+     * PHAN 4: 6 CODE LABS XUYEN SUOT 1 HE THONG SINH VIEN (DON GIAN -> NANG CAO)
      * ========================================================================= */
     var LAB_PRESETS = {
       lab1: {
@@ -2767,43 +2530,8 @@ typedef struct {
         ].join('\n')
       },
       lab5: {
-        filename: 'bai5_padding_ram.c',
-        exe: './bai5_padding_ram',
-        hint: 'Thử đưa <code>double gpa;</code> trong <code>struct StudentBad</code> lên dòng đầu tiên rồi bấm <strong>Biên dịch</strong> &amp; <strong>Chạy</strong> xem <code>sizeof</code> giảm từ 24 xuống 16!',
-        code: [
-          '#include <stdio.h>',
-          '#include <stddef.h>',
-          '#include <stdalign.h>',
-          '',
-          'struct StudentBad {',
-          '  char rank;',
-          '  double gpa;',
-          '  char active;',
-          '};',
-          '',
-          'struct StudentOpt {',
-          '  double gpa;',
-          '  char rank;',
-          '  char active;',
-          '};',
-          '',
-          'int main(void) {',
-          '  printf("StudentBad: sizeof=%zu, alignof=%zu | offsets: rank=%zu, gpa=%zu, active=%zu\\n",',
-          '         sizeof(struct StudentBad), alignof(struct StudentBad),',
-          '         offsetof(struct StudentBad, rank), offsetof(struct StudentBad, gpa), offsetof(struct StudentBad, active));',
-          '  printf("StudentOpt: sizeof=%zu, alignof=%zu | offsets: gpa=%zu, rank=%zu, active=%zu\\n",',
-          '         sizeof(struct StudentOpt), alignof(struct StudentOpt),',
-          '         offsetof(struct StudentOpt, gpa), offsetof(struct StudentOpt, rank), offsetof(struct StudentOpt, active));',
-          '  printf("1 trieu ho so: %zu MB -> %zu MB (tiet kiem %zu MB!)\\n",',
-          '         sizeof(struct StudentBad), sizeof(struct StudentOpt),',
-          '         sizeof(struct StudentBad) - sizeof(struct StudentOpt));',
-          '  return 0;',
-          '}'
-        ].join('\n')
-      },
-      lab6: {
-        filename: 'bai6_enum_union.c',
-        exe: './bai6_enum_union',
+        filename: 'bai5_enum_union.c',
+        exe: './bai5_enum_union',
         hint: 'Thử thêm một môn học mới <code>Grade g3</code> chấm điểm số hoặc chữ, rồi bấm <strong>Format code</strong>, <strong>Biên dịch</strong> &amp; <strong>Chạy</strong>!',
         code: [
           '#include <stdio.h>',
@@ -2839,9 +2567,9 @@ typedef struct {
           '}'
         ].join('\n')
       },
-      lab7: {
-        filename: 'bai7_student_app.c',
-        exe: './bai7_student_app',
+      lab6: {
+        filename: 'bai6_student_app.c',
+        exe: './bai6_student_app',
         hint: 'Thử cộng điểm cho Chi hoặc đổi ngưỡng học bổng (3.70), rồi bấm <strong>Format code</strong>, <strong>Biên dịch</strong> &amp; <strong>Chạy</strong>!',
         code: [
           '#include <stdio.h>',
@@ -3281,7 +3009,7 @@ typedef struct {
     }
 
     /* =========================================================================
-     * PHAN 5: SO DO BO NHO & MO PHONG 7 BAI (GON GANG, KHONG PADDING SOM O BAI 1-3)
+     * PHAN 5: SO DO BO NHO & MO PHONG 6 BAI THUAN PHAN MEM
      * ========================================================================= */
     function renderStaticDiagrams() {
       var diagrams = {
@@ -3580,31 +3308,6 @@ typedef struct {
       render('ptr');
     }
 
-    function initMod5() {
-      var whySlot = document.getElementById('s5-why-svg');
-      if (whySlot) whySlot.innerHTML = renderPaddingWhySVG();
-
-      var presets = {
-        mix_bad: { title: 'Xếp lộn xộn: char, double, char (3 Word = 24B)', schema: 'struct StudentBad { char rank; double gpa; char active; }; // 24B', fields: [{ type: 'char', name: 'rank' }, { type: 'double', name: 'gpa' }, { type: 'char', name: 'active' }] },
-        mix_opt: { title: 'Xếp giảm dần: double, char, char (2 Word = 16B)', schema: 'struct StudentOpt { double gpa; char rank; char active; }; // 16B', fields: [{ type: 'double', name: 'gpa' }, { type: 'char', name: 'rank' }, { type: 'char', name: 'active' }] },
-        int_bad: { title: 'Xếp lộn xộn: int, char, int, char (4 Word-4B = 16B)', schema: 'struct Bad4 { int id; char rank; int year; char active; }; // 16B', fields: [{ type: 'int', name: 'id' }, { type: 'char', name: 'rank' }, { type: 'int', name: 'year' }, { type: 'char', name: 'active' }] },
-        int_opt: { title: 'Xếp giảm dần: int, int, char, char (3 Word-4B = 12B)', schema: 'struct Opt4 { int id; int year; char rank; char active; }; // 12B', fields: [{ type: 'int', name: 'id' }, { type: 'int', name: 'year' }, { type: 'char', name: 'rank' }, { type: 'char', name: 'active' }] }
-      };
-      var btns = document.querySelectorAll('#s5-pad-tabs .decl-btn');
-      function render(k) {
-        btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-pad') === k); });
-        var p = presets[k], lay = computeStructLayout(p.fields, {});
-        document.getElementById('s5-metrics').innerHTML =
-          '<span class="metric-chip">Tổng kích thước trường: ' + lay.rawSum + 'B</span>' +
-          '<span class="metric-chip chip-pad">Padding: ' + lay.padBytes + 'B</span>' +
-          '<span class="metric-chip chip-blue">sizeof = ' + lay.totalSize + 'B | alignof = ' + lay.maxAlign + '</span>' +
-          '<span class="metric-chip">1 triệu SV = ' + lay.totalSize + ' MB</span>';
-        document.getElementById('s5-mem-svg').innerHTML = renderWordGridSVG(p, lay);
-      }
-      btns.forEach(function (b) { b.addEventListener('click', function () { render(b.getAttribute('data-pad')); }); });
-      render('mix_bad');
-    }
-
     function initMod6() {
       var modes = {
         badstruct: {
@@ -3628,7 +3331,7 @@ typedef struct {
             rows: [
               { addr: 0x7FE0, type: 'float/char (4B)', val: "8.75 / 'P'", kind: 'ptr', label: 'score và letter dùng chung 1 ô!', active: true }
             ],
-            braces: [{ from: 0, to: 0, text: 'Tiết kiệm RAM, nhưng chưa biết đang lưu kiểu nào!' }]
+            braces: [{ from: 0, to: 0, text: 'Gom 2 kiểu vào chung 1 ô, nhưng chưa biết đang lưu kiểu nào!' }]
           })
         },
         union: {
@@ -3726,7 +3429,6 @@ typedef struct {
     initMod2();
     initMod3();
     initMod4();
-    initMod5();
     initMod6();
     initMod7();
     initCarbonCodeBlocks();
