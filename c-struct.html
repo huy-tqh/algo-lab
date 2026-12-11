@@ -879,8 +879,8 @@
 
 struct Student {
   int id;
-  char *name;
   float gpa;
+  char *name;
 };
 
 int main(void) {
@@ -955,10 +955,10 @@ sv1 = (struct Student){.id = 102, .name = "Binh", .gpa = 3.8f};</div>
   char *name;
   float gpa;
 };
-struct Student sv1 = {101, "An", 3.5f};          // Theo thứ tự
+struct Student sv1 = {101, 3.5f, "An"};          // Theo thứ tự
 struct Student sv0 = {0};                        // Toàn bộ trường về 0 (an toàn)
 struct Student sv2 = {.gpa = 3.8f, .id = 102};   // Theo tên trường (trường không ghi tự về 0)
-sv1 = (struct Student){103, "Chi", 3.9f};        // Gán lại cả struct (Compound Literal)</div>
+sv1 = (struct Student){103, 3.9f, "Chi"};        // Gán lại cả struct (Compound Literal)</div>
             <ul class="nb-lines" style="margin-top: 6px;">
               <li>Cuối khối <code>}</code> bắt buộc có <code>;</code>. Truy cập từng trường của biến bằng dấu chấm: <code>sv1.gpa</code>.</li>
               <li>Biến struct cục bộ không khởi tạo sẽ chứa rác; nên dùng <code>{0}</code> hoặc khởi tạo theo tên trường <code>{.field = ...}</code> (Designated Initializer) để tránh lỗi ngầm.</li>
@@ -1262,14 +1262,14 @@ int main(void) {
 
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Con trỏ * Bản chất</span><strong>Câu hỏi dự đoán 1</strong></div>
-            <p class="deep-q-text">Cho mảng <code>Student lop[3]</code> với <code>sizeof(Student) == 24</code> byte, bắt đầu tại địa chỉ <code>0x7FA0</code>. Nếu <code>Student *p = lop;</code> thì sau lệnh <code>p++;</code>, con trỏ <code>p</code> nhảy sang địa chỉ nào?</p>
+            <p class="deep-q-text">Cho mảng <code>Student lop[3]</code> với <code>sizeof(Student) == 16</code> byte (<code>int</code> 4B + <code>float</code> 4B + <code>char*</code> 8B), bắt đầu tại địa chỉ <code>0x7FA0</code>. Nếu <code>Student *p = lop;</code> thì sau lệnh <code>p++;</code>, con trỏ <code>p</code> nhảy sang địa chỉ nào?</p>
             <div class="q-code-single">
               <div class="nb-code-inline q-code-src" data-filename="q4_1_ptr_step.c" data-badge="Copy chạy thử" data-badge-type="ok">#include &lt;stdio.h&gt;
 
-typedef struct { int id; char *name; float gpa; } Student;
+typedef struct { int id; float gpa; char *name; } Student;
 
 int main(void) {
-  Student lop[2] = {{101, "An", 3.4f}, {102, "Binh", 3.8f}};
+  Student lop[2] = {{101, 3.4f, "An"}, {102, 3.8f, "Binh"}};
   Student *p = lop;
   printf("sizeof = %zu | truoc p++: %p (%s)\n", sizeof(Student), (void *)p, p-&gt;name);
   p++; // Dia chi tang them bao nhieu byte?
@@ -1278,11 +1278,11 @@ int main(void) {
 }</div>
             </div>
             <div class="deep-q-actions">
-              <input type="text" class="scratch-input" placeholder="0x7FA1 hay 0x7FB8?" />
+              <input type="text" class="scratch-input" placeholder="0x7FA1 hay 0x7FB0?" />
               <button type="button" class="reveal-btn" data-reveal="sans-4-1">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-4-1">
-              <p><strong>Đáp án:</strong> <strong><code>0x7FB8</code></strong> (<code>0x7FA0 + 24 = 0x7FA0 + 0x18</code>). Trong C, phép cộng con trỏ <code>p + k</code> luôn tự động nhân thêm <code>sizeof(*p)</code> để nhảy chuẩn xác tới phần tử thứ <code>k</code>!</p>
+              <p><strong>Đáp án:</strong> <strong><code>0x7FB0</code></strong> (<code>0x7FA0 + 16 = 0x7FA0 + 0x10</code>). Trong C, phép cộng con trỏ <code>p + k</code> luôn tự động nhân thêm <code>sizeof(*p)</code> để nhảy chuẩn xác tới phần tử thứ <code>k</code>!</p>
             </div>
           </div>
 
@@ -1358,7 +1358,9 @@ int main(void) {
         <div class="beat-block">
           <div class="beat-title"><span class="beat-num">Nhịp 1</span> Phòng thí nghiệm từng byte RAM: Đổi thứ tự trường của hồ sơ <code>StudentCompact</code></div>
           <div class="panel study-only">
-            <p class="problem-text">CPU 64-bit đọc RAM theo khối <strong>word (4 hoặc 8 byte)</strong>. Để CPU đọc <code>double</code> (8B) chỉ trong 1 chu kỳ, trình biên dịch đặt <code>double</code> ở địa chỉ chia hết cho 8 bằng cách chèn <strong>byte đệm (padding)</strong> vào chỗ trống.</p>
+            <p class="problem-text"><strong>Padding là gì và vì sao xuất hiện?</strong> CPU 64-bit đọc RAM theo từng kệ <strong>8 byte (Word)</strong>. Nhìn hình dưới để thấy nếu không có byte đệm, biến <code>double</code> (8B) bị cắt làm đôi qua 2 kệ nên CPU phải đọc 2 lần:</p>
+            <div class="mem-svg-slot" id="s5-why-svg" style="margin-bottom: 12px;"></div>
+            <p class="problem-text"><strong>Cách xác định số byte padding trực quan:</strong> Bấm từng cách xếp bên dưới để xem từng trường rơi vào kệ Word nào và đếm ngay số ô đệm màu cam:</p>
             <div class="decl-tabs" id="s5-pad-tabs">
               <button type="button" class="decl-btn active" data-pad="mix_bad">Xếp lộn xộn: char, double, char (24B)</button>
               <button type="button" class="decl-btn" data-pad="mix_opt">Xếp gọn: double, char, char (16B)</button>
@@ -1636,16 +1638,14 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       var title = cfg.title || 'Bộ nhớ';
       var schema = cfg.schema || '';
       var base = typeof cfg.base === 'number' ? cfg.base : 0x7FF0;
-      var padX = 12, titleH = 28, schemaH = schema ? 28 : 0, headH = 22;
+      var rowH = 30;
+      var padX = 14, titleH = 28, schemaH = schema ? 28 : 0, headH = 22;
 
-      var hasType = false;
-      var maxTypeW = 0;
-      var maxLblW = 92;
+      var maxTypeW = 0, maxLblW = 90;
       for (var m = 0; m < rows.length; m++) {
         var r0 = rows[m];
         if (r0.type) {
-          hasType = true;
-          var tw = estMonoWidth(r0.type, 12) + 18;
+          var tw = estMonoWidth(r0.type, 12) + 12;
           if (tw > maxTypeW) maxTypeW = tw;
         }
         var tLbl = r0.label || '';
@@ -1653,67 +1653,66 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
         var lw = estMonoWidth(tLbl, 13) + 14;
         if (lw > maxLblW) maxLblW = lw;
       }
-      var typeColW = hasType ? Math.max(92, maxTypeW + 6) : 0;
+      var hasType = maxTypeW > 0;
+      var typeColW = hasType ? Math.max(82, maxTypeW + 6) : 0;
 
-      var tblW = MEM_ADDR_W + typeColW + MEM_VAL_W + maxLblW;
+      var tblW = MEM_ADDR_W + MEM_VAL_W + typeColW + maxLblW;
       var titleMinW = estSansWidth(title, 14) + padX * 2 + 12;
       var schemaMinW = schema ? (estMonoWidth(schema, 12) + padX * 2 + 22) : 0;
       var boxW = Math.max(tblW + padX * 2, titleMinW, schemaMinW);
       var tableX = ox + padX, tableY = oy + titleH + schemaH + headH;
-      var boxH = titleH + schemaH + headH + rows.length * MEM_ROW_H + 12;
+      var boxH = titleH + schemaH + headH + rows.length * rowH + 14;
 
       var isRO = !!cfg.readOnly;
-      var frameStroke = isRO ? '#b91c1c' : '#8d8576';
-      var frameBg = isRO ? '#fffafa' : '#faf9f6';
+      var frameStroke = isRO ? '#c97a7a' : '#d2cabd';
+      var frameBg = isRO ? '#fffafa' : '#fbfaf7';
       var titleColor = isRO ? '#b91c1c' : '#181715';
 
       var out = [];
-      out.push('<rect x="' + ox + '" y="' + oy + '" width="' + boxW + '" height="' + boxH + '" rx="6" fill="' + frameBg + '" stroke="' + frameStroke + '" stroke-width="1.4" />');
-      out.push('<text x="' + (ox + 12) + '" y="' + (oy + 19) + '" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="' + titleColor + '">' + escXml(title) + '</text>');
+      out.push('<rect x="' + ox + '" y="' + oy + '" width="' + boxW + '" height="' + boxH + '" rx="7" fill="' + frameBg + '" stroke="' + frameStroke + '" stroke-width="1.3" />');
+      out.push('<text x="' + (ox + padX) + '" y="' + (oy + 19) + '" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="' + titleColor + '">' + escXml(title) + '</text>');
 
       if (schema) {
         var sy = oy + titleH;
-        out.push('<rect x="' + (ox + padX) + '" y="' + sy + '" width="' + (boxW - padX * 2) + '" height="23" rx="4" fill="#1e222b" stroke="#31394a" stroke-width="1" />');
-        out.push('<text x="' + (ox + padX + 9) + '" y="' + (sy + 15.5) + '" font-family="Source Code Pro, monospace" font-size="12" font-weight="600" fill="#e5c07b">' + escXml(schema) + '</text>');
+        out.push('<rect x="' + (ox + padX) + '" y="' + sy + '" width="' + (boxW - padX * 2) + '" height="22" rx="4" fill="#f1ede5" stroke="#ded7ca" stroke-width="1" />');
+        out.push('<rect x="' + (ox + padX) + '" y="' + sy + '" width="3" height="22" rx="1.5" fill="#164e9e" />');
+        out.push('<text x="' + (ox + padX + 10) + '" y="' + (sy + 15) + '" font-family="Source Code Pro, monospace" font-size="12" font-weight="600" fill="#2c3e50">' + escXml(schema) + '</text>');
       }
 
       var hy = oy + titleH + schemaH + 15;
-      out.push('<text x="' + (tableX + 2) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="12.5" font-weight="600" fill="#66625a">Địa chỉ</text>');
+      var valX = tableX + MEM_ADDR_W;
+      var typeX = valX + MEM_VAL_W + 10;
+      var lblX = typeX + typeColW;
+      out.push('<text x="' + (tableX + 2) + '" y="' + hy + '" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" fill="#7a756b">Địa chỉ</text>');
+      out.push('<text x="' + (valX + 6) + '" y="' + hy + '" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" fill="#7a756b">Giá trị</text>');
       if (hasType) {
-        out.push('<text x="' + (tableX + MEM_ADDR_W + 4) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="12.5" font-weight="600" fill="#66625a">Kiểu &amp; Cỡ</text>');
+        out.push('<text x="' + typeX + '" y="' + hy + '" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" fill="#7a756b">Kiểu (Cỡ)</text>');
       }
-      out.push('<text x="' + (tableX + MEM_ADDR_W + typeColW + 6) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="12.5" font-weight="600" fill="#66625a">Giá trị</text>');
-      out.push('<text x="' + (tableX + MEM_ADDR_W + typeColW + MEM_VAL_W + 8) + '" y="' + hy + '" font-family="Source Code Pro, monospace" font-size="12.5" font-weight="600" fill="#66625a">Trường</text>');
+      out.push('<text x="' + lblX + '" y="' + hy + '" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" fill="#7a756b">Trường</text>');
 
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var ry = tableY + i * MEM_ROW_H;
+        var ry = tableY + i * rowH;
         var addr = typeof r.addr === 'number' ? r.addr : (base + i);
         var kind = r.kind || 'norm';
-        var fill = '#ffffff', stroke = '#c9c1b0', dash = '', valColor = '#181715', lblColor = '#3f3d38';
-        var typeBg = '#efeae0', typeStroke = '#d3cbbd', typeInk = '#3f3d38';
+        var fill = '#ffffff', stroke = '#cfc8ba', dash = '', valColor = '#181715', lblColor = '#3f3d38';
 
-        if (kind === 'pad') { fill = '#fdf3e4'; stroke = '#9a5204'; dash = ' stroke-dasharray="4,3"'; valColor = '#9a5204'; lblColor = '#9a5204'; typeBg = '#fdf3e4'; typeStroke = '#d4a36a'; typeInk = '#9a5204'; }
-        else if (kind === 'ptr') { fill = '#eaf1fb'; stroke = '#164e9e'; valColor = '#164e9e'; lblColor = '#164e9e'; typeBg = '#e5effd'; typeStroke = '#8fb4e8'; typeInk = '#164e9e'; }
-        else if (kind === 'err') { fill = '#fef0f0'; stroke = '#b91c1c'; valColor = '#b91c1c'; lblColor = '#b91c1c'; typeBg = '#fde8e8'; typeStroke = '#e3a2a2'; typeInk = '#b91c1c'; }
-        else if (kind === 'zero') { fill = '#f4faf8'; stroke = '#0f5c52'; valColor = '#0f5c52'; lblColor = '#0f5c52'; typeBg = '#e4f5f0'; typeStroke = '#8dc6b9'; typeInk = '#0f5c52'; }
-        if (r.active) { fill = kind === 'err' ? '#fde2e2' : '#fef3c7'; stroke = '#181715'; }
+        if (kind === 'pad') { fill = '#fdf4e7'; stroke = '#c47b27'; dash = ' stroke-dasharray="4,3"'; valColor = '#9a5204'; lblColor = '#9a5204'; }
+        else if (kind === 'ptr') { fill = '#eef4fc'; stroke = '#5b8bd1'; valColor = '#164e9e'; lblColor = '#164e9e'; }
+        else if (kind === 'err') { fill = '#fef2f2'; stroke = '#d16b6b'; valColor = '#b91c1c'; lblColor = '#b91c1c'; }
+        else if (kind === 'zero') { fill = '#eef8f5'; stroke = '#489d8e'; valColor = '#0f5c52'; lblColor = '#0f5c52'; }
+        if (r.active) { fill = kind === 'err' ? '#fde2e2' : '#fef5d8'; stroke = '#181715'; }
 
         out.push('<g>');
-        out.push('<text x="' + (tableX + 2) + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" fill="#66625a">' + hexAddr(addr) + '</text>');
+        out.push('<text x="' + (tableX + 2) + '" y="' + (ry + 20) + '" font-family="Source Code Pro, monospace" font-size="13" fill="#6b665d">' + hexAddr(addr) + '</text>');
+        out.push('<rect x="' + valX + '" y="' + (ry + 3) + '" width="' + MEM_VAL_W + '" height="' + (rowH - 6) + '" rx="3" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (r.active ? '1.8' : '1.1') + '"' + dash + ' />');
+        out.push('<text x="' + (valX + 8) + '" y="' + (ry + 20) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + valColor + '">' + escXml(typeof r.val === 'string' ? r.val : '00') + '</text>');
         if (hasType) {
-          var tx = tableX + MEM_ADDR_W + 2;
-          var tPillW = typeColW - 8;
-          out.push('<rect x="' + tx + '" y="' + (ry + 4) + '" width="' + tPillW + '" height="' + (MEM_ROW_H - 8) + '" rx="3" fill="' + typeBg + '" stroke="' + typeStroke + '" stroke-width="1" />');
-          out.push('<text x="' + (tx + 6) + '" y="' + (ry + 18) + '" font-family="Source Code Pro, monospace" font-size="11.5" font-weight="700" fill="' + typeInk + '">' + escXml(r.type || '') + '</text>');
+          out.push('<text x="' + typeX + '" y="' + (ry + 20) + '" font-family="Source Code Pro, monospace" font-size="12" font-weight="600" fill="' + (kind === 'pad' ? '#9a5204' : '#64748b') + '">' + escXml(r.type || '') + '</text>');
         }
-        var vx = tableX + MEM_ADDR_W + typeColW;
-        out.push('<rect x="' + vx + '" y="' + (ry + 2) + '" width="' + MEM_VAL_W + '" height="' + (MEM_ROW_H - 4) + '" rx="2" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (r.active ? '2' : '1.2') + '"' + dash + ' />');
-        out.push('<text x="' + (vx + 8) + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + valColor + '">' + escXml(typeof r.val === 'string' ? r.val : '00') + '</text>');
-        var lx = vx + MEM_VAL_W + 8;
         var lblTxt = r.label || '';
         if (r.active && r.ptr) lblTxt = (lblTxt ? lblTxt + ' ' : '') + '<- ' + r.ptr;
-        out.push('<text x="' + lx + '" y="' + (ry + 19) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="' + (r.active ? '700' : '500') + '" fill="' + (r.active ? '#181715' : lblColor) + '">' + escXml(lblTxt) + '</text>');
+        out.push('<text x="' + lblX + '" y="' + (ry + 20) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="' + (r.active ? '700' : '500') + '" fill="' + (r.active ? '#181715' : lblColor) + '">' + escXml(lblTxt) + '</text>');
         out.push('</g>');
       }
 
@@ -1727,16 +1726,140 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       for (var b = 0; b < braces.length; b++) {
         var br = braces[b], lv = br.level || 0, bx = ox + boxW + 10;
         for (var k = 0; k < lv; k++) bx += (levelOffset[k] || 130);
-        var y1 = tableY + br.from * MEM_ROW_H + 5;
-        var y2 = tableY + (br.to + 1) * MEM_ROW_H - 5;
+        var y1 = tableY + br.from * rowH + 6;
+        var y2 = tableY + (br.to + 1) * rowH - 6;
         var ym = (y1 + y2) / 2;
         var bCol = br.err ? '#b91c1c' : (br.pad ? '#9a5204' : '#3f3d38');
-        out.push('<path d="M ' + bx + ' ' + y1 + ' L ' + (bx + 9) + ' ' + y1 + ' L ' + (bx + 9) + ' ' + y2 + ' L ' + bx + ' ' + y2 + '" fill="none" stroke="' + bCol + '" stroke-width="1.5" />');
-        out.push('<text x="' + (bx + 15) + '" y="' + (ym + 5) + '" font-family="Source Code Pro, monospace" font-size="13" font-weight="700" fill="' + bCol + '">' + escXml(br.text) + '</text>');
+        out.push('<path d="M ' + bx + ' ' + y1 + ' L ' + (bx + 8) + ' ' + y1 + ' L ' + (bx + 8) + ' ' + y2 + ' L ' + bx + ' ' + y2 + '" fill="none" stroke="' + bCol + '" stroke-width="1.4" />');
+        out.push('<text x="' + (bx + 14) + '" y="' + (ym + 5) + '" font-family="Source Code Pro, monospace" font-size="12.5" font-weight="700" fill="' + bCol + '">' + escXml(br.text) + '</text>');
         var estEnd = bx + 18 + estMonoWidth(br.text, 13);
         if (estEnd > maxBraceRight) maxBraceRight = estEnd;
       }
       return { svg: out.join(''), boxW: boxW, boxH: boxH, totalRight: maxBraceRight };
+    }
+
+    function renderPaddingWhySVG() {
+      var w = 680, h = 210;
+      var cellW = 54, startX = 112;
+      var out = [];
+      out.push('<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Vì sao CPU cần Padding">');
+      out.push('<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="7" fill="#fbfaf7" stroke="#d2cabd" stroke-width="1.2" />');
+      out.push('<text x="14" y="24" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700" fill="#181715">Vì sao có Padding? CPU 64-bit đọc RAM theo từng kệ 8 byte (Word):</text>');
+
+      // Byte index headers 0..7
+      for (var c = 0; c < 8; c++) {
+        out.push('<text x="' + (startX + c * cellW + cellW / 2) + '" y="46" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="11.5" fill="#7a756b">+' + c + '</text>');
+      }
+
+      // Case 1: No padding (bad - split across 2 words)
+      out.push('<text x="14" y="72" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#b91c1c">Nếu KHÔNG</text>');
+      out.push('<text x="14" y="88" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#b91c1c">có padding:</text>');
+      // Word 0 row
+      out.push('<rect x="' + startX + '" y="56" width="' + cellW + '" height="34" rx="3" fill="#eef4fc" stroke="#5b8bd1" stroke-width="1.2" />');
+      out.push('<text x="' + (startX + cellW / 2) + '" y="77" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12" font-weight="700" fill="#164e9e">rank</text>');
+      out.push('<rect x="' + (startX + cellW) + '" y="56" width="' + (cellW * 7) + '" height="34" rx="3" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="4,2" />');
+      out.push('<text x="' + (startX + cellW * 4.5) + '" y="77" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12" font-weight="700" fill="#b91c1c">double gpa bị cắt đôi (7B ở Word 0 + 1B ở Word 1)!</text>');
+      out.push('<text x="' + (startX + cellW * 8 + 10) + '" y="77" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" fill="#b91c1c">Đọc 2 lần!</text>');
+
+      // Divider
+      out.push('<line x1="14" y1="104" x2="' + (w - 14) + '" y2="104" stroke="#e4ded3" stroke-width="1" />');
+
+      // Case 2: With padding (good - aligned 1-cycle read)
+      out.push('<text x="14" y="132" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#0f5c52">Chèn 7B</text>');
+      out.push('<text x="14" y="148" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700" fill="#0f5c52">padding:</text>');
+      // Word 0: rank + 7B pad
+      out.push('<rect x="' + startX + '" y="116" width="' + cellW + '" height="30" rx="3" fill="#eef4fc" stroke="#5b8bd1" stroke-width="1.2" />');
+      out.push('<text x="' + (startX + cellW / 2) + '" y="135" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12" font-weight="700" fill="#164e9e">rank</text>');
+      out.push('<rect x="' + (startX + cellW) + '" y="116" width="' + (cellW * 7) + '" height="30" rx="3" fill="#fdf4e7" stroke="#c47b27" stroke-width="1.3" stroke-dasharray="4,3" />');
+      out.push('<text x="' + (startX + cellW * 4.5) + '" y="135" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12" font-weight="700" fill="#9a5204">7 byte đệm (Padding: 8 - 1 = 7B)</text>');
+      out.push('<text x="' + (startX + cellW * 8 + 10) + '" y="135" font-family="Source Code Pro, monospace" font-size="11.5" fill="#7a756b">Word 0 (0..7)</text>');
+
+      // Word 1: double gpa full 8B
+      out.push('<rect x="' + startX + '" y="152" width="' + (cellW * 8) + '" height="30" rx="3" fill="#eef8f5" stroke="#0f5c52" stroke-width="1.5" />');
+      out.push('<text x="' + (startX + cellW * 4) + '" y="171" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="12.5" font-weight="700" fill="#0f5c52">double gpa (8 byte nằm trọn trong Word 1 -> đọc 1 chu kỳ!)</text>');
+      out.push('<text x="' + (startX + cellW * 8 + 10) + '" y="171" font-family="Source Code Pro, monospace" font-size="11.5" fill="#0f5c52" font-weight="700">Word 1 (8..15)</text>');
+
+      out.push('<text x="14" y="199" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5c5850">Quy tắc đếm: địa chỉ mỗi trường phải chia hết cho cỡ kiểu của nó (double chia hết cho 8, int chia hết cho 4) -> phần bù chính là Padding.</text>');
+      out.push('</svg>');
+      return out.join('');
+    }
+
+    function renderWordGridSVG(p, lay) {
+      var cols = lay.maxAlign >= 8 ? 8 : 4;
+      var numRows = Math.ceil(lay.totalSize / cols);
+      var cellW = cols === 8 ? 60 : 96;
+      var rowH = 42;
+      var leftX = 104, topY = 76;
+      var w = leftX + cols * cellW + 130;
+      var h = topY + numRows * (rowH + 8) + 34;
+
+      var out = [];
+      out.push('<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + escXml(p.title) + '">');
+      out.push('<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="7" fill="#fbfaf7" stroke="#d2cabd" stroke-width="1.2" />');
+      out.push('<text x="14" y="23" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700" fill="#181715">' + escXml(p.title) + '</text>');
+
+      // Schema strip
+      out.push('<rect x="14" y="31" width="' + (w - 28) + '" height="22" rx="4" fill="#f1ede5" stroke="#ded7ca" stroke-width="1" />');
+      out.push('<rect x="14" y="31" width="3" height="22" rx="1.5" fill="#164e9e" />');
+      out.push('<text x="24" y="46" font-family="Source Code Pro, monospace" font-size="12" font-weight="600" fill="#2c3e50">' + escXml(p.schema) + '</text>');
+
+      // Column byte offsets
+      for (var c = 0; c < cols; c++) {
+        out.push('<text x="' + (leftX + c * cellW + cellW / 2) + '" y="' + (topY - 8) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="11.5" fill="#7a756b">+' + c + '</text>');
+      }
+
+      // Row labels (Word 0, Word 1...)
+      for (var r = 0; r < numRows; r++) {
+        var ry = topY + r * (rowH + 8);
+        var baseOff = r * cols;
+        out.push('<text x="14" y="' + (ry + 18) + '" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700" fill="#3f3d38">Word ' + r + '</text>');
+        out.push('<text x="14" y="' + (ry + 33) + '" font-family="Source Code Pro, monospace" font-size="11.5" fill="#7a756b">' + hexAddr(0x7F00 + baseOff) + ' (+' + baseOff + ')</text>');
+        // Subtle background slots
+        for (var sc = 0; sc < cols; sc++) {
+          out.push('<rect x="' + (leftX + sc * cellW) + '" y="' + ry + '" width="' + cellW + '" height="' + rowH + '" fill="#ffffff" stroke="#ebe6dc" stroke-width="1" />');
+        }
+      }
+
+      // Draw each field / padding block across rows
+      var palette = [
+        { bg: '#eef4fc', st: '#4a7ec7', ink: '#164e9e' },
+        { bg: '#eef8f5', st: '#3c9686', ink: '#0f5c52' },
+        { bg: '#f4effc', st: '#8363c7', ink: '#5b36a8' },
+        { bg: '#eef6fb', st: '#3b82b6', ink: '#145282' }
+      ];
+      var fIdx = 0;
+      for (var i = 0; i < lay.items.length; i++) {
+        var it = lay.items[i];
+        var isPad = it.kind === 'pad';
+        var col = isPad ? { bg: '#fdf4e7', st: '#c47b27', ink: '#9a5204' } : palette[fIdx++ % palette.length];
+        var rem = it.size, curOff = it.offset;
+        while (rem > 0) {
+          var rowIdx = Math.floor(curOff / cols);
+          var colIdx = curOff % cols;
+          var span = Math.min(rem, cols - colIdx);
+          var bx = leftX + colIdx * cellW + 1.5;
+          var by = topY + rowIdx * (rowH + 8) + 2;
+          var bw = span * cellW - 3;
+          var bh = rowH - 4;
+          out.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + col.bg + '" stroke="' + col.st + '" stroke-width="1.3"' + (isPad ? ' stroke-dasharray="4,3"' : '') + ' />');
+          var mainLbl = isPad ? ('PAD ' + span + 'B') : (it.name);
+          var subLbl = isPad ? ('bù ' + span + 'B') : (it.type + ' (' + it.size + 'B)');
+          out.push('<text x="' + (bx + bw / 2) + '" y="' + (by + 16) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="' + (span === 1 && cols === 8 ? '11' : '12.5') + '" font-weight="700" fill="' + col.ink + '">' + escXml(mainLbl) + '</text>');
+          out.push('<text x="' + (bx + bw / 2) + '" y="' + (by + 30) + '" text-anchor="middle" font-family="Source Code Pro, monospace" font-size="10.5" fill="' + col.ink + '">' + escXml(subLbl) + '</text>');
+          curOff += span;
+          rem -= span;
+        }
+      }
+
+      // Right-side summary per row
+      for (var r2 = 0; r2 < numRows; r2++) {
+        var ry2 = topY + r2 * (rowH + 8);
+        out.push('<text x="' + (leftX + cols * cellW + 12) + '" y="' + (ry2 + 25) + '" font-family="Source Code Pro, monospace" font-size="12" fill="#6b665d">' + cols + ' byte</text>');
+      }
+
+      out.push('<text x="14" y="' + (h - 10) + '" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#5c5850">Mỗi hàng = 1 CPU Word (' + cols + ' byte). Tổng: ' + numRows + ' hàng x ' + cols + 'B = ' + lay.totalSize + 'B (dữ liệu ' + lay.rawSum + 'B + padding ' + lay.padBytes + 'B).</text>');
+      out.push('</svg>');
+      return out.join('');
     }
 
     function renderMem(cfg) {
@@ -2401,7 +2524,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
         code: [
           '#include <stdio.h>',
           '',
-          'struct Student {',
+          'struct Student {' ,
           '  int id;',
           '  char *name;',
           '  float gpa;',
@@ -2510,8 +2633,8 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '',
           'typedef struct {',
           '  int id;',
-          '  char *name;',
           '  float gpa;',
+          '  char *name;',
           '} Student;',
           '',
           'int trung_sinh_vien(const Student *a, const Student *b) {',
@@ -2523,9 +2646,9 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '',
           'int main(void) {',
           '  Student lop[3] = {',
-          '    {101, "An", 3.45},',
-          '    {102, "Binh", 3.85},',
-          '    {101, "An", 3.45}',
+          '    {101, 3.45, "An"},',
+          '    {102, 3.85, "Binh"},',
+          '    {101, 3.45, "An"}',
           '  };',
           '  printf("sizeof(Student) = %zu byte\\n", sizeof(Student));',
           '  printf("lop[0] trung lop[2]? %d (1=Co, 0=Khong)\\n", trung_sinh_vien(&lop[0], &lop[2]));',
@@ -2851,22 +2974,20 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     }
 
     /* =========================================================================
-     * PHAN 5: SO DO BO NHO & MO PHONG 7 BAI (CO KHUON MAU STRUCT + KIEU & CO)
+     * PHAN 5: SO DO BO NHO & MO PHONG 7 BAI (GON GANG, KHONG PADDING SOM O BAI 1-3)
      * ========================================================================= */
     function renderStaticDiagrams() {
       var diagrams = {
         'nb-s3-1': function () {
           return renderMemPair(
             {
-              title: 'Stack: main() - Student sv (24B)',
-              schema: 'struct Student { int id; char *name; float gpa; };',
+              title: 'Stack: main() - Student sv',
+              schema: 'struct Student { int id; float gpa; char *name; }; // 16B',
               base: 0x7FF0,
               rows: [
-                { addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id (+0)' },
-                { addr: 0x7FF4, type: 'pad (4B)', val: 'PAD', kind: 'pad', label: 'căn lề 8B cho char*' },
-                { addr: 0x7FF8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'sv.name -> "An" (+8)' },
-                { addr: 0x8000, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa (đã cập nhật!) (+16)', active: true },
-                { addr: 0x8004, type: 'pad (4B)', val: 'PAD', kind: 'pad', label: 'đệm cuối -> 24B (+20)' }
+                { addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' },
+                { addr: 0x7FF4, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa (đã sửa!)', active: true },
+                { addr: 0x7FF8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'sv.name -> "An"' }
               ]
             },
             {
@@ -2877,7 +2998,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
                 { addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's = &sv' }
               ]
             },
-            { arrowText: 's->gpa += 0.30', arrowReverse: true, note: 'Truyền con trỏ chỉ copy 8 byte địa chỉ và sửa trực tiếp ô 0x8000 của bản gốc.' }
+            { arrowText: 's->gpa += 0.30', arrowReverse: true, note: 'Truyền con trỏ chỉ copy 8B địa chỉ và sửa trực tiếp ô 0x7FF4 của bản gốc.' }
           );
         }
       };
@@ -2888,22 +3009,20 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     }
 
     function initMod1() {
-      var stSchema = 'struct Student { int id; char *name; float gpa; }; // 24B (x86-64)';
+      var stSchema = 'struct Student { int id; float gpa; char *name; }; // 4 + 4 + 8 = 16B';
       var modes = {
         basic: {
-          narr: '<strong>1. Cách cơ bản nhất:</strong> <code>struct Student sv1 = {101, "An", 3.50};</code> -> Nhìn cột <strong>Kiểu &amp; Cỡ</strong>: <code>int</code> lấy 4B (<code>0x7FE0..7FE3</code>), thêm 4B đệm để <code>char*</code> (8B) bắt đầu đúng <code>0x7FE8</code> (chia hết cho 8), tiếp đến <code>float</code> (4B) ở <code>0x7FF0</code>.',
+          narr: '<strong>1. Cách cơ bản nhất:</strong> <code>struct Student sv1 = {101, 3.50, "An"};</code> -> Nhìn cột <strong>Kiểu (Cỡ)</strong>: <code>int</code> chiếm 4B (<code>0x7FE0 -> 0x7FE4</code>), <code>float</code> chiếm 4B (<code>0x7FE4 -> 0x7FE8</code>), <code>char*</code> chiếm 8B (<code>0x7FE8 -> 0x7FF0</code>). Tổng đúng <strong>16 byte</strong> liền kề!',
           svg: renderMem({
-            title: 'Stack: struct Student sv1 = {101, "An", 3.50};',
+            title: 'Stack: struct Student sv1 = {101, 3.50, "An"};',
             schema: stSchema,
             base: 0x7FE0,
             rows: [
-              { addr: 0x7FE0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv1.id (+0)' },
-              { addr: 0x7FE4, type: 'pad (4B)', val: 'PAD', kind: 'pad', label: 'căn lề 8B cho char*' },
-              { addr: 0x7FE8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'sv1.name -> "An" (+8)' },
-              { addr: 0x7FF0, type: 'float (4B)', val: '3.50', kind: 'norm', label: 'sv1.gpa (+16)', active: true },
-              { addr: 0x7FF4, type: 'pad (4B)', val: 'PAD', kind: 'pad', label: 'đệm cuối -> 24B (+20)' }
+              { addr: 0x7FE0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv1.id' },
+              { addr: 0x7FE4, type: 'float (4B)', val: '3.50', kind: 'norm', label: 'sv1.gpa', active: true },
+              { addr: 0x7FE8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'sv1.name -> "An"' }
             ],
-            braces: [{ from: 0, to: 4, text: '1 khối Student (24B)' }]
+            braces: [{ from: 0, to: 2, text: '1 khối Student (16B)' }]
           })
         },
         zero: {
@@ -2914,10 +3033,8 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             base: 0x7FE0,
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '0', kind: 'zero', label: 'sv0.id = 0' },
-              { addr: 0x7FE4, type: 'pad (4B)', val: '00..', kind: 'pad', label: '4B đệm' },
-              { addr: 0x7FE8, type: 'char* (8B)', val: 'NULL', kind: 'zero', label: 'sv0.name = NULL' },
-              { addr: 0x7FF0, type: 'float (4B)', val: '0.00', kind: 'zero', label: 'sv0.gpa = 0.00' },
-              { addr: 0x7FF4, type: 'pad (4B)', val: '00..', kind: 'pad', label: '4B đệm cuối' }
+              { addr: 0x7FE4, type: 'float (4B)', val: '0.00', kind: 'zero', label: 'sv0.gpa = 0.00' },
+              { addr: 0x7FE8, type: 'char* (8B)', val: 'NULL', kind: 'zero', label: 'sv0.name = NULL' }
             ]
           })
         },
@@ -2929,10 +3046,8 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             base: 0x7FE0,
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '102', kind: 'norm', label: '.id = 102' },
-              { addr: 0x7FE4, type: 'pad (4B)', val: 'PAD', kind: 'pad', label: '4B đệm' },
-              { addr: 0x7FE8, type: 'char* (8B)', val: '0x4020', kind: 'ptr', label: '.name -> "Binh"' },
-              { addr: 0x7FF0, type: 'float (4B)', val: '0.00', kind: 'zero', label: '.gpa (tự về 0!)', active: true },
-              { addr: 0x7FF4, type: 'pad (4B)', val: 'PAD', kind: 'pad', label: '4B đệm cuối' }
+              { addr: 0x7FE4, type: 'float (4B)', val: '0.00', kind: 'zero', label: '.gpa (tự về 0!)', active: true },
+              { addr: 0x7FE8, type: 'char* (8B)', val: '0x4020', kind: 'ptr', label: '.name -> "Binh"' }
             ]
           })
         },
@@ -2944,10 +3059,8 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             base: 0x7FE0,
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '?? (rác)', kind: 'err', label: 'sv.id' },
-              { addr: 0x7FE4, type: 'pad (4B)', val: '??', kind: 'pad', label: '4B đệm' },
-              { addr: 0x7FE8, type: 'char* (8B)', val: '0x????', kind: 'err', label: 'sv.name (nguy hiểm!)' },
-              { addr: 0x7FF0, type: 'float (4B)', val: '?? (rác)', kind: 'err', label: 'sv.gpa' },
-              { addr: 0x7FF4, type: 'pad (4B)', val: '??', kind: 'pad', label: '4B đệm cuối' }
+              { addr: 0x7FE4, type: 'float (4B)', val: '?? (rác)', kind: 'err', label: 'sv.gpa' },
+              { addr: 0x7FE8, type: 'char* (8B)', val: '0x????', kind: 'err', label: 'sv.name (nguy hiểm!)' }
             ]
           })
         }
@@ -2965,56 +3078,54 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     function initMod2() {
       var modes = {
         nested: {
-          narr: '<strong>Struct lồng nhau:</strong> Khi nhúng <code>Date dob</code> (3 biến <code>int</code> = 12B) vào <code>Student</code>, toàn bộ 12 byte của ngày/tháng/năm nằm <strong>liền kề ngay bên trong</strong> hồ sơ <code>sv</code> từ <code>0x7FE0</code> đến <code>0x7FEB</code> (mỗi trường <code>int</code> tăng địa chỉ đúng +4B).',
+          narr: '<strong>Struct lồng nhau:</strong> Khi nhúng <code>Date dob</code> (3 biến <code>int</code> = 12B) vào <code>Student</code>, toàn bộ 12 byte ngày/tháng/năm nằm <strong>liền kề ngay bên trong</strong> hồ sơ <code>sv</code>, mỗi ô tăng đều đúng <code>+4 byte</code>!',
           svg: renderMem({
-            title: 'Stack: Student sv = {101, "An", {15, 8, 2006}, 3.60};',
-            schema: 'struct Student { int id; char *name; Date dob; float gpa; }; // 32B',
+            title: 'Stack: Student sv = {101, 3.60, {15, 8, 2006}};',
+            schema: 'struct Student { int id; float gpa; Date dob; }; // 4 + 4 + 12 = 20B',
             base: 0x7FD0,
             rows: [
-              { addr: 0x7FD0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id (+0)' },
-              { addr: 0x7FD4, type: 'pad (4B)', val: 'PAD', kind: 'pad', label: 'căn lề 8B cho char*' },
-              { addr: 0x7FD8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'sv.name -> "An" (+8)' },
-              { addr: 0x7FE0, type: 'int (4B)', val: '15', kind: 'norm', label: 'sv.dob.day (+16)' },
-              { addr: 0x7FE4, type: 'int (4B)', val: '8', kind: 'norm', label: 'sv.dob.month (+20)' },
-              { addr: 0x7FE8, type: 'int (4B)', val: '2006', kind: 'norm', label: 'sv.dob.year (+24)', active: true },
-              { addr: 0x7FEC, type: 'float (4B)', val: '3.60', kind: 'norm', label: 'sv.gpa (+28)' }
+              { addr: 0x7FD0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' },
+              { addr: 0x7FD4, type: 'float (4B)', val: '3.60', kind: 'norm', label: 'sv.gpa' },
+              { addr: 0x7FD8, type: 'int (4B)', val: '15', kind: 'norm', label: 'sv.dob.day' },
+              { addr: 0x7FDC, type: 'int (4B)', val: '8', kind: 'norm', label: 'sv.dob.month' },
+              { addr: 0x7FE0, type: 'int (4B)', val: '2006', kind: 'norm', label: 'sv.dob.year', active: true }
             ],
-            braces: [{ from: 3, to: 5, text: 'Date dob (12B nhúng thẳng)' }]
+            braces: [{ from: 2, to: 4, text: 'Date dob (12B nhúng thẳng)' }]
           })
         },
         named: {
-          narr: '<strong>typedef có đủ tên gốc:</strong> <code>typedef struct Date { int day, month, year; } Date;</code> có 3 trường cùng kiểu <code>int</code> (4B) nên xếp khít <code>0x7FE0 -> 0x7FE4 -> 0x7FE8</code> (0 byte đệm, tổng đúng 12B).',
+          narr: '<strong>typedef có đủ tên gốc:</strong> <code>typedef struct Date { int day, month, year; } Date;</code> có 3 trường cùng kiểu <code>int</code> (4B) nên địa chỉ tăng đều <code>0x7FE0 -> 0x7FE4 -> 0x7FE8</code> (tổng đúng 12B).',
           svg: renderMem({
             title: 'Stack: Date dob = {15, 8, 2006};',
             schema: 'typedef struct Date { int day; int month; int year; } Date; // 12B',
             base: 0x7FE0,
             rows: [
-              { addr: 0x7FE0, type: 'int (4B)', val: '15', kind: 'norm', label: 'dob.day (+0)' },
-              { addr: 0x7FE4, type: 'int (4B)', val: '8', kind: 'norm', label: 'dob.month (+4)' },
-              { addr: 0x7FE8, type: 'int (4B)', val: '2006', kind: 'norm', label: 'dob.year (+8)' }
+              { addr: 0x7FE0, type: 'int (4B)', val: '15', kind: 'norm', label: 'dob.day' },
+              { addr: 0x7FE4, type: 'int (4B)', val: '8', kind: 'norm', label: 'dob.month' },
+              { addr: 0x7FE8, type: 'int (4B)', val: '2006', kind: 'norm', label: 'dob.year' }
             ],
-            braces: [{ from: 0, to: 2, text: 'sizeof(Date) = 12B (0 pad)' }]
+            braces: [{ from: 0, to: 2, text: 'sizeof(Date) = 12B' }]
           })
         },
         selfref: {
-          narr: '<strong>Struct tự trỏ (Danh sách liên kết sinh viên):</strong> Mỗi <code>Node</code> chứa 1 <code>Student data</code> (32B) và 1 <strong>con trỏ 8 byte</strong> <code>struct Node *next</code> (tổng 40B, nên địa chỉ tăng <code>0x6010 + 32 = 0x6030</code>).',
+          narr: '<strong>Struct tự trỏ (Danh sách liên kết sinh viên):</strong> Mỗi <code>Node</code> chứa 1 <code>Student data</code> (16B) và 1 <strong>con trỏ 8 byte</strong> <code>struct Node *next</code> (tổng 24B, địa chỉ tăng <code>0x6010 + 16 = 0x6020</code>).',
           svg: renderMemPair(
             {
               title: 'Node 1 (0x6010)',
-              schema: 'struct Node { Student data; struct Node *next; }; // 40B',
+              schema: 'struct Node { Student data; struct Node *next; }; // 24B',
               base: 0x6010,
               rows: [
-                { addr: 0x6010, type: 'Student (32B)', val: 'An (3.60)', kind: 'norm', label: 'n1.data (+0)' },
-                { addr: 0x6030, type: 'Node* (8B)', val: '0x6040', kind: 'ptr', label: 'n1.next (+32)', active: true }
+                { addr: 0x6010, type: 'Student (16B)', val: 'An (3.60)', kind: 'norm', label: 'n1.data' },
+                { addr: 0x6020, type: 'Node* (8B)', val: '0x6040', kind: 'ptr', label: 'n1.next', active: true }
               ]
             },
             {
               title: 'Node 2 (0x6040)',
-              schema: 'Node n2; // kích thước cố định 40B',
+              schema: 'Node n2; // kích thước cố định 24B',
               base: 0x6040,
               rows: [
-                { addr: 0x6040, type: 'Student (32B)', val: 'Binh (3.85)', kind: 'norm', label: 'n2.data (+0)' },
-                { addr: 0x6060, type: 'Node* (8B)', val: 'NULL', kind: 'zero', label: 'n2.next (+32)' }
+                { addr: 0x6040, type: 'Student (16B)', val: 'Binh (3.85)', kind: 'norm', label: 'n2.data' },
+                { addr: 0x6050, type: 'Node* (8B)', val: 'NULL', kind: 'zero', label: 'n2.next' }
               ]
             },
             { arrowText: 'n1.next -> n2' }
@@ -3035,30 +3146,30 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       var modeSel = document.getElementById('s3-mode'), slider = document.getElementById('s3-slider');
       var badge = document.getElementById('s3-step-badge'), narr = document.getElementById('s3-narr'), svgSlot = document.getElementById('s3-mem-svg');
       var step = 0, timer = null;
-      var stMini = 'typedef struct { char *name; float gpa; } Student; // 16B';
+      var stMini = 'typedef struct { int id; float gpa; char *name; } Student; // 16B';
 
       function getSteps(mode) {
         if (mode === 'val') {
           return [
-            { narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, <code>sv = {"An", 3.40}</code> nằm ở <code>0x7FF0</code> (<code>char*</code> 8B ở <code>0x7FF0</code> -> <code>float</code> 4B ở <code>0x7FF8</code>).', svg: renderMem({ title: 'Stack: main()', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name (+0)' }, { addr: 0x7FF8, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa (+8)', active: true }] }) },
-            { narr: '<strong>Bước 2:</strong> Gọi <code>cong_diem_sai(sv, 0.30)</code> -> Máy <strong>copy toàn bộ 16 byte</strong> của <code>sv</code> sang biến cục bộ <code>s</code> ở <code>0x7E80</code>.', svg: renderMemPair({ title: 'Stack: main() [Gốc]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7FF8, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }] }, { title: 'Stack: cong_diem_sai(Student s)', schema: 'Student s = sv; // copy cả 16B', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 's.name (copy)' }, { addr: 0x7E88, type: 'float (4B)', val: '3.40', kind: 'norm', label: 's.gpa (copy)', active: true }] }, { arrowText: 'copy 16B' }) },
-            { narr: '<strong>Bước 3:</strong> <code>s.gpa += 0.30</code> chỉ đổi bản sao tại <code>0x7E88</code> lên <code>3.70</code>. Bản gốc <code>sv.gpa</code> tại <code>0x7FF8</code> vẫn là <code>3.40</code>!', svg: renderMemPair({ title: 'Stack: main() [Không đổi]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7FF8, type: 'float (4B)', val: '3.40', kind: 'err', label: 'sv.gpa (vẫn 3.40!)' }] }, { title: 'Stack: cong_diem_sai(Student s)', schema: 's.gpa += 0.30;', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 's.name' }, { addr: 0x7E88, type: 'float (4B)', val: '3.70', kind: 'zero', label: 's.gpa = 3.70', active: true }] }, { arrowText: 'độc lập', arrowErr: true }) },
-            { narr: '<strong>Bước 4:</strong> Hàm kết thúc, bản sao <code>s</code> bị hủy. Quay về <code>main()</code>, điểm của An vẫn là <strong>3.40</strong>!', svg: renderMem({ title: 'Stack: main() sau khi gọi hàm', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7FF8, type: 'float (4B)', val: '3.40', kind: 'err', label: 'sv.gpa (chưa đổi!)', active: true }] }) }
+            { narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, <code>sv = {101, 3.40, "An"}</code> nằm tại <code>0x7FF0</code> (<code>int</code> 4B -> <code>float</code> 4B ở <code>0x7FF4</code> -> <code>char*</code> 8B ở <code>0x7FF8</code>).', svg: renderMem({ title: 'Stack: main()', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) },
+            { narr: '<strong>Bước 2:</strong> Gọi <code>cong_diem_sai(sv, 0.30)</code> -> Máy <strong>copy toàn bộ 16 byte</strong> của <code>sv</code> sang biến cục bộ <code>s</code> ở <code>0x7E80</code>.', svg: renderMemPair({ title: 'Stack: main() [Gốc]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_sai(Student s)', schema: 'Student s = sv; // copy 16B', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 's.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 's.gpa (copy)', active: true }, { addr: 0x7E88, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 's.name' }] }, { arrowText: 'copy 16B' }) },
+            { narr: '<strong>Bước 3:</strong> <code>s.gpa += 0.30</code> chỉ đổi bản sao tại <code>0x7E84</code> lên <code>3.70</code>. Bản gốc <code>sv.gpa</code> tại <code>0x7FF4</code> vẫn là <code>3.40</code>!', svg: renderMemPair({ title: 'Stack: main() [Không đổi]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'err', label: 'sv.gpa (vẫn 3.40!)' }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_sai(Student s)', schema: 's.gpa += 0.30;', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 's.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.70', kind: 'zero', label: 's.gpa = 3.70', active: true }, { addr: 0x7E88, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 's.name' }] }, { arrowText: 'độc lập', arrowErr: true }) },
+            { narr: '<strong>Bước 4:</strong> Hàm kết thúc, bản sao <code>s</code> bị hủy. Quay về <code>main()</code>, điểm của An vẫn là <strong>3.40</strong>!', svg: renderMem({ title: 'Stack: main() sau khi gọi hàm', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'err', label: 'sv.gpa (chưa đổi!)', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) }
           ];
         }
         if (mode === 'dangle') {
           return [
-            { narr: '<strong>Bước 1:</strong> Hàm lỗi <code>Student *tao_sai()</code> tạo biến cục bộ <code>Student sv</code> trên Stack hàm tại <code>0x7E80</code>.', svg: renderMem({ title: 'Stack: tao_sai()', schema: stMini, base: 0x7E80, rows: [{ addr: 0x7E80, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name (local)' }, { addr: 0x7E88, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa (local)', active: true }] }) },
-            { narr: '<strong>Bước 2:</strong> Hàm trả về <code>return &amp;sv;</code> (địa chỉ <code>0x7E80</code> trên Stack sắp bị hủy).', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p = tao_sai();', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x7E80', kind: 'ptr', label: 'p = tao_sai()', active: true }] }, { title: 'Stack: tao_sai() [Sắp hủy]', schema: stMini, base: 0x7E80, rows: [{ addr: 0x7E80, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7E88, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }] }, { arrowText: 'return &sv', arrowErr: true }) },
-            { narr: '<strong>Bước 3:</strong> Hàm kết thúc, vùng <code>0x7E80</code> bị thu hồi! Con trỏ <code>p</code> thành <strong>Dangling Pointer</strong> trỏ vào rác.', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p; // trỏ vùng đã xóa!', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x7E80', kind: 'err', label: 'p (trỏ vùng đã xóa!)', active: true }] }, { title: 'Vùng Stack đã giải phóng', schema: '// bộ nhớ bị hàm khác ghi đè', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'rác (8B)', val: '?? (rác)', kind: 'err', label: 'dữ liệu hỏng' }, { addr: 0x7E88, type: 'rác (4B)', val: '?? (rác)', kind: 'err', label: 'Undefined Behavior!' }] }, { arrowText: 'DANGLING!', arrowErr: true }) },
-            { narr: '<strong>Bước 4 (Cách đúng):</strong> Trả về <code>Student</code> theo giá trị, HOẶC cấp phát bằng <code>malloc(sizeof(Student))</code> trên <strong>Heap</strong> (sống tới khi gọi <code>free(p)</code>).', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p = malloc(sizeof(Student));', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x6020', kind: 'ptr', label: 'p (trỏ Heap)' }] }, { title: 'Heap (0x6020)', schema: stMini, base: 0x6020, rows: [{ addr: 0x6020, type: 'char* (8B)', val: '"An"', kind: 'zero', label: 'p->name (+0)' }, { addr: 0x6028, type: 'float (4B)', val: '3.40', kind: 'zero', label: 'p->gpa (+8, An toàn!)', active: true }] }, { arrowText: 'trỏ Heap 0x6020' }) }
+            { narr: '<strong>Bước 1:</strong> Hàm lỗi <code>Student *tao_sai()</code> tạo biến cục bộ <code>Student sv</code> trên Stack hàm tại <code>0x7E80</code>.', svg: renderMem({ title: 'Stack: tao_sai()', schema: stMini, base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa (local)', active: true }, { addr: 0x7E88, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) },
+            { narr: '<strong>Bước 2:</strong> Hàm trả về <code>return &amp;sv;</code> (địa chỉ <code>0x7E80</code> trên Stack sắp bị hủy).', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p = tao_sai();', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x7E80', kind: 'ptr', label: 'p = tao_sai()', active: true }] }, { title: 'Stack: tao_sai() [Sắp hủy]', schema: stMini, base: 0x7E80, rows: [{ addr: 0x7E80, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7E84, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7E88, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { arrowText: 'return &sv', arrowErr: true }) },
+            { narr: '<strong>Bước 3:</strong> Hàm kết thúc, vùng <code>0x7E80</code> bị thu hồi! Con trỏ <code>p</code> thành <strong>Dangling Pointer</strong> trỏ vào rác.', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p; // trỏ vùng đã xóa!', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x7E80', kind: 'err', label: 'p (trỏ vùng đã xóa!)', active: true }] }, { title: 'Vùng Stack đã giải phóng', schema: '// bộ nhớ bị hàm khác ghi đè', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'rác (4B)', val: '?? (rác)', kind: 'err', label: 'dữ liệu hỏng' }, { addr: 0x7E84, type: 'rác (4B)', val: '?? (rác)', kind: 'err', label: 'Undefined Behavior!' }] }, { arrowText: 'DANGLING!', arrowErr: true }) },
+            { narr: '<strong>Bước 4 (Cách đúng):</strong> Trả về <code>Student</code> theo giá trị, HOẶC cấp phát bằng <code>malloc(sizeof(Student))</code> trên <strong>Heap</strong> (sống tới khi gọi <code>free(p)</code>).', svg: renderMemPair({ title: 'Stack: main()', schema: 'Student *p = malloc(16);', base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'Student* (8B)', val: '0x6020', kind: 'ptr', label: 'p (trỏ Heap)' }] }, { title: 'Heap (0x6020)', schema: stMini, base: 0x6020, rows: [{ addr: 0x6020, type: 'int (4B)', val: '101', kind: 'zero', label: 'p->id' }, { addr: 0x6024, type: 'float (4B)', val: '3.40', kind: 'zero', label: 'p->gpa (An toàn!)', active: true }, { addr: 0x6028, type: 'char* (8B)', val: '"An"', kind: 'zero', label: 'p->name' }] }, { arrowText: 'trỏ Heap 0x6020' }) }
           ];
         }
         return [
-          { narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, <code>sv = {"An", 3.40}</code> nằm ở <code>0x7FF0</code> (<code>char*</code> 8B -> <code>float</code> 4B ở <code>0x7FF8</code>).', svg: renderMem({ title: 'Stack: main()', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name (+0)' }, { addr: 0x7FF8, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa (+8)', active: true }] }) },
-          { narr: '<strong>Bước 2:</strong> Gọi <code>cong_diem_dung(&amp;sv, 0.30)</code> -> Chỉ truyền địa chỉ <code>0x7FF0</code> (<strong>8 byte</strong>) vào con trỏ <code>Student *s</code>.', svg: renderMemPair({ title: 'Stack: main() [Gốc]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7FF8, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }] }, { title: 'Stack: cong_diem_dung(Student *s)', schema: 'Student *s = &sv; // chỉ 8B', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's = &sv', active: true }] }, { arrowText: 'trỏ về 0x7FF0', arrowReverse: true }) },
-          { narr: '<strong>Bước 3:</strong> Chạy <code>s-&gt;gpa += 0.30;</code> -> Ghi thẳng vào <code>0x7FF8</code> của <code>main()</code> thành <strong>3.70</strong>!', svg: renderMemPair({ title: 'Stack: main() [Đã cập nhật]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7FF8, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa = 3.70!', active: true }] }, { title: 'Stack: cong_diem_dung(Student *s)', schema: 's->gpa += 0.30;', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's (trỏ 0x7FF0)' }] }, { arrowText: 'ghi trực tiếp', arrowReverse: true }) },
-          { narr: '<strong>Bước 4:</strong> Hàm kết thúc, điểm của An trong <code>main()</code> đã tăng thành <strong>3.70</strong>!', svg: renderMem({ title: 'Stack: main() sau khi gọi hàm', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7FF8, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa = 3.70 (Đúng!)', active: true }] }) }
+          { narr: '<strong>Bước 1:</strong> Trong <code>main()</code>, <code>sv = {101, 3.40, "An"}</code> nằm ở <code>0x7FF0</code> (<code>int</code> 4B -> <code>float</code> 4B ở <code>0x7FF4</code> -> <code>char*</code> 8B ở <code>0x7FF8</code>).', svg: renderMem({ title: 'Stack: main()', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) },
+          { narr: '<strong>Bước 2:</strong> Gọi <code>cong_diem_dung(&amp;sv, 0.30)</code> -> Chỉ truyền địa chỉ <code>0x7FF0</code> (<strong>8 byte</strong>) vào con trỏ <code>Student *s</code>.', svg: renderMemPair({ title: 'Stack: main() [Gốc]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.40', kind: 'norm', label: 'sv.gpa' }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_dung(Student *s)', schema: 'Student *s = &sv; // chỉ 8B', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's = &sv', active: true }] }, { arrowText: 'trỏ về 0x7FF0', arrowReverse: true }) },
+          { narr: '<strong>Bước 3:</strong> Chạy <code>s-&gt;gpa += 0.30;</code> -> Ghi thẳng vào ô <code>0x7FF4</code> của <code>main()</code> thành <strong>3.70</strong>!', svg: renderMemPair({ title: 'Stack: main() [Đã cập nhật]', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa = 3.70!', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }, { title: 'Stack: cong_diem_dung(Student *s)', schema: 's->gpa += 0.30;', base: 0x7E80, rows: [{ addr: 0x7E80, type: 'Student* (8B)', val: '0x7FF0', kind: 'ptr', label: 's (trỏ 0x7FF0)' }] }, { arrowText: 'ghi trực tiếp', arrowReverse: true }) },
+          { narr: '<strong>Bước 4:</strong> Hàm kết thúc, điểm của An trong <code>main()</code> đã tăng thành <strong>3.70</strong>!', svg: renderMem({ title: 'Stack: main() sau khi gọi hàm', schema: stMini, base: 0x7FF0, rows: [{ addr: 0x7FF0, type: 'int (4B)', val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FF4, type: 'float (4B)', val: '3.70', kind: 'zero', label: 'sv.gpa = 3.70 (Đúng!)', active: true }, { addr: 0x7FF8, type: 'char* (8B)', val: '"An"', kind: 'ptr', label: 'sv.name' }] }) }
         ];
       }
 
@@ -3087,15 +3198,15 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     function initMod4() {
       var modes = {
         ptr: {
-          narr: '<strong>Duyệt mảng bằng con trỏ <code>p++</code>:</strong> Vì mỗi phần tử có kiểu <code>Student</code> nặng <strong>24 byte (0x18)</strong>, nên 3 hồ sơ nằm liên tiếp tại <code>0x7FA0</code>, <code>0x7FB8</code>, <code>0x7FD0</code>. Mỗi lần <code>p++</code>, địa chỉ tự cộng thêm đúng <code>+24B</code>!',
+          narr: '<strong>Duyệt mảng bằng con trỏ <code>p++</code>:</strong> Mỗi phần tử <code>Student</code> nặng <strong>16 byte (0x10)</strong>, nên 3 hồ sơ nằm liên tiếp tại <code>0x7FA0</code>, <code>0x7FB0</code>, <code>0x7FC0</code>. Mỗi lần <code>p++</code>, địa chỉ tự tăng thêm đúng <code>+16B</code>!',
           svg: renderMem({
-            title: 'Stack: Student lop[3] (tổng 3 x 24B = 72B)',
-            schema: 'typedef struct { int id; char *name; float gpa; } Student; // 24B',
+            title: 'Stack: Student lop[3] (3 x 16B = 48B)',
+            schema: 'typedef struct { int id; float gpa; char *name; } Student; // 16B',
             base: 0x7FA0,
             rows: [
-              { addr: 0x7FA0, type: 'Student (24B)', val: 'An (3.45)', kind: 'norm', label: 'lop[0] <- p ban đầu' },
-              { addr: 0x7FB8, type: 'Student (24B)', val: 'Binh (3.85)', kind: 'zero', label: 'lop[1] <- p++ (+24B)', active: true },
-              { addr: 0x7FD0, type: 'Student (24B)', val: 'An (3.45)', kind: 'norm', label: 'lop[2] <- p++ (+24B)' }
+              { addr: 0x7FA0, type: 'Student (16B)', val: 'An (3.45)', kind: 'norm', label: 'lop[0] <- p ban đầu' },
+              { addr: 0x7FB0, type: 'Student (16B)', val: 'Binh (3.85)', kind: 'zero', label: 'lop[1] <- p++ (+16B)', active: true },
+              { addr: 0x7FC0, type: 'Student (16B)', val: 'An (3.45)', kind: 'norm', label: 'lop[2] <- p++ (+16B)' }
             ]
           })
         },
@@ -3113,7 +3224,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             },
             {
               title: 'Heap (0x6040)',
-              schema: 'char buf[5] = "Gioi"; // 5B trên Heap',
+              schema: 'char buf[5] = "Gioi"; // 5B',
               base: 0x6040,
               rows: [
                 { addr: 0x6040, type: 'char[5] (5B)', val: '"Gioi\0"', kind: 'norm', label: 'dùng chung 1 vùng' }
@@ -3123,29 +3234,29 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           )
         },
         cmp: {
-          narr: '<strong>Bẫy <code>memcmp</code>:</strong> Vì <code>int id</code> (4B) đứng trước <code>char *name</code> (8B), trình biên dịch chèn 4B đệm tại <code>+4</code> có thể chứa rác khác nhau (<code>0xFA</code> vs <code>0x12</code>), nên <code>memcmp</code> báo 2 hồ sơ khác nhau dù dữ liệu giống hệt!',
+          narr: '<strong>Bẫy <code>memcmp</code>:</strong> Dù cả hai sinh viên đều tên <code>"An"</code>, hai chuỗi nằm ở 2 địa chỉ khác nhau (<code>0x4010</code> vs <code>0x4050</code>) nên <code>memcmp</code> so sánh thô từng byte sẽ báo <strong>khác nhau</strong> (chưa kể các ô đệm rác sẽ giải mã kỹ ở Bài 5)!',
           svg: renderMemPair(
             {
-              title: 'Stack: lop[0]',
-              schema: 'struct Student { int id; char *name; ... };',
+              title: 'Stack: sv1',
+              schema: 'struct Student { int id; float gpa; char *name; };',
               base: 0x7FA0,
               rows: [
-                { addr: 0x7FA0, type: 'int (4B)', val: '101', kind: 'norm', label: 'id (+0)' },
-                { addr: 0x7FA4, type: 'pad (4B)', val: 'FA.. (rác)', kind: 'err', label: '4B đệm (+4)', active: true },
-                { addr: 0x7FA8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'name -> "An" (+8)' }
+                { addr: 0x7FA0, type: 'int (4B)', val: '101', kind: 'norm', label: 'id' },
+                { addr: 0x7FA4, type: 'float (4B)', val: '3.45', kind: 'norm', label: 'gpa' },
+                { addr: 0x7FA8, type: 'char* (8B)', val: '0x4010', kind: 'err', label: 'name -> "An"', active: true }
               ]
             },
             {
-              title: 'Stack: lop[2]',
-              schema: 'struct Student { int id; char *name; ... };',
-              base: 0x7FD0,
+              title: 'Stack: sv2',
+              schema: 'struct Student { int id; float gpa; char *name; };',
+              base: 0x7FC0,
               rows: [
-                { addr: 0x7FD0, type: 'int (4B)', val: '101', kind: 'norm', label: 'id (+0)' },
-                { addr: 0x7FD4, type: 'pad (4B)', val: '12.. (rác)', kind: 'err', label: '4B đệm (+4)', active: true },
-                { addr: 0x7FD8, type: 'char* (8B)', val: '0x4010', kind: 'ptr', label: 'name -> "An" (+8)' }
+                { addr: 0x7FC0, type: 'int (4B)', val: '101', kind: 'norm', label: 'id' },
+                { addr: 0x7FC4, type: 'float (4B)', val: '3.45', kind: 'norm', label: 'gpa' },
+                { addr: 0x7FC8, type: 'char* (8B)', val: '0x4050', kind: 'err', label: 'name -> "An"', active: true }
               ]
             },
-            { arrowText: 'memcmp != 0!', arrowErr: true }
+            { arrowText: '0x4010 != 0x4050!', arrowErr: true }
           )
         }
       };
@@ -3160,30 +3271,25 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     }
 
     function initMod5() {
+      var whySlot = document.getElementById('s5-why-svg');
+      if (whySlot) whySlot.innerHTML = renderPaddingWhySVG();
+
       var presets = {
-        mix_bad: { title: 'Xếp lộn xộn (24B)', schema: 'struct StudentBad { char rank; double gpa; char active; }; // 24B', fields: [{ type: 'char', name: 'rank' }, { type: 'double', name: 'gpa' }, { type: 'char', name: 'active' }] },
-        mix_opt: { title: 'Xếp giảm dần (16B)', schema: 'struct StudentOpt { double gpa; char rank; char active; }; // 16B', fields: [{ type: 'double', name: 'gpa' }, { type: 'char', name: 'rank' }, { type: 'char', name: 'active' }] },
-        int_bad: { title: 'Xếp lộn xộn (16B)', schema: 'struct Bad4 { int id; char rank; int year; char active; }; // 16B', fields: [{ type: 'int', name: 'id' }, { type: 'char', name: 'rank' }, { type: 'int', name: 'year' }, { type: 'char', name: 'active' }] },
-        int_opt: { title: 'Xếp giảm dần (12B)', schema: 'struct Opt4 { int id; int year; char rank; char active; }; // 12B', fields: [{ type: 'int', name: 'id' }, { type: 'int', name: 'year' }, { type: 'char', name: 'rank' }, { type: 'char', name: 'active' }] }
+        mix_bad: { title: 'Xếp lộn xộn: char, double, char (3 Word = 24B)', schema: 'struct StudentBad { char rank; double gpa; char active; }; // 24B', fields: [{ type: 'char', name: 'rank' }, { type: 'double', name: 'gpa' }, { type: 'char', name: 'active' }] },
+        mix_opt: { title: 'Xếp giảm dần: double, char, char (2 Word = 16B)', schema: 'struct StudentOpt { double gpa; char rank; char active; }; // 16B', fields: [{ type: 'double', name: 'gpa' }, { type: 'char', name: 'rank' }, { type: 'char', name: 'active' }] },
+        int_bad: { title: 'Xếp lộn xộn: int, char, int, char (4 Word-4B = 16B)', schema: 'struct Bad4 { int id; char rank; int year; char active; }; // 16B', fields: [{ type: 'int', name: 'id' }, { type: 'char', name: 'rank' }, { type: 'int', name: 'year' }, { type: 'char', name: 'active' }] },
+        int_opt: { title: 'Xếp giảm dần: int, int, char, char (3 Word-4B = 12B)', schema: 'struct Opt4 { int id; int year; char rank; char active; }; // 12B', fields: [{ type: 'int', name: 'id' }, { type: 'int', name: 'year' }, { type: 'char', name: 'rank' }, { type: 'char', name: 'active' }] }
       };
       var btns = document.querySelectorAll('#s5-pad-tabs .decl-btn');
       function render(k) {
         btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-pad') === k); });
-        var p = presets[k], lay = computeStructLayout(p.fields, {}), rows = [], braces = [];
-        for (var i = 0; i < lay.items.length; i++) {
-          var it = lay.items[i], startRow = rows.length;
-          var typeTag = it.kind === 'pad' ? 'pad (1B)' : (it.type + ' (' + it.size + 'B)');
-          for (var b = 0; b < it.size; b++) {
-            rows.push({ addr: 0x7F00 + it.offset + b, type: typeTag, val: it.kind === 'pad' ? 'PAD' : ('byte ' + b), kind: it.kind === 'pad' ? 'pad' : 'norm', label: it.kind === 'pad' ? it.name : (it.name + ' [+' + b + ']') });
-          }
-          braces.push({ from: startRow, to: rows.length - 1, text: it.kind === 'pad' ? (it.size + 'B padding') : (it.type + ' ' + it.name + ' @+' + it.offset), pad: it.kind === 'pad' });
-        }
+        var p = presets[k], lay = computeStructLayout(p.fields, {});
         document.getElementById('s5-metrics').innerHTML =
           '<span class="metric-chip">Tổng kích thước trường: ' + lay.rawSum + 'B</span>' +
           '<span class="metric-chip chip-pad">Padding: ' + lay.padBytes + 'B</span>' +
           '<span class="metric-chip chip-blue">sizeof = ' + lay.totalSize + 'B | alignof = ' + lay.maxAlign + '</span>' +
           '<span class="metric-chip">1 triệu SV = ' + lay.totalSize + ' MB</span>';
-        document.getElementById('s5-mem-svg').innerHTML = renderMem({ title: p.title, schema: p.schema, base: 0x7F00, rows: rows, braces: braces, note: '(1 hàng = đúng 1 byte thật trên RAM x86-64; nhìn cột Kiểu & Cỡ để thấy vì sao địa chỉ nhảy bước)' });
+        document.getElementById('s5-mem-svg').innerHTML = renderWordGridSVG(p, lay);
       }
       btns.forEach(function (b) { b.addEventListener('click', function () { render(b.getAttribute('data-pad')); }); });
       render('mix_bad');
@@ -3213,10 +3319,10 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             schema: 'struct Transcript { int count; float scores[]; }; // malloc(4 + 3*4)',
             base: 0x6020,
             rows: [
-              { addr: 0x6020, type: 'int (4B)', val: '3', kind: 'norm', label: 't->count (+0)' },
-              { addr: 0x6024, type: 'float (4B)', val: '8.5', kind: 'zero', label: 't->scores[0] (+4)', active: true },
-              { addr: 0x6028, type: 'float (4B)', val: '9.0', kind: 'zero', label: 't->scores[1] (+8)', active: true },
-              { addr: 0x602C, type: 'float (4B)', val: '7.5', kind: 'zero', label: 't->scores[2] (+12)' }
+              { addr: 0x6020, type: 'int (4B)', val: '3', kind: 'norm', label: 't->count' },
+              { addr: 0x6024, type: 'float (4B)', val: '8.5', kind: 'zero', label: 't->scores[0]', active: true },
+              { addr: 0x6028, type: 'float (4B)', val: '9.0', kind: 'zero', label: 't->scores[1]', active: true },
+              { addr: 0x602C, type: 'float (4B)', val: '7.5', kind: 'zero', label: 't->scores[2]' }
             ],
             braces: [{ from: 0, to: 0, text: 'Header (4B)' }, { from: 1, to: 3, text: 'FAM scores[] (12B động)' }]
           })
@@ -3228,8 +3334,8 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             schema: 'typedef struct { enum GradeKind tag; union { float score; char letter; } val; } Grade; // 8B',
             base: 0x7FE0,
             rows: [
-              { addr: 0x7FE0, type: 'enum (4B)', val: '0 (SCORE)', kind: 'ptr', label: 'g1.tag (+0)' },
-              { addr: 0x7FE4, type: 'union (4B)', val: '8.75', kind: 'zero', label: 'g1.val.score (chung ô .letter!) (+4)', active: true }
+              { addr: 0x7FE0, type: 'enum (4B)', val: '0 (SCORE)', kind: 'ptr', label: 'g1.tag' },
+              { addr: 0x7FE4, type: 'union (4B)', val: '8.75', kind: 'zero', label: 'g1.val.score (chung ô .letter!)', active: true }
             ],
             braces: [{ from: 0, to: 1, text: 'sizeof(Grade) = 8B' }]
           })
