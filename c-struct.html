@@ -303,18 +303,117 @@
     .nb-lines { list-style: none; padding-left: 2px; }
     .nb-lines li { position: relative; padding-left: 15px; margin-bottom: 4px; font-size: var(--fs-body); color: var(--ink-primary); }
     .nb-lines li::before { content: "-"; position: absolute; left: 0; color: var(--nb-ink); font-weight: 700; }
+    /* CARBON.SH STYLE CODE FRAMES (100% REAL TEXT) */
     .nb-code-inline {
       font-family: var(--font-mono);
       font-size: var(--fs-code);
-      background-color: var(--surface-main);
-      border: 1px solid var(--border-light);
-      padding: 8px 11px;
-      border-radius: 4px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      line-height: 1.55;
-      margin-top: 6px;
+      background-color: #15171c;
+      color: #e2e8f0;
+      border: 1px solid #2a303c;
+      padding: 12px 14px;
+      border-radius: 10px;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.65;
+      margin-top: 8px;
     }
+    .carbon-window {
+      margin-top: 10px;
+      border-radius: 11px;
+      overflow: hidden;
+      background-color: #15171c;
+      border: 1px solid #2b313e;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+    .carbon-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background-color: #1e222b;
+      border-bottom: 1px solid #2b313e;
+      user-select: none;
+    }
+    .carbon-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .carbon-dots { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .carbon-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .carbon-dot.dot-red { background-color: #ff5f56; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18); }
+    .carbon-dot.dot-yellow { background-color: #ffbd2e; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18); }
+    .carbon-dot.dot-green { background-color: #27c93f; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18); }
+    .carbon-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .carbon-copy-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background-color: #282e3b;
+      border: 1px solid #394254;
+      border-radius: 5px;
+      padding: 3px 9px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .carbon-copy-btn:hover { background-color: #363f52; color: #ffffff; }
+    .carbon-copy-btn.copied { background-color: #14532d; border-color: #22c55e; color: #dcfce7; }
+    .carbon-body {
+      display: flex;
+      background-color: #15171c;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .carbon-lines {
+      padding: 13px 10px 13px 12px;
+      background-color: #12141a;
+      border-right: 1px solid #232833;
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      line-height: 1.65;
+      color: #4b5563;
+      text-align: right;
+      user-select: none;
+      white-space: pre;
+      flex-shrink: 0;
+    }
+    .carbon-pre {
+      margin: 0;
+      padding: 13px 16px;
+      flex: 1 1 auto;
+      font-family: var(--font-mono);
+      font-size: var(--fs-code);
+      line-height: 1.65;
+      color: #e2e8f0;
+      white-space: pre;
+      tab-size: 2;
+      font-variant-ligatures: none;
+    }
+    .carbon-pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+      font-family: inherit;
+    }
+
+    /* CARBON ONE-DARK C SYNTAX TOKENS */
+    .tok-cmt { color: #6c7a89; font-style: italic; }
+    .tok-pre { color: #c678dd; font-weight: 600; }
+    .tok-kw { color: #c678dd; font-weight: 600; }
+    .tok-type { color: #e5c07b; }
+    .tok-fn { color: #61afef; }
+    .tok-str { color: #98c379; }
+    .tok-num { color: #d19a66; }
+    .tok-op { color: #56b6c2; }
 
     /* SVG MEMORY SLOTS */
     .mem-svg-slot {
@@ -390,88 +489,136 @@
     .extra-details[open] summary::after { content: "Thu gọn -"; }
     .extra-body { padding: 13px 15px; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 10px; font-size: var(--fs-body); }
 
-    /* INTERACTIVE C CODE LAB + TERMINAL */
-    .code-lab { background-color: var(--surface-main); border: 1px solid var(--border-mid); border-radius: 6px; overflow: hidden; }
+    /* INTERACTIVE C CODE LAB + TERMINAL (CARBON.SH THEME) */
+    .code-lab {
+      background-color: #15171c;
+      border: 1px solid #2b313e;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22), 0 3px 8px rgba(15, 23, 42, 0.12);
+    }
     .lab-toolbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      background-color: var(--surface-subtle);
-      border-bottom: 1px solid var(--border-mid);
+      gap: 10px;
+      padding: 10px 14px;
+      background-color: #1e222b;
+      border-bottom: 1px solid #2b313e;
     }
-    .lab-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .lab-filename { font-family: var(--font-mono); font-size: var(--fs-code); font-weight: 700; color: var(--ink-primary); }
+    .lab-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .lab-filename { font-family: var(--font-mono); font-size: var(--fs-code); font-weight: 700; color: #e2e8f0; }
     .lab-status {
       font-family: var(--font-mono);
-      font-size: var(--fs-xs);
+      font-size: 12px;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 10px;
-      background-color: var(--surface-main);
-      color: var(--ink-muted);
-      border: 1px solid var(--border-light);
+      background-color: #282e3b;
+      color: #94a3b8;
+      border: 1px solid #394254;
     }
-    .lab-status.st-ok { background-color: var(--accent-bg); color: var(--accent-ink); border-color: var(--accent-line); }
-    .lab-status.st-dirty { background-color: var(--pad-bg); color: var(--pad-ink); border-color: var(--pad-line); }
-    .lab-status.st-err { background-color: var(--err-bg); color: var(--err-ink); border-color: var(--err-line); }
+    .lab-status.st-ok { background-color: rgba(34, 197, 94, 0.15); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .lab-status.st-dirty { background-color: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.42); }
+    .lab-status.st-err { background-color: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
 
-    .lab-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lab-actions { display: flex; flex-wrap: wrap; gap: 7px; }
     .lab-btn {
       font-family: var(--font-sans);
       font-size: var(--fs-xs);
       font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 4px;
+      padding: 6px 12px;
+      border-radius: 6px;
       cursor: pointer;
-      border: 1px solid var(--border-strong);
-      background-color: var(--surface-main);
-      color: var(--ink-primary);
+      border: 1px solid #3b4457;
+      background-color: #282e3b;
+      color: #e2e8f0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .lab-btn:hover { background-color: var(--surface-code); }
-    .lab-btn.btn-compile { background-color: #d97706; border-color: #b45309; color: #ffffff; }
+    .lab-btn:hover { background-color: #353d4f; border-color: #4f5b73; }
+    .lab-btn.btn-compile { background-color: #d97706; border-color: #f59e0b; color: #ffffff; }
     .lab-btn.btn-compile:hover { background-color: #b45309; }
-    .lab-btn.btn-run { background-color: var(--accent-ink); border-color: var(--accent-ink); color: #ffffff; }
-    .lab-btn.btn-run:hover { background-color: #103c7c; }
+    .lab-btn.btn-run { background-color: #2563eb; border-color: #3b82f6; color: #ffffff; }
+    .lab-btn.btn-run:hover { background-color: #1d4ed8; }
 
-    .lab-editor-wrap { display: flex; background-color: var(--surface-code); border-bottom: 1px solid var(--border-mid); }
+    .lab-editor-wrap { display: flex; background-color: #15171c; border-bottom: 1px solid #2b313e; position: relative; }
     .lab-gutter {
-      width: 40px;
-      padding: 10px 6px 10px 4px;
-      background-color: var(--surface-subtle);
-      border-right: 1px solid var(--border-light);
+      width: 44px;
+      padding: 13px 10px 13px 6px;
+      background-color: #12141a;
+      border-right: 1px solid #232833;
       font-family: var(--font-mono);
       font-size: var(--fs-code);
-      line-height: 1.55;
-      color: var(--ink-muted);
+      line-height: 1.65;
+      color: #4b5563;
       text-align: right;
       user-select: none;
       white-space: pre;
       overflow: hidden;
       flex-shrink: 0;
     }
-    .lab-editor {
+    .lab-code-stage {
+      position: relative;
       flex: 1 1 auto;
-      width: 100%;
-      min-height: 180px;
-      padding: 10px 12px;
-      border: none;
-      resize: vertical;
-      background-color: var(--surface-code);
-      color: var(--ink-primary);
+      min-width: 0;
+      background-color: #15171c;
+    }
+    .lab-hl-layer,
+    .lab-editor {
+      margin: 0;
+      padding: 13px 16px;
       font-family: var(--font-mono);
       font-size: var(--fs-code);
-      line-height: 1.55;
+      line-height: 1.65;
+      letter-spacing: 0.01em;
       tab-size: 2;
       white-space: pre;
-      overflow-x: auto;
+      font-variant-ligatures: none;
+      box-sizing: border-box;
+      width: 100%;
     }
-    .lab-editor:focus { outline: none; background-color: #ffffff; }
+    .lab-hl-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      color: #e2e8f0;
+      z-index: 1;
+    }
+    .lab-hl-layer code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .lab-editor {
+      position: relative;
+      z-index: 2;
+      display: block;
+      min-height: 185px;
+      border: none;
+      resize: none;
+      background: transparent;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      caret-color: #61afef;
+      overflow: auto;
+    }
+    .lab-editor::selection { background-color: rgba(97, 175, 239, 0.28); }
+    .lab-editor:focus { outline: none; }
 
-    .lab-hint { padding: 7px 12px; background-color: var(--accent-bg); border-bottom: 1px solid var(--border-light); font-size: var(--fs-xs); color: var(--ink-secondary); }
-    .lab-hint strong { color: var(--accent-ink); }
+    .lab-hint {
+      padding: 8px 14px;
+      background-color: #1b2029;
+      border-bottom: 1px solid #2b313e;
+      font-size: var(--fs-xs);
+      color: #cbd5e1;
+    }
+    .lab-hint strong { color: #93c5fd; }
+    .lab-hint code { background-color: #283040; color: #e5c07b; border: 1px solid #374151; }
 
     .lab-terminal { background-color: var(--console-bg); color: var(--console-ink); font-family: var(--font-mono); }
     .term-bar {
@@ -673,7 +820,7 @@
     <section id="smod1" class="module-section active">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2>Bài 1: Tại sao cần Struct? Khai báo, Khởi tạo &amp; Toán tử chấm (<code>.</code>)</h2>
+          <h2>Bài 1: Tại sao cần Struct? Khai báo, Khởi tạo &amp; Truy cập bằng dấu chấm (<code>.</code>)</h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu vì sao phải gom dữ liệu vào <code>struct Student</code>, nắm cách khai báo, khởi tạo và truy cập bằng dấu chấm <code>.</code> trước khi mở rộng sang các cú pháp khởi tạo hiện đại.</p>
         </div>
 
@@ -687,8 +834,8 @@
             <p class="problem-text">Bấm từng nút từ trái sang phải để đi từ cách cơ bản nhất đến các cách khởi tạo sạch hơn trong C:</p>
             <div class="decl-tabs" id="s1-init-tabs">
               <button type="button" class="decl-btn active" data-init="basic">1. Cơ bản: Khởi tạo { ... }</button>
-              <button type="button" class="decl-btn" data-init="zero">2. An toàn: Zero-init {0}</button>
-              <button type="button" class="decl-btn" data-init="desig">3. Rõ ràng: {.gpa = 3.6}</button>
+              <button type="button" class="decl-btn" data-init="zero">2. An toàn: Đưa toàn bộ về 0 ({0})</button>
+              <button type="button" class="decl-btn" data-init="desig">3. Rõ ràng: Gán theo tên trường</button>
               <button type="button" class="decl-btn" data-init="uninit">4. Cẩn thận: Quên khởi tạo</button>
             </div>
             <div class="step-narration" id="s1-init-narr"></div>
@@ -727,10 +874,10 @@
               <div class="nb-code-inline">// Gộp khai báo biến ngay sau định nghĩa:
 struct Student { int id; char *name; float gpa; } sv1 = {101, "An", 3.5f};
 
-// Struct ẩn danh cục bộ (dùng 1 lần):
+// Struct không đặt tên (dùng 1 lần tại chỗ):
 struct { int x, y; } toa_do = {10, 20};
 
-// Compound Literal (C99/C11) - gán lại toàn bộ các trường trong 1 dòng sau khi đã khai báo:
+// Compound Literal (C99/C11) - tạo struct tạm để gán lại toàn bộ trong 1 dòng:
 sv1 = (struct Student){.id = 102, .name = "Binh", .gpa = 3.8f};</div>
               <p><em>Lưu ý bản chất:</em> Biến struct cục bộ trong hàm (Stack) không khởi tạo sẽ chứa <strong>rác</strong>; còn biến toàn cục / <code>static</code> (vùng <code>.bss</code>) luôn được hệ điều hành tự điền <code>0</code>.</p>
             </div>
@@ -745,11 +892,11 @@ sv1 = (struct Student){.id = 102, .name = "Binh", .gpa = 3.8f};</div>
 };
 struct Student sv1 = {101, "An", 3.5f};          // Theo thứ tự
 struct Student sv0 = {0};                        // Toàn bộ trường về 0 (an toàn)
-struct Student sv2 = {.gpa = 3.8f, .id = 102};   // Chỉ định (trường thiếu tự về 0)
+struct Student sv2 = {.gpa = 3.8f, .id = 102};   // Theo tên trường (trường không ghi tự về 0)
 sv1 = (struct Student){103, "Chi", 3.9f};        // Gán lại cả struct (Compound Literal)</div>
             <ul class="nb-lines" style="margin-top: 6px;">
               <li>Cuối khối <code>}</code> bắt buộc có <code>;</code>. Truy cập từng trường của biến bằng dấu chấm: <code>sv1.gpa</code>.</li>
-              <li>Biến struct cục bộ không khởi tạo sẽ chứa rác; dùng <code>{0}</code> hoặc chỉ định <code>{.field = ...}</code> để tránh lỗi ngầm.</li>
+              <li>Biến struct cục bộ không khởi tạo sẽ chứa rác; nên dùng <code>{0}</code> hoặc khởi tạo theo tên trường <code>{.field = ...}</code> (Designated Initializer) để tránh lỗi ngầm.</li>
             </ul>
           </div>
         </div>
@@ -768,7 +915,7 @@ sv1 = (struct Student){103, "Chi", 3.9f};        // Gán lại cả struct (Comp
       <div class="lesson-flow">
         <div class="module-head">
           <h2>Bài 2: Viết gọn bằng <code>typedef</code> &amp; Lồng <code>Date</code> vào trong <code>Student</code></h2>
-          <p class="module-goal"><strong>Mục tiêu:</strong> Mở rộng hồ sơ <code>Student</code> ở Bài 1 thêm ngày sinh (<code>Date dob</code>), rút gọn tên kiểu bằng <code>typedef</code>, và biết cách nối nhiều sinh viên bằng con trỏ tự tham chiếu.</p>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Mở rộng hồ sơ <code>Student</code> ở Bài 1 thêm ngày sinh (<code>Date dob</code>), rút gọn tên kiểu bằng <code>typedef</code>, và biết cách nối nhiều sinh viên thành danh sách bằng struct có con trỏ trỏ tới chính kiểu của nó.</p>
         </div>
 
         <div class="realworld-box">
@@ -780,7 +927,7 @@ sv1 = (struct Student){103, "Chi", 3.9f};        // Gán lại cả struct (Comp
           <div class="panel study-only">
             <div class="decl-tabs" id="s2-td-tabs">
               <button type="button" class="decl-btn active" data-td="nested">1. Student chứa Date dob</button>
-              <button type="button" class="decl-btn" data-td="named">2. typedef có tag vs ẩn danh</button>
+              <button type="button" class="decl-btn" data-td="named">2. typedef có tên gốc vs không tên</button>
               <button type="button" class="decl-btn" data-td="selfref">3. Nối danh sách (Node *next)</button>
             </div>
             <div class="step-narration" id="s2-td-narr"></div>
@@ -790,13 +937,13 @@ sv1 = (struct Student){103, "Chi", 3.9f};        // Gán lại cả struct (Comp
 
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-cmp">Biên dịch</span><strong>Câu hỏi dự đoán 1</strong></div>
-            <p class="deep-q-text">Khi viết <code>typedef struct { int d, m, y; } Date;</code> (không ghi tên tag sau chữ <code>struct</code>), thì <code>Date dob;</code> chạy tốt nhưng <code>struct Date dob;</code> lại bị gì?</p>
+            <p class="deep-q-text">Khi viết <code>typedef struct { int d, m, y; } Date;</code> (bỏ trống tên sau từ khóa <code>struct</code>), thì <code>Date dob;</code> chạy tốt nhưng <code>struct Date dob;</code> lại bị gì?</p>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Viết nhanh dự đoán của em..." />
               <button type="button" class="reveal-btn" data-reveal="sans-2-1">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-2-1">
-              <p><strong>Đáp án:</strong> <code>struct Date dob;</code> sẽ <strong>báo lỗi biên dịch</strong> vì struct ẩn danh không có tag <code>Date</code>. Do đó cách chuẩn và linh hoạt nhất là ghi cả hai: <code>typedef struct Date { ... } Date;</code>.</p>
+              <p><strong>Đáp án:</strong> <code>struct Date dob;</code> sẽ <strong>báo lỗi biên dịch</strong> vì struct không đặt tên gốc (tag) sau chữ <code>struct</code>. Cách chuẩn và linh hoạt nhất là ghi đủ cả hai: <code>typedef struct Date { ... } Date;</code>.</p>
             </div>
           </div>
 
@@ -808,26 +955,26 @@ sv1 = (struct Student){103, "Chi", 3.9f};        // Gán lại cả struct (Comp
               <button type="button" class="reveal-btn" data-reveal="sans-2-2">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-2-2">
-              <p><strong>Đáp án:</strong> Có 2 lý do sâu sắc: (1) Nếu không có dấu <code>*</code>, một <code>Node</code> chứa nguyên một <code>Node</code> khác bên trong khiến <code>sizeof(Node)</code> <strong>vô hạn</strong> (lỗi <em>incomplete type</em>); còn con trỏ <code>*next</code> luôn đúng <strong>8 byte</strong>. (2) Bên trong thân struct, tên alias <code>Node</code> ở cuối dòng chưa tồn tại nên phải gọi qua tag <code>struct Node</code> (hoặc khai báo trước <code>struct Node;</code> - forward declaration).</p>
+              <p><strong>Đáp án:</strong> Có 2 lý do sâu sắc: (1) Nếu không có dấu <code>*</code>, một <code>Node</code> chứa nguyên một <code>Node</code> khác bên trong khiến <code>sizeof(Node)</code> <strong>vô hạn</strong> (trình biên dịch báo lỗi <em>incomplete type</em> vì chưa xác định được kích thước struct); còn con trỏ <code>*next</code> luôn cố định <strong>8 byte</strong>. (2) Bên trong thân struct, tên viết tắt <code>Node</code> ở cuối dòng chưa có hiệu lực nên phải gọi bằng tên đầy đủ <code>struct Node</code> (hoặc khai báo trước <code>struct Node;</code> - <em>forward declaration</em>).</p>
             </div>
           </div>
 
           <div class="nb-beat">
-            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">typedef, Struct lồng nhau &amp; Tự tham chiếu</span></div>
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">typedef, Struct lồng nhau &amp; Con trỏ nối Node</span></div>
             <div class="nb-code-inline">typedef struct Date { int day, month, year; } Date;
 typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
 
 // Khởi tạo lồng: Student sv = {101, "An", {15, 8, 2006}, 3.6f};
 // Truy cập nối tiếp: sv.dob.year   (Date nằm nhúng liền kề bên trong Student)</div>
             <ul class="nb-lines" style="margin-top: 6px;">
-              <li>3 dạng <code>typedef</code>: tách 2 dòng (<code>typedef struct Date Date;</code>), gộp có tag (khuyên dùng), và ẩn danh (không dùng được <code>struct Ten</code>).</li>
-              <li>Struct tự tham chiếu (Linked List, Tree) bắt buộc dùng con trỏ <code>struct Node *next;</code> (8 byte).</li>
+              <li>3 cách dùng <code>typedef</code>: tách 2 dòng (<code>typedef struct Date Date;</code>), gộp có đủ tên gốc (khuyên dùng), và bỏ trống tên gốc (không gọi được <code>struct Ten</code>).</li>
+              <li>Struct tự trỏ tới chính kiểu của nó (dùng cho Linked List, Tree) bắt buộc dùng con trỏ <code>struct Node *next;</code> (8 byte), không thể chứa trực tiếp biến <code>Node next;</code>.</li>
             </ul>
           </div>
         </div>
 
         <div class="beat-block">
-          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Mở rộng <code>Student</code> thêm <code>Date dob</code> &amp; thử lỗi tự tham chiếu trên Terminal</div>
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Mở rộng <code>Student</code> thêm <code>Date dob</code> &amp; thử lỗi lồng <code>struct Node next</code> trên Terminal</div>
           <div class="code-lab" data-lab="lab2"></div>
         </div>
       </div>
@@ -840,7 +987,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
       <div class="lesson-flow">
         <div class="module-head">
           <h2>Bài 3: Viết hàm xử lý <code>Student</code> - Truyền giá trị vs Con trỏ (<code>-&gt;</code>) &amp; <code>const</code></h2>
-          <p class="module-goal"><strong>Mục tiêu:</strong> Tự thấy tận mắt vì sao hàm cộng điểm thưởng <code>cong_diem(sv, 0.3)</code> không đổi được điểm gốc, làm chủ toán tử <code>-&gt;</code>, dùng <code>const Student *</code> cho hàm chỉ đọc, và hiểu vòng đời bộ nhớ Stack vs Heap khi trả về từ hàm.</p>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Tự thấy tận mắt vì sao hàm cộng điểm thưởng <code>cong_diem(sv, 0.3)</code> không đổi được điểm gốc, làm chủ toán tử <code>-&gt;</code>, dùng <code>const Student *</code> cho hàm chỉ đọc, và hiểu quy tắc an toàn giữa Stack và Heap khi trả về struct từ hàm.</p>
         </div>
 
         <div class="realworld-box">
@@ -860,7 +1007,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
                 <select id="s3-mode" class="ctrl-select">
                   <option value="val">1. Truyền giá trị: cong_diem(sv, 0.3) [KHÔNG ĐỔI BẢN GỐC]</option>
                   <option value="ptr">2. Truyền con trỏ: cong_diem(&amp;sv, 0.3) [SỬA TRỰC TIẾP]</option>
-                  <option value="dangle">3. Nâng cao: Hàm return &amp;local [BẪY DANGLING POINTER!]</option>
+                  <option value="dangle">3. Nâng cao: Hàm return &amp;local [LỖI TRỎ VÙNG NHỚ ĐÃ HỦY!]</option>
                 </select>
               </div>
             </div>
@@ -889,7 +1036,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
           </div>
 
           <div class="deep-q">
-            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Thiết kế * const &amp; Vòng đời</span><strong>Câu hỏi dự đoán 2</strong></div>
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Thiết kế * const &amp; Vùng nhớ trả về</span><strong>Câu hỏi dự đoán 2</strong></div>
             <p class="deep-q-text">Hàm <code>in_ho_so(const Student *s)</code> chỉ đọc chứ không sửa gì, tại sao vẫn nên truyền con trỏ <code>const Student *s</code> thay vì truyền thẳng <code>Student s</code>? Và nếu muốn tạo 1 sinh viên trong hàm rồi trả về, chọn <code>return sv;</code> hay <code>return &amp;sv;</code>?</p>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Nghĩ về tốc độ copy và vùng nhớ Stack..." />
@@ -897,7 +1044,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
             </div>
             <div class="deep-ans" id="sans-3-2">
               <p><strong>Đáp án:</strong> (1) Truyền <code>const Student *s</code> chỉ copy đúng <strong>8 byte địa chỉ</strong> (thay vì copy cả struct lớn hàng chục/trăm byte), đồng thời từ khóa <code>const</code> nhờ trình biên dịch <strong>khóa lỗi sửa nhầm</strong> bên trong hàm in! (Khác với <code>Student * const s</code> là khóa địa chỉ con trỏ).</p>
-              <p>(2) <strong>Chọn <code>return sv;</code></strong> (trả về bản sao - hoàn toàn hợp lệ trong C!), hoặc cấp phát trên <strong>Heap</strong> bằng <code>malloc(sizeof(Student))</code> rồi trả con trỏ (nhớ <code>free</code>). <strong>Tuyệt đối cấm <code>return &amp;sv;</code></strong> vì <code>sv</code> cục bộ bị hủy ngay khi hàm kết thúc (Dangling Pointer)!</p>
+              <p>(2) <strong>Chọn <code>return sv;</code></strong> (trả về bản sao - hoàn toàn hợp lệ trong C!), hoặc cấp phát trên <strong>Heap</strong> bằng <code>malloc(sizeof(Student))</code> rồi trả con trỏ (nhớ <code>free</code>). <strong>Tuyệt đối cấm <code>return &amp;sv;</code></strong> vì biến cục bộ <code>sv</code> bị xóa ngay khi hàm kết thúc, khiến con trỏ trả về trỏ vào vùng nhớ đã thu hồi (<em>Dangling Pointer</em>)!</p>
             </div>
           </div>
 
@@ -926,7 +1073,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
       <div class="lesson-flow">
         <div class="module-head">
           <h2>Bài 4: Quản lý cả lớp học - Mảng <code>Student</code>, Sao chép &amp; So sánh</h2>
-          <p class="module-goal"><strong>Mục tiêu:</strong> Lưu danh sách nhiều sinh viên trong mảng <code>Student lop[N]</code>, duyệt bằng chỉ số <code>lop[i]</code> và con trỏ <code>p++</code>, hiểu bản chất sao chép <code>b = a</code> (Shallow vs Deep Copy) và lý do không thể dùng <code>a == b</code> hay <code>memcmp</code>.</p>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Lưu danh sách nhiều sinh viên trong mảng <code>Student lop[N]</code>, duyệt bằng chỉ số <code>lop[i]</code> và con trỏ <code>p++</code>, phân biệt <strong>copy nông (Shallow Copy)</strong> với <strong>copy sâu (Deep Copy)</strong> khi dùng <code>b = a</code>, và hiểu vì sao không thể so sánh bằng <code>a == b</code> hay <code>memcmp</code>.</p>
         </div>
 
         <div class="realworld-box">
@@ -954,7 +1101,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
               <button type="button" class="reveal-btn" data-reveal="sans-4-1">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-4-1">
-              <p><strong>Đáp án:</strong> <strong><code>0x7FB8</code></strong> (<code>0x7FA0 + 24 = 0x7FA0 + 0x18</code>). Trong C, toán học con trỏ <code>p + k</code> luôn tự nhân với <code>sizeof(*p)</code> để nhảy chuẩn xác sang sinh viên thứ <code>k</code>!</p>
+              <p><strong>Đáp án:</strong> <strong><code>0x7FB8</code></strong> (<code>0x7FA0 + 24 = 0x7FA0 + 0x18</code>). Trong C, phép cộng con trỏ <code>p + k</code> luôn tự động nhân thêm <code>sizeof(*p)</code> để nhảy chuẩn xác tới phần tử thứ <code>k</code>!</p>
             </div>
           </div>
 
@@ -974,7 +1121,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
             <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Mảng Struct, Copy (Shallow vs Deep) &amp; So sánh</span></div>
             <ul class="nb-lines">
               <li>Duyệt mảng: <code>lop[i].gpa</code> hoặc con trỏ <code>for (Student *p = lop; p &lt; lop + n; p++)</code> (<code>p++</code> tự nhảy <code>sizeof(Student)</code> byte).</li>
-              <li><code>sv2 = sv1;</code> là <strong>shallow copy</strong>: nếu struct chứa con trỏ trỏ tới vùng nhớ Heap (<code>char *note</code>), sửa/<code>free</code> bên này sẽ làm hỏng bên kia -&gt; cần tự viết hàm <strong>Deep Copy</strong> (cấp vùng Heap mới rồi copy nội dung).</li>
+              <li><code>sv2 = sv1;</code> chỉ là <strong>copy nông (shallow copy)</strong>: nếu struct chứa con trỏ trỏ ra Heap (<code>char *note</code>), phép gán chỉ chép địa chỉ nên sửa hoặc <code>free</code> bên này sẽ làm hỏng bên kia -&gt; phải tự viết hàm <strong>copy sâu (deep copy)</strong> để cấp vùng nhớ mới rồi chép nội dung.</li>
               <li>Cấm <code>sv1 == sv2</code> và tránh <code>memcmp</code> -&gt; luôn viết hàm so sánh từng trường.</li>
             </ul>
           </div>
@@ -994,11 +1141,11 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
       <div class="lesson-flow">
         <div class="module-head">
           <h2>Bài 5: Tối ưu 1 triệu hồ sơ - Bản chất Alignment, Padding, <code>offsetof</code> &amp; <code>_Alignof</code></h2>
-          <p class="module-goal"><strong>Mục tiêu:</strong> Khi đã dùng vững struct ở Bài 1-4, ta "mở nắp ca-pô" xem CPU sắp xếp từng byte của <code>Student</code> trong RAM ra sao, vì sao <code>sizeof</code> lớn hơn tổng các trường, và cách sắp lại thứ tự trường để tiết kiệm ngay 33% RAM!</p>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Khi đã dùng vững struct ở Bài 1-4, ta nhìn xuống tầng bộ nhớ thật xem CPU sắp xếp từng byte của <code>Student</code> trong RAM ra sao, vì sao <code>sizeof</code> lớn hơn tổng các trường, và cách sắp lại thứ tự trường để tiết kiệm ngay 33% RAM!</p>
         </div>
 
         <div class="realworld-box">
-          <strong>Bài toán thực tế:</strong> Hệ thống đại học quốc gia cần nạp <strong>1.000.000 hồ sơ sinh viên</strong> lên RAM cùng lúc. Cùng 3 trường (<code>char rank; double gpa; char active;</code> - tổng thô 10 byte), chỉ cần <strong>đổi thứ tự 2 dòng khai báo</strong> là dung lượng giảm từ <strong>24 MB xuống 16 MB</strong> (tiết kiệm 8 MB miễn phí, cache CPU chạy nhanh hơn rõ rệt!).
+          <strong>Bài toán thực tế:</strong> Hệ thống đại học quốc gia cần nạp <strong>1.000.000 hồ sơ sinh viên</strong> lên RAM cùng lúc. Cùng 3 trường (<code>char rank; double gpa; char active;</code> - tổng kích thước các trường là 10 byte), chỉ cần <strong>đổi thứ tự 2 dòng khai báo</strong> là dung lượng giảm từ <strong>24 MB xuống 16 MB</strong> (tiết kiệm 8 MB miễn phí, cache CPU chạy nhanh hơn rõ rệt!).
         </div>
 
         <div class="beat-block">
@@ -1018,13 +1165,13 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
 
           <div class="deep-q">
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Phần cứng * Bản chất</span><strong>Câu hỏi dự đoán 1</strong></div>
-            <p class="deep-q-text">Trong cách xếp gọn <code>{ double gpa; char rank; char active; }</code>, 3 trường chỉ chiếm offset 0..9 (10 byte). Vì sao trình biên dịch vẫn chèn thêm <strong>6 byte trailing padding ở cuối</strong> thành 16 byte?</p>
+            <p class="deep-q-text">Trong cách xếp gọn <code>{ double gpa; char rank; char active; }</code>, 3 trường chỉ chiếm offset 0..9 (10 byte). Vì sao trình biên dịch vẫn chèn thêm <strong>6 byte đệm ở cuối (trailing padding)</strong> thành 16 byte?</p>
             <div class="deep-q-actions">
               <input type="text" class="scratch-input" placeholder="Gợi ý: Nghĩ xem lop[1].gpa bắt đầu ở đâu trong mảng lop[1000000]..." />
               <button type="button" class="reveal-btn" data-reveal="sans-5-1">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-5-1">
-              <p><strong>Đáp án:</strong> Để khi tạo <strong>mảng</strong> <code>lop[1000000]</code>, phần tử kế tiếp <code>lop[1]</code> bắt đầu ở offset 16 (chia hết cho 8) nên trường <code>lop[1].gpa</code> vẫn thẳng hàng 8-byte! Nếu không có 6 byte đệm cuối, <code>lop[1].gpa</code> sẽ rơi vào offset 10 (lệch căn lề!). Do đó <code>sizeof(Struct)</code> luôn là <strong>bội số của alignment lớn nhất</strong>.</p>
+              <p><strong>Đáp án:</strong> Để khi tạo <strong>mảng</strong> <code>lop[1000000]</code>, phần tử kế tiếp <code>lop[1]</code> bắt đầu ở offset 16 (chia hết cho 8) nên trường <code>lop[1].gpa</code> vẫn thẳng hàng 8-byte! Nếu không có 6 byte đệm cuối, <code>lop[1].gpa</code> sẽ rơi vào offset 10 (lệch ranh giới 8 byte!). Vì vậy <code>sizeof(Struct)</code> luôn là <strong>bội số của mức căn lề (alignment) lớn nhất</strong> trong struct.</p>
             </div>
           </div>
 
@@ -1032,11 +1179,11 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
             <div class="deep-q-top"><span class="lvl-tag lvl-bin">Thử thách * Hệ thống nhúng</span><strong>Câu hỏi dự đoán 2</strong></div>
             <p class="deep-q-text">GCC có thuộc tính <code>__attribute__((packed))</code> để xóa sạch padding (ép về đúng 10 byte). Vì sao trong lập trình thường ngày ta <strong>không nên</strong> gắn <code>packed</code> vào mọi struct?</p>
             <div class="deep-q-actions">
-              <input type="text" class="scratch-input" placeholder="Suy nghĩ về tốc độ CPU và rủi ro unaligned access..." />
+              <input type="text" class="scratch-input" placeholder="Suy nghĩ về tốc độ CPU khi đọc dữ liệu lệch ranh giới bộ nhớ..." />
               <button type="button" class="reveal-btn" data-reveal="sans-5-2">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-5-2">
-              <p><strong>Đáp án:</strong> Vì đọc dữ liệu lệch căn lề khiến CPU phải chạy nhiều chu kỳ hơn (chậm hơn), thậm chí gây lỗi phần cứng <code>SIGBUS</code> trên một số chip RISC/ARM khi lấy con trỏ vào trường bên trong. Chỉ dùng <code>packed</code> khi ánh xạ header gói tin mạng hoặc thanh ghi phần cứng đặc thù; bình thường chỉ cần <strong>sắp xếp trường từ lớn đến nhỏ</strong> là vừa gọn vừa nhanh!</p>
+              <p><strong>Đáp án:</strong> Vì đọc dữ liệu lệch ranh giới bộ nhớ (<em>unaligned access</em>) khiến CPU phải tốn nhiều chu kỳ hơn, thậm chí gây lỗi phần cứng <code>SIGBUS</code> trên một số chip ARM/RISC khi lấy con trỏ vào trường bên trong. Chỉ nên dùng <code>packed</code> khi đọc trực tiếp header gói tin mạng hoặc thanh ghi phần cứng đặc thù; bình thường chỉ cần <strong>sắp xếp trường từ lớn đến nhỏ</strong> là vừa gọn vừa nhanh!</p>
             </div>
           </div>
 
@@ -1044,7 +1191,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
             <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">2 quy tắc tính sizeof, offsetof &amp; _Alignof (C11)</span></div>
             <ul class="nb-lines">
               <li><strong>Quy tắc 1:</strong> <code>offset(f)</code> phải chia hết cho <code>_Alignof(type(f))</code> (<code>char</code>: 1, <code>short</code>: 2, <code>int/float</code>: 4, <code>double/long/con trỏ</code>: 8).</li>
-              <li><strong>Quy tắc 2:</strong> <code>sizeof(Struct)</code> phải chia hết cho <code>max(_Alignof(các trường))</code> nhờ trailing padding.</li>
+              <li><strong>Quy tắc 2:</strong> <code>sizeof(Struct)</code> phải chia hết cho <code>max(_Alignof(các trường))</code> nhờ các byte đệm ở cuối (<em>trailing padding</em>).</li>
               <li><strong>Mẹo thực tế:</strong> Luôn khai báo trường theo thứ tự kích thước <strong>giảm dần</strong> (8B -&gt; 4B -&gt; 2B -&gt; 1B). Kiểm tra bằng <code>offsetof(Type, field)</code> (<code>&lt;stddef.h&gt;</code>) và <code>alignof(Type)</code> (<code>&lt;stdalign.h&gt;</code>).</li>
             </ul>
           </div>
@@ -1064,7 +1211,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
       <div class="lesson-flow">
         <div class="module-head">
           <h2>Bài 6: Cú pháp nâng cao C11 trong thực tế - Bit-fields, FAM &amp; Tagged Union</h2>
-          <p class="module-goal"><strong>Mục tiêu:</strong> Giải quyết 3 bài toán thực tế cuối cùng của hệ thống Sinh viên bằng 3 vũ khí nâng cao của C: <strong>Bit-fields</strong> (nén cờ học vụ), <strong>Flexible Array Member</strong> (bảng điểm số môn thay đổi), và <strong>Tagged Union</strong> (môn chấm điểm số vs chấm chữ).</p>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Giải quyết 3 bài toán thực tế cuối cùng của hệ thống Sinh viên bằng 3 kỹ thuật nâng cao của C: <strong>Bit-fields</strong> (gom nhiều cờ trạng thái vào chung 1 biến), <strong>Flexible Array Member - FAM</strong> (mảng độ dài động ở cuối struct cho bảng điểm), và <strong>Tagged Union</strong> (union có nhãn phân loại cho môn chấm điểm số vs chấm chữ).</p>
         </div>
 
         <div class="realworld-box">
@@ -1104,7 +1251,7 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
               <button type="button" class="reveal-btn" data-reveal="sans-6-2">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-6-2">
-              <p><strong>Đáp án:</strong> Bản thân <code>union</code> <strong>không nhớ</strong> lần gần nhất bạn ghi trường nào vào nó. Đọc nhầm trường khác sẽ diễn giải sai các byte đang lưu (ra ký tự/số vô nghĩa). Trường <code>enum tag</code> đóng vai trò "nhãn dán" giúp code kiểm tra <code>if (g.tag == GRADE_SCORE)</code> trước khi đọc an toàn.</p>
+              <p><strong>Đáp án:</strong> Bản thân <code>union</code> <strong>không nhớ</strong> lần gần nhất bạn ghi trường nào vào nó. Đọc nhầm trường khác sẽ khiến máy đọc sai các byte đang lưu thành kiểu khác (ra giá trị vô nghĩa). Biến <code>tag</code> (kiểu <code>enum</code>) đóng vai trò nhãn phân loại để code kiểm tra <code>if (g.tag == GRADE_SCORE)</code> trước khi đọc.</p>
             </div>
           </div>
 
@@ -1113,10 +1260,10 @@ typedef struct Student { int id; char *name; Date dob; float gpa; } Student;
             <div class="nb-code-inline">// 1. Bit-fields: nén nhiều cờ vào 4 byte (cấm &amp;st.paid và sizeof(st.paid))
 struct Status { unsigned int paid : 1; unsigned int scholar : 1; unsigned int warn : 2; };
 
-// 2. Flexible Array Member (C99): đặt mảng không ghi kích thước ở cuối + malloc trên Heap
+// 2. Flexible Array Member (C99): mảng độ dài động ở cuối struct + cấp phát bằng malloc
 struct Transcript { int count; float scores[]; }; // malloc(sizeof(struct Transcript) + n * sizeof(float))
 
-// 3. Tagged Union: tiết kiệm RAM khi 1 lúc chỉ dùng 1 trong nhiều kiểu
+// 3. Tagged Union: tiết kiệm RAM khi tại một thời điểm chỉ lưu 1 trong nhiều kiểu
 enum GradeKind { GRADE_SCORE, GRADE_LETTER };
 typedef struct { enum GradeKind tag; union { float score; char letter; } val; } Grade;</div>
           </div>
@@ -1167,16 +1314,16 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             <div class="table-wrap">
               <table class="simple-table">
                 <thead>
-                  <tr><th>Hạng mục</th><th>Cú pháp chuẩn</th><th>Bản chất &amp; Ứng dụng thực tế</th></tr>
+                  <tr><th>Chủ đề</th><th>Cú pháp chuẩn</th><th>Bản chất &amp; Ứng dụng thực tế</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td>Định nghĩa</td><td><code>struct Tag { ... };</code> / <code>typedef struct Tag { ... } T;</code></td><td>Tốn 0B cho đến khi tạo biến. Bắt buộc <code>;</code>. Tự tham chiếu dùng <code>struct Tag *next</code>.</td></tr>
+                  <tr><td>Định nghĩa</td><td><code>struct Tag { ... };</code> / <code>typedef struct Tag { ... } T;</code></td><td>Tốn 0B cho đến khi tạo biến. Bắt buộc <code>;</code>. Struct tự trỏ (Linked List, Tree) dùng <code>struct Tag *next</code>.</td></tr>
                   <tr><td>Khởi tạo</td><td><code>{0}</code>, <code>{.gpa=3.8}</code>, <code>(T){...}</code></td><td>Stack chưa khởi tạo = rác; <code>.bss</code> tự về 0. Compound literal gán lại cả struct 1 dòng.</td></tr>
                   <tr><td>Truy cập</td><td><code>sv.gpa</code>, <code>s-&gt;gpa</code>, <code>(*s).gpa</code>, <code>lop[i].gpa</code></td><td>Độ ưu tiên <code>.</code> &gt; <code>*</code> nên cấm <code>*s.gpa</code>. <code>p++</code> tự nhảy <code>sizeof(T)</code> byte.</td></tr>
                   <tr><td>Hàm &amp; const</td><td><code>void f(const T *p)</code>, <code>T make(...)</code></td><td>Truyền giá trị = copy. Trả <code>T</code> hợp lệ; <strong>cấm trả <code>&amp;local</code></strong> (dùng <code>malloc</code> trên Heap).</td></tr>
-                  <tr><td>Copy / So sánh</td><td><code>b = a;</code> / hàm so từng trường</td><td><code>b = a</code> là shallow copy (cẩn thận double-free). Cấm <code>a == b</code>; tránh <code>memcmp</code>.</td></tr>
+                  <tr><td>Copy / So sánh</td><td><code>b = a;</code> / hàm so từng trường</td><td><code>b = a</code> là copy nông (dễ lỗi <em>double-free</em> nếu có con trỏ Heap). Cấm <code>a == b</code>; tránh <code>memcmp</code>.</td></tr>
                   <tr><td>Padding</td><td><code>sizeof(T)</code>, <code>offsetof(T,f)</code>, <code>alignof(T)</code></td><td>CPU đọc theo word 4/8B. Xếp trường lớn trước để tiết kiệm RAM cho mảng lớn.</td></tr>
-                  <tr><td>Nâng cao C11</td><td><code>unsigned f : 1;</code>, <code>float s[];</code>, <code>union</code></td><td>Bit-field nén cờ (cấm <code>&amp;</code>). FAM cấp động ở cuối. Union luôn đi kèm <code>enum tag</code>.</td></tr>
+                  <tr><td>Nâng cao C11</td><td><code>unsigned f : 1;</code>, <code>float s[];</code>, <code>union</code></td><td>Bit-field gom cờ theo bit (cấm lấy <code>&amp;</code>). FAM là mảng động cuối struct. Union luôn đi kèm <code>enum tag</code> phân loại.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1960,7 +2107,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '  sv1.gpa = 3.75;',
           '  printf("Sau khi cap nhat: %s | GPA = %.2f\\n", sv1.name, sv1.gpa);',
           '',
-          '  // Khoi tao chi dinh: truong bo sot (.gpa) tu dong ve 0.00',
+          '  // Khoi tao theo ten truong: truong bo sot (.gpa) tu dong ve 0.00',
           '  struct Student sv2 = {.name = "Binh", .id = 102};',
           '  printf("SV #%d: %s | GPA mac dinh = %.2f\\n", sv2.id, sv2.name, sv2.gpa);',
           '  return 0;',
@@ -2212,6 +2359,70 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
 
     var LAB_INSTANCES = {};
 
+    function highlightCCode(src) {
+      var tokenRe = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma)\b(?:\s*<[^>]+>)?)|\b(struct|typedef|union|enum|const|static|extern|return|if|else|for|while|do|switch|case|break|continue|sizeof|alignof|_Alignof|offsetof|NULL)\b|\b(int|float|double|char|void|unsigned|signed|long|short|size_t|Student|Date|Node|Grade|GradeVal|GradeKind|AcademicFlags|Flags|Status|Transcript|StudentBad|StudentOpt|Bad4|Opt4)\b|\b([A-Za-z_]\w*)(?=\s*\()|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[fFuUlL]*)\b|(->|==|!=|<=|>=|&&|\|\||\+=|-=|\+\+|--)/gm;
+      var out = '', last = 0, m;
+      while ((m = tokenRe.exec(src)) !== null) {
+        if (m.index > last) out += escXml(src.slice(last, m.index));
+        if (m[1]) out += '<span class="tok-cmt">' + escXml(m[1]) + '</span>';
+        else if (m[2]) out += '<span class="tok-str">' + escXml(m[2]) + '</span>';
+        else if (m[3]) {
+          var pre = m[3], incM = pre.match(/^(\s*#\s*include\s*)(<[^>]+>)$/);
+          if (incM) out += '<span class="tok-pre">' + escXml(incM[1]) + '</span><span class="tok-str">' + escXml(incM[2]) + '</span>';
+          else out += '<span class="tok-pre">' + escXml(pre) + '</span>';
+        }
+        else if (m[4]) out += '<span class="tok-kw">' + escXml(m[4]) + '</span>';
+        else if (m[5]) out += '<span class="tok-type">' + escXml(m[5]) + '</span>';
+        else if (m[6]) out += '<span class="tok-fn">' + escXml(m[6]) + '</span>';
+        else if (m[7]) out += '<span class="tok-num">' + escXml(m[7]) + '</span>';
+        else if (m[8]) out += '<span class="tok-op">' + escXml(m[8]) + '</span>';
+        else out += escXml(m[0]);
+        last = tokenRe.lastIndex;
+      }
+      if (last < src.length) out += escXml(src.slice(last));
+      return out;
+    }
+
+    function initCarbonCodeBlocks() {
+      var titles = ['student_variants.c', 'student_init.c', 'nested_typedef.c', 'c11_advanced.c'];
+      var idx = 0;
+      document.querySelectorAll('.nb-code-inline').forEach(function (el) {
+        if (el.dataset.carbonReady === '1') return;
+        var raw = el.textContent.replace(/^\n+|\n+$/g, '');
+        var lineCount = raw.split('\n').length;
+        var nums = [];
+        for (var i = 1; i <= lineCount; i++) nums.push(i);
+        var title = el.getAttribute('data-filename') || titles[idx] || ('snippet_' + (idx + 1) + '.c');
+        idx++;
+        var wrap = document.createElement('div');
+        wrap.className = 'carbon-window';
+        wrap.innerHTML =
+          '<div class="carbon-bar">' +
+            '<div class="carbon-bar-left">' +
+              '<span class="carbon-dots" aria-hidden="true"><span class="carbon-dot dot-red"></span><span class="carbon-dot dot-yellow"></span><span class="carbon-dot dot-green"></span></span>' +
+              '<span class="carbon-title">' + escXml(title) + '</span>' +
+            '</div>' +
+            '<button type="button" class="carbon-copy-btn">Sao chép</button>' +
+          '</div>' +
+          '<div class="carbon-body">' +
+            '<div class="carbon-lines" aria-hidden="true">' + nums.join('\n') + '</div>' +
+            '<pre class="carbon-pre"><code>' + highlightCCode(raw) + '</code></pre>' +
+          '</div>';
+        var copyBtn = wrap.querySelector('.carbon-copy-btn');
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(raw).then(function () {
+              copyBtn.textContent = 'Đã chép!';
+              copyBtn.classList.add('copied');
+              setTimeout(function () { copyBtn.textContent = 'Sao chép'; copyBtn.classList.remove('copied'); }, 1500);
+            });
+          }
+        });
+        el.dataset.carbonReady = '1';
+        el.parentNode.replaceChild(wrap, el);
+      });
+    }
+
     function initCodeLabs() {
       document.querySelectorAll('.code-lab[data-lab]').forEach(function (host) {
         var key = host.getAttribute('data-lab'), cfg = LAB_PRESETS[key];
@@ -2219,7 +2430,11 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
 
         host.innerHTML =
           '<div class="lab-toolbar">' +
-            '<div class="lab-meta"><span class="lab-filename">' + escXml(cfg.filename) + '</span><span class="lab-status" data-role="status">Chưa biên dịch</span></div>' +
+            '<div class="lab-meta">' +
+              '<span class="carbon-dots" aria-hidden="true"><span class="carbon-dot dot-red"></span><span class="carbon-dot dot-yellow"></span><span class="carbon-dot dot-green"></span></span>' +
+              '<span class="lab-filename">' + escXml(cfg.filename) + '</span>' +
+              '<span class="lab-status" data-role="status">Chưa biên dịch</span>' +
+            '</div>' +
             '<div class="lab-actions">' +
               '<button type="button" class="lab-btn btn-compile" data-act="compile">Biên dịch (gcc)</button>' +
               '<button type="button" class="lab-btn btn-run" data-act="run">Chạy (' + escXml(cfg.exe) + ')</button>' +
@@ -2227,7 +2442,13 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
             '</div>' +
           '</div>' +
           '<div class="lab-hint"><strong>Gợi ý thực hành:</strong> ' + cfg.hint + '</div>' +
-          '<div class="lab-editor-wrap"><div class="lab-gutter" data-role="gutter" aria-hidden="true"></div><textarea class="lab-editor" data-role="editor" spellcheck="false" aria-label="Khung code ' + escXml(cfg.filename) + '"></textarea></div>' +
+          '<div class="lab-editor-wrap">' +
+            '<div class="lab-gutter" data-role="gutter" aria-hidden="true"></div>' +
+            '<div class="lab-code-stage">' +
+              '<pre class="lab-hl-layer" data-role="hl-layer" aria-hidden="true"><code data-role="hl-code"></code></pre>' +
+              '<textarea class="lab-editor" data-role="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Khung code ' + escXml(cfg.filename) + '"></textarea>' +
+            '</div>' +
+          '</div>' +
           '<div class="lab-terminal">' +
             '<div class="term-bar"><span>Terminal - gcc -Wall -Wextra -std=c11</span><button type="button" class="term-clear-btn" data-act="clear">Xóa màn hình</button></div>' +
             '<div class="term-output" data-role="term-out"><span class="t-muted">Bấm "Biên dịch (gcc)" rồi "Chạy", hoặc gõ lệnh trực tiếp bên dưới (gõ help để xem lệnh).</span></div>' +
@@ -2235,15 +2456,29 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           '</div>';
 
         var editor = host.querySelector('[data-role="editor"]'), gutter = host.querySelector('[data-role="gutter"]');
+        var hlLayer = host.querySelector('[data-role="hl-layer"]'), hlCode = host.querySelector('[data-role="hl-code"]');
         var statusEl = host.querySelector('[data-role="status"]'), termOut = host.querySelector('[data-role="term-out"]'), termIn = host.querySelector('[data-role="term-in"]');
         var state = { compiled: null, dirty: true, firstOutput: true };
 
         function syncGutter() {
-          var count = editor.value.split('\n').length, nums = [];
+          var val = editor.value;
+          var count = val.split('\n').length, nums = [];
           for (var i = 1; i <= count; i++) nums.push(i);
           gutter.textContent = nums.join('\n');
-          editor.style.height = Math.max(170, Math.min(460, count * 22 + 24)) + 'px';
+          hlCode.innerHTML = highlightCCode(val) + '\n';
+          var targetH = Math.max(185, Math.min(480, Math.round(count * 24.5) + 28)) + 'px';
+          editor.style.height = targetH;
+          hlLayer.style.height = targetH;
+          gutter.style.height = targetH;
+          hlLayer.scrollTop = editor.scrollTop;
+          hlLayer.scrollLeft = editor.scrollLeft;
+          gutter.scrollTop = editor.scrollTop;
         }
+        editor.addEventListener('scroll', function () {
+          hlLayer.scrollTop = editor.scrollTop;
+          hlLayer.scrollLeft = editor.scrollLeft;
+          gutter.scrollTop = editor.scrollTop;
+        });
         function appendTerm(htmlLine) {
           if (state.firstOutput) { termOut.innerHTML = ''; state.firstOutput = false; }
           termOut.innerHTML += htmlLine + '\n';
@@ -2325,18 +2560,18 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
       var modes = {
         basic: {
           narr: '<strong>1. Cách cơ bản nhất:</strong> <code>struct Student sv1 = {101, "An", 3.50};</code> -> Điền các giá trị đúng theo thứ tự <code>id</code>, <code>name</code>, <code>gpa</code>. Cả 3 nằm chung trong 1 khối nhớ trên Stack.',
-          svg: renderMem({ title: 'Stack: struct Student sv1 = {101, "An", 3.50};', base: 0x7FE0, rows: [{ addr: 0x7FE0, val: '101', kind: 'norm', label: 'sv1.id (4B)' }, { addr: 0x7FE8, val: '0x4010', kind: 'ptr', label: 'sv1.name -> "An"' }, { addr: 0x7FF0, val: '3.50', kind: 'norm', label: 'sv1.gpa (4B)', active: true }], braces: [{ from: 0, to: 2, text: '1 gói hồ sơ Student' }] })
+          svg: renderMem({ title: 'Stack: struct Student sv1 = {101, "An", 3.50};', base: 0x7FE0, rows: [{ addr: 0x7FE0, val: '101', kind: 'norm', label: 'sv1.id (4B)' }, { addr: 0x7FE8, val: '0x4010', kind: 'ptr', label: 'sv1.name -> "An"' }, { addr: 0x7FF0, val: '3.50', kind: 'norm', label: 'sv1.gpa (4B)', active: true }], braces: [{ from: 0, to: 2, text: '1 khối Student liền kề' }] })
         },
         zero: {
-          narr: '<strong>2. Zero-init <code>{0}</code>:</strong> <code>struct Student sv0 = {0};</code> -> Mọi trường số về <code>0</code>, con trỏ về <code>NULL</code>. Cách khởi tạo sạch nhất trước khi nhập dữ liệu.',
+          narr: '<strong>2. Đưa toàn bộ về 0 (<code>{0}</code>):</strong> <code>struct Student sv0 = {0};</code> -> Mọi trường số về <code>0</code>, con trỏ về <code>NULL</code>. Cách khởi tạo sạch nhất trước khi nhập dữ liệu.',
           svg: renderMem({ title: 'Stack: struct Student sv0 = {0};', base: 0x7FE0, rows: [{ addr: 0x7FE0, val: '0', kind: 'zero', label: 'sv0.id = 0' }, { addr: 0x7FE8, val: 'NULL', kind: 'zero', label: 'sv0.name = NULL' }, { addr: 0x7FF0, val: '0.00', kind: 'zero', label: 'sv0.gpa = 0.00' }] })
         },
         desig: {
-          narr: '<strong>3. Khởi tạo chỉ định:</strong> <code>struct Student sv2 = {.name = "Binh", .id = 102};</code> -> Ghi rõ tên trường nên không sợ nhầm thứ tự; trường <code>.gpa</code> bỏ sót tự động về <code>0.00</code>.',
+          narr: '<strong>3. Khởi tạo theo tên trường (Designated Initializer):</strong> <code>struct Student sv2 = {.name = "Binh", .id = 102};</code> -> Ghi rõ tên trường nên không sợ nhầm thứ tự; trường <code>.gpa</code> bỏ sót tự động về <code>0.00</code>.',
           svg: renderMem({ title: 'Stack: struct Student sv2 = {.name="Binh", .id=102};', base: 0x7FE0, rows: [{ addr: 0x7FE0, val: '102', kind: 'norm', label: '.id = 102' }, { addr: 0x7FE8, val: '0x4020', kind: 'ptr', label: '.name -> "Binh"' }, { addr: 0x7FF0, val: '0.00', kind: 'zero', label: '.gpa (tự về 0!)', active: true }] })
         },
         uninit: {
-          narr: '<strong>4. Cẩn thận khi quên khởi tạo trên Stack:</strong> <code>struct Student sv;</code> -> Mọi ô nhớ chứa <strong>rác</strong> còn sót từ trước. Đọc <code>sv.gpa</code> hoặc in <code>sv.name</code> lúc này là Undefined Behavior!',
+          narr: '<strong>4. Cẩn thận khi quên khởi tạo trên Stack:</strong> <code>struct Student sv;</code> -> Mọi ô nhớ chứa <strong>rác</strong> còn sót từ trước. Đọc <code>sv.gpa</code> hoặc in <code>sv.name</code> lúc này gây lỗi hành vi không xác định (<em>Undefined Behavior</em> - có thể in số lạ hoặc crash)!',
           svg: renderMem({ title: 'Stack: struct Student sv; (chưa khởi tạo)', base: 0x7FE0, rows: [{ addr: 0x7FE0, val: '?? (rác)', kind: 'err', label: 'sv.id' }, { addr: 0x7FE8, val: '0x????', kind: 'err', label: 'sv.name (nguy hiểm!)' }, { addr: 0x7FF0, val: '?? (rác)', kind: 'err', label: 'sv.gpa' }] })
         }
       };
@@ -2357,11 +2592,11 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           svg: renderMem({ title: 'Stack: Student sv = {101, "An", {15, 8, 2006}, 3.60};', base: 0x7FD0, rows: [{ addr: 0x7FD0, val: '101', kind: 'norm', label: 'sv.id' }, { addr: 0x7FD8, val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7FE0, val: '15', kind: 'norm', label: 'sv.dob.day' }, { addr: 0x7FE4, val: '8', kind: 'norm', label: 'sv.dob.month' }, { addr: 0x7FE8, val: '2006', kind: 'norm', label: 'sv.dob.year', active: true }, { addr: 0x7FEC, val: '3.60', kind: 'norm', label: 'sv.gpa' }], braces: [{ from: 2, to: 4, text: 'Date dob (12B nhúng thẳng)' }] })
         },
         named: {
-          narr: '<strong>typedef có tag:</strong> <code>typedef struct Date { ... } Date;</code> giúp viết gọn <code>Date dob;</code> mà vẫn giữ được tên <code>struct Date</code> khi cần khai báo trước hoặc tự tham chiếu.',
+          narr: '<strong>typedef có đủ tên gốc:</strong> <code>typedef struct Date { ... } Date;</code> giúp viết gọn <code>Date dob;</code> mà vẫn giữ được tên đầy đủ <code>struct Date</code> khi cần khai báo trước hoặc làm Linked List.',
           svg: renderMem({ title: 'Stack: Date dob = {15, 8, 2006};', base: 0x7FE0, rows: [{ addr: 0x7FE0, val: '15', kind: 'norm', label: 'dob.day (4B)' }, { addr: 0x7FE4, val: '8', kind: 'norm', label: 'dob.month (4B)' }, { addr: 0x7FE8, val: '2006', kind: 'norm', label: 'dob.year (4B)' }], braces: [{ from: 0, to: 2, text: 'sizeof(Date) = 12B' }] })
         },
         selfref: {
-          narr: '<strong>Tự tham chiếu (Danh sách liên kết sinh viên):</strong> Mỗi <code>Node</code> chứa 1 <code>Student data</code> và 1 <strong>con trỏ 8 byte</strong> <code>struct Node *next</code> trỏ sang sinh viên tiếp theo.',
+          narr: '<strong>Struct tự trỏ (Danh sách liên kết sinh viên):</strong> Mỗi <code>Node</code> chứa 1 <code>Student data</code> và 1 <strong>con trỏ 8 byte</strong> <code>struct Node *next</code> trỏ sang sinh viên tiếp theo.',
           svg: renderMemPair(
             { title: 'Node 1 (0x6010)', base: 0x6010, rows: [{ addr: 0x6010, val: 'An (3.60)', kind: 'norm', label: 'data (Student)' }, { addr: 0x6030, val: '0x6040', kind: 'ptr', label: 'next (8B ptr)', active: true }] },
             { title: 'Node 2 (0x6040)', base: 0x6040, rows: [{ addr: 0x6040, val: 'Binh (3.85)', kind: 'norm', label: 'data (Student)' }, { addr: 0x6060, val: 'NULL', kind: 'zero', label: 'next = NULL' }] },
@@ -2397,7 +2632,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           return [
             { narr: '<strong>Bước 1:</strong> Hàm lỗi <code>Student *tao_sai()</code> tạo biến cục bộ <code>Student sv</code> trên Stack hàm tại <code>0x7E80</code>.', svg: renderMem({ title: 'Stack: tao_sai()', base: 0x7E80, rows: [{ addr: 0x7E80, val: '"An"', kind: 'ptr', label: 'sv.name (local)' }, { addr: 0x7E88, val: '3.40', kind: 'norm', label: 'sv.gpa (local)', active: true }] }) },
             { narr: '<strong>Bước 2:</strong> Hàm trả về <code>return &amp;sv;</code> (địa chỉ <code>0x7E80</code> trên Stack sắp bị hủy).', svg: renderMemPair({ title: 'Stack: main()', base: 0x7FF0, rows: [{ addr: 0x7FF0, val: '0x7E80', kind: 'ptr', label: 'p = tao_sai()', active: true }] }, { title: 'Stack: tao_sai() [Sắp hủy]', base: 0x7E80, rows: [{ addr: 0x7E80, val: '"An"', kind: 'ptr', label: 'sv.name' }, { addr: 0x7E88, val: '3.40', kind: 'norm', label: 'sv.gpa' }] }, { arrowText: 'return &sv', arrowErr: true }) },
-            { narr: '<strong>Bước 3:</strong> Hàm kết thúc, vùng <code>0x7E80</code> bị thu hồi! Con trỏ <code>p</code> thành <strong>Dangling Pointer</strong> trỏ vào rác.', svg: renderMemPair({ title: 'Stack: main()', base: 0x7FF0, rows: [{ addr: 0x7FF0, val: '0x7E80', kind: 'err', label: 'p (trỏ vùng chết!)', active: true }] }, { title: 'Vùng Stack đã giải phóng', base: 0x7E80, rows: [{ addr: 0x7E80, val: '?? (rác)', kind: 'err', label: 'bị hàm khác ghi đè' }, { addr: 0x7E88, val: '?? (rác)', kind: 'err', label: 'Undefined Behavior!' }] }, { arrowText: 'DANGLING!', arrowErr: true }) },
+            { narr: '<strong>Bước 3:</strong> Hàm kết thúc, vùng <code>0x7E80</code> bị thu hồi! Con trỏ <code>p</code> thành <strong>Dangling Pointer</strong> trỏ vào rác.', svg: renderMemPair({ title: 'Stack: main()', base: 0x7FF0, rows: [{ addr: 0x7FF0, val: '0x7E80', kind: 'err', label: 'p (trỏ vùng đã xóa!)', active: true }] }, { title: 'Vùng Stack đã giải phóng', base: 0x7E80, rows: [{ addr: 0x7E80, val: '?? (rác)', kind: 'err', label: 'bị hàm khác ghi đè' }, { addr: 0x7E88, val: '?? (rác)', kind: 'err', label: 'Undefined Behavior!' }] }, { arrowText: 'DANGLING!', arrowErr: true }) },
             { narr: '<strong>Bước 4 (Cách đúng):</strong> Trả về <code>Student</code> theo giá trị, HOẶC cấp phát bằng <code>malloc(sizeof(Student))</code> trên <strong>Heap</strong> (sống tới khi gọi <code>free(p)</code>).', svg: renderMemPair({ title: 'Stack: main()', base: 0x7FF0, rows: [{ addr: 0x7FF0, val: '0x6020', kind: 'ptr', label: 'p = malloc(...)' }] }, { title: 'Heap (0x6020)', base: 0x6020, rows: [{ addr: 0x6020, val: '"An"', kind: 'zero', label: 'p->name' }, { addr: 0x6028, val: '3.40', kind: 'zero', label: 'p->gpa (An toàn!)', active: true }] }, { arrowText: 'trỏ Heap 0x6020' }) }
           ];
         }
@@ -2438,11 +2673,11 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           svg: renderMem({ title: 'Stack: Student lop[3] (mỗi phần tử 24B)', base: 0x7FA0, rows: [{ addr: 0x7FA0, val: 'An (3.45)', kind: 'norm', label: 'lop[0] <- p ban đầu' }, { addr: 0x7FB8, val: 'Binh (3.85)', kind: 'zero', label: 'lop[1] <- sau p++ (+24B)', active: true }, { addr: 0x7FD0, val: 'An (3.45)', kind: 'norm', label: 'lop[2] <- sau p++ (+24B)' }] })
         },
         shallow: {
-          narr: '<strong>Shallow Copy (<code>sv2 = sv1;</code>):</strong> Nếu hồ sơ có con trỏ ghi chú trên Heap (<code>char *note</code>), phép gán chỉ sao chép <em>địa chỉ</em> -> cả hai cùng trỏ 1 chỗ (sửa hoặc <code>free</code> làm hỏng nhau). Muốn độc lập phải viết hàm <strong>Deep Copy</strong> cấp vùng Heap mới!',
+          narr: '<strong>Copy nông - Shallow Copy (<code>sv2 = sv1;</code>):</strong> Nếu hồ sơ có con trỏ ghi chú trên Heap (<code>char *note</code>), phép gán chỉ sao chép <em>địa chỉ</em> -> cả hai cùng trỏ 1 chỗ (sửa hoặc <code>free</code> làm hỏng nhau). Muốn độc lập phải viết hàm <strong>Deep Copy</strong> cấp vùng Heap mới!',
           svg: renderMemPair(
             { title: 'Stack: sv1 và sv2 (sau sv2 = sv1)', base: 0x7FE0, rows: [{ addr: 0x7FE0, val: '0x6040', kind: 'ptr', label: 'sv1.note', active: true }, { addr: 0x7FE8, val: '0x6040', kind: 'err', label: 'sv2.note (trỏ chung!)', active: true }] },
             { title: 'Heap (0x6040)', base: 0x6040, rows: [{ addr: 0x6040, val: '"Gioi\\0"', kind: 'norm', label: 'dùng chung 1 vùng' }] },
-            { arrowText: 'nguy cơ double-free', arrowErr: true }
+            { arrowText: 'lỗi double-free!', arrowErr: true }
           )
         },
         cmp: {
@@ -2483,7 +2718,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
           braces.push({ from: startRow, to: rows.length - 1, text: it.kind === 'pad' ? (it.size + 'B padding') : (it.type + ' ' + it.name + ' @+' + it.offset), pad: it.kind === 'pad' });
         }
         document.getElementById('s5-metrics').innerHTML =
-          '<span class="metric-chip">Tổng trường thô: ' + lay.rawSum + 'B</span>' +
+          '<span class="metric-chip">Tổng kích thước trường: ' + lay.rawSum + 'B</span>' +
           '<span class="metric-chip chip-pad">Padding: ' + lay.padBytes + 'B</span>' +
           '<span class="metric-chip chip-blue">sizeof = ' + lay.totalSize + 'B | alignof = ' + lay.maxAlign + '</span>' +
           '<span class="metric-chip">1 triệu SV = ' + lay.totalSize + ' MB</span>';
@@ -2592,6 +2827,7 @@ typedef struct { enum GradeKind tag; union { float score; char letter; } val; } 
     initMod5();
     initMod6();
     initMod7();
+    initCarbonCodeBlocks();
     initCodeLabs();
   </script>
 </body>
