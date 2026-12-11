@@ -96,6 +96,15 @@ assert(!errPtrDot.ok, "Compiler must reject *t.age precedence error.");
 const errEq = sCtx.parseCProgram("typedef struct { int x; } P; int main(void) { P a = {1}; P b = {1}; if (a == b) { return 1; } return 0; }", "p.c");
 assert(!errEq.ok, "Compiler must reject direct struct comparison a == b.");
 
+
+// Verify bit-field address error & self-inclusion error
+const errBf = sCtx.parseCProgram("struct F { unsigned int r : 1; }; int main(void) { struct F f = {1}; printf(\"%p\", &f.r); return 0; }", "bf.c");
+assert(!errBf.ok, "Compiler must reject taking address of bit-field &f.r.");
+
+const errSelf = sCtx.parseCProgram("struct N { int v; struct N next; }; int main(void) { return 0; }", "n.c");
+assert(!errSelf.ok, "Compiler must reject direct self-inclusion struct N next.");
+assert(Object.keys(sCtx.LAB_PRESETS).length === 7, "Expected 7 labs in c-struct.html.");
+
 // 1. No emdash anywhere
 assert(!html.includes("\u2014"), "dsa.html must not contain emdash (\u2014). Use hyphen (-).");
 assert(!agentsMd.includes("\u2014"), "AGENTS.md must not contain emdash (\u2014). Use hyphen (-).");
