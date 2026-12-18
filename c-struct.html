@@ -887,7 +887,7 @@
 
     <!-- BANNER NGU CANH XUYEN SUOT -->
     <div class="story-banner">
-      <strong>Bài toán xuyên suốt:</strong> Ta cùng xây dựng dần một <strong>Hệ thống Quản lý Sinh viên (<code>Student</code>)</strong> thuần lập trình phần mềm. <strong>Phần Cơ bản (Bài 1-4)</strong> ưu tiên dùng mảng <code>char name[16]</code> quen thuộc (hạn chế tối đa con trỏ) để nắm chắc nền tảng; <strong>Phần Nâng cao (Bài 5-6)</strong> giải quyết giới hạn của <code>struct</code> bằng <code>enum</code> &amp; <code>union</code> (Tagged Union) và ghép thành ứng dụng Quản lý Lớp học hoàn chỉnh.
+      <strong>Bài toán xuyên suốt:</strong> Ta cùng xây dựng dần một <strong>Hệ thống Quản lý Sinh viên (<code>Student</code>)</strong> thuần lập trình phần mềm. <strong>Phần Cơ bản (Bài 1-4)</strong> ưu tiên dùng mảng <code>char name[16]</code> quen thuộc (hạn chế tối đa con trỏ) để nắm chắc nền tảng; <strong>Phần Nâng cao (Bài 5-7)</strong> giải quyết giới hạn của <code>struct</code> bằng <code>union</code> &amp; <code>enum</code> (Tagged Union), ghép thành ứng dụng Lớp học hoàn chỉnh, và đào sâu bản chất <code>enum</code> (nhóm hằng liên quan thành 1 kiểu).
     </div>
 
     <!-- QUY UOC BO NHO -->
@@ -913,6 +913,7 @@
         <span class="nav-group-lbl nav-lbl-adv">Nâng cao (Tối ưu &amp; Mở rộng)</span>
         <button type="button" class="module-nav-btn nav-adv" data-target="smod5">Bài 5. Giới hạn Struct -> Union &amp; Enum</button>
         <button type="button" class="module-nav-btn nav-adv" data-target="smod6">Bài 6. Ứng dụng Lớp học hoàn chỉnh &amp; Tổng kết</button>
+        <button type="button" class="module-nav-btn nav-adv" data-target="smod7">Bài 7. Enum: Nhóm hằng thành 1 kiểu</button>
       </div>
     </nav>
 
@@ -1616,6 +1617,146 @@ typedef struct {
         </div>
       </div>
     </section>
+
+    <!-- =================================================================== -->
+    <!-- BAI 7: ENUM - NHOM HANG LIEN QUAN THANH 1 KIEU                      -->
+    <!-- =================================================================== -->
+    <section id="smod7" class="module-section">
+      <div class="lesson-flow">
+        <div class="module-head">
+          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 7: <code>enum</code> - Vì sao cần nhóm các hằng số liên quan thành 1 kiểu?</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> Hiểu <strong>tận gốc lý do <code>enum</code> tồn tại</strong> qua phép đối xứng với <code>struct</code>: nếu <code>struct</code> nhóm nhiều <strong>biến</strong> liên quan thành 1 kiểu dữ liệu, thì <code>enum</code> nhóm nhiều <strong>hằng số</strong> liên quan thành 1 kiểu dữ liệu. Biết cách loại bỏ "con số ma" (magic numbers) và <code>#define</code> rời rạc để code an toàn, tự giải thích và dễ bảo trì.</p>
+        </div>
+
+        <div class="realworld-box">
+          <strong>Bài toán thực tế trong Hệ thống Sinh viên:</strong> Ở Bài 5 ta đã mượn tạm <code>enum GradeKind</code> làm nhãn phân loại cho Tagged Union; bài này sẽ đi sâu vào bản chất gốc và cách dùng chuẩn của <code>enum</code>. Trong Hệ thống Sinh viên, ngoài cờ học bổng <code>0/1</code>, mỗi sinh viên còn có <strong>Trạng thái học tập</strong> gồm 4 khả năng: <em>Đang học</em>, <em>Bảo lưu</em>, <em>Tốt nghiệp</em>, <em>Thôi học</em>.
+          <ul class="refresher-list">
+            <li><strong>Nếu dùng số nguyên trần (<code>int status = 2;</code>):</strong> 3 tháng sau đọc lại <code>if (stu.status == 2)</code>, bạn không thể nhớ nổi <code>2</code> là <em>Bảo lưu</em> hay <em>Tốt nghiệp</em>. Tệ hơn, gán nhầm <code>stu.status = 99;</code> hoặc <code>stu.status = stu.id;</code> trình biên dịch vẫn cho qua!</li>
+            <li><strong>Nếu dùng <code>#define ACTIVE 0</code>, <code>#define ON_LEAVE 1</code>...:</strong> Đã có tên dễ đọc, NHƯNG bộ tiền xử lý chỉ tìm-và-thay-thế chữ thành số trước khi biên dịch. Các hằng số vẫn rời rạc, biến vẫn khai báo là <code>int status</code> chung chung, và khi debug chỉ thấy số <code>2</code> vô hồn.</li>
+          </ul>
+        </div>
+
+        <div class="why-new-box study-only">
+          <strong>Bản chất cốt lõi: Phép đối xứng giữa <code>struct</code> và <code>enum</code></strong>
+          <ul class="refresher-list">
+            <li><strong><code>struct</code> = Nhóm BIẾN liên quan thành 1 kiểu:</strong> Một sinh viên có <code>id</code>, <code>gpa</code>, <code>name</code>. Tất cả biến đó cùng tồn tại <em>đồng thời</em> trong một hồ sơ <code>Student</code>.</li>
+            <li><strong><code>enum</code> = Nhóm HẰNG SỐ liên quan thành 1 kiểu:</strong> Trạng thái sinh viên chỉ có 4 nhãn cố định (<code>ST_ACTIVE</code>, <code>ST_ON_LEAVE</code>, <code>ST_GRADUATED</code>, <code>ST_DROPPED</code>). Tại một thời điểm, biến kiểu <code>enum</code> chỉ mang <em>đúng 1 nhãn</em> trong nhóm đó.</li>
+            <li><strong>Trong RAM:</strong> <code>enum</code> không tốn thêm bộ nhớ đặc biệt - trên hệ thống 32/64-bit phổ biến, mỗi biến <code>enum</code> thường chiếm <code>4 byte</code> (như một số nguyên <code>int</code>), nhưng ở tầng thiết kế code, nó biến "con số vô nghĩa" thành "ngôn ngữ nghiệp vụ".</li>
+          </ul>
+          <strong>4 lý do <code>enum</code> phải tồn tại (mà <code>#define</code> không làm được):</strong>
+          <ol class="refresher-list">
+            <li>Khai báo <code>StudentStatus status;</code> nói rõ ngay cho người đọc lẫn công cụ biết biến này thuộc tập trạng thái nào.</li>
+            <li>Tự đánh số tăng dần (<code>0, 1, 2, 3</code>), chèn thêm trạng thái mới không phải sửa tay các số phía sau.</li>
+            <li>Trình biên dịch biết đủ danh sách nhãn để cảnh báo khi <code>switch</code> thiếu trường hợp.</li>
+            <li>Trình gỡ lỗi (Debugger - công cụ soi giá trị biến khi chạy từng bước) hiển thị thẳng tên <code>ST_GRADUATED</code> thay vì số <code>2</code>.</li>
+          </ol>
+        </div>
+
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Tiến hóa tư duy &amp; So sánh trong RAM: Số ma -&gt; <code>#define</code> -&gt; <code>enum</code></div>
+          <div class="panel study-only">
+            <div class="decl-tabs" id="s8-enum-tabs">
+              <button type="button" class="decl-btn active" data-enum="magic">1. Số ma int (0, 1, 2)</button>
+              <button type="button" class="decl-btn" data-enum="define">2. #define rời rạc</button>
+              <button type="button" class="decl-btn" data-enum="enumtype">3. enum (Nhóm thành 1 kiểu)</button>
+            </div>
+            <div class="step-narration" id="s8-enum-narr"></div>
+            <div class="mem-svg-slot" id="s8-mem-svg"></div>
+            <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Bản chất * Đánh số &amp; Kích thước</span><strong>Câu hỏi dự đoán 1</strong></div>
+            <p class="deep-q-text">Cho đoạn khai báo <code>enum Rank</code> dưới đây. Hãy dự đoán giá trị của từng hằng số và kết quả <code>sizeof(enum Rank)</code>!</p>
+            <div class="nb-code-inline q-code-src" data-filename="enum_numbering.c" data-badge="Tự tăng +1" data-badge-type="ok">#include &lt;stdio.h&gt;
+
+enum Rank {
+  POOR,         // Không gán -> bắt đầu từ bao nhiêu?
+  AVERAGE = 5,  // Gán tường minh = 5
+  GOOD,         // Tự tăng theo phần tử trước -> ?
+  EXCELLENT     // Tự tăng tiếp -> ?
+};
+
+int main(void) {
+  printf("POOR=%d, GOOD=%d, EXCELLENT=%d, size=%zuB\n",
+         POOR, GOOD, EXCELLENT, sizeof(enum Rank));
+  return 0;
+}</div>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="POOR=?, GOOD=?, EXCELLENT=?, sizeof=?" />
+              <button type="button" class="reveal-btn" data-reveal="sans-7-1">Xem đáp án</button>
+            </div>
+            <div class="deep-ans" id="sans-7-1">
+              <p><strong>Đáp án:</strong> <code>POOR = 0</code>, <code>GOOD = 6</code>, <code>EXCELLENT = 7</code>, và trên hệ thống 32/64-bit phổ biến <code>sizeof(enum Rank) = 4</code> byte. Quy tắc của C: phần tử đầu không gán sẽ mặc định là <code>0</code>; mỗi phần tử sau luôn bằng <code>phần tử trước + 1</code>. Dù có 4 hay 40 hằng số, một biến <code>enum</code> chỉ lưu 1 giá trị tại 1 thời điểm nên thường chỉ chiếm <code>4 byte</code> (như <code>int</code>), không cộng dồn như <code>struct</code>.</p>
+            </div>
+          </div>
+
+          <div class="deep-q">
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Thiết kế * struct vs enum</span><strong>Câu hỏi dự đoán 2</strong></div>
+            <p class="deep-q-text">Khi thiết kế phần mềm, tình huống nào dùng <code>struct</code>, tình huống nào dùng <code>enum</code>? Thử phân loại 2 yêu cầu bên dưới:</p>
+            <div class="q-code-grid">
+              <div class="nb-code-inline q-code-src" data-filename="Yêu cầu A: Hồ sơ Sách" data-badge="Nhiều thuộc tính" data-badge-type="ok">// Cần lưu ĐỒNG THỜI cho 1 quyển sách:
+// - mã sách (int)
+// - tên sách (char[32])
+// - giá bán (float)
+// -> Dùng struct hay enum?</div>
+              <div class="nb-code-inline q-code-src" data-filename="Yêu cầu B: Thể loại Sách" data-badge="Chọn 1 nhãn" data-badge-type="ok">// Tại 1 thời điểm, 1 quyển sách chỉ thuộc
+// ĐÚNG 1 trong các thể loại cố định:
+// - Khoa học
+// - Văn học
+// - Lịch sử
+// -> Dùng struct hay enum?</div>
+            </div>
+            <div class="deep-q-actions">
+              <input type="text" class="scratch-input" placeholder="A dùng gì? B dùng gì? Vì sao?" />
+              <button type="button" class="reveal-btn" data-reveal="sans-7-2">Xem đáp án</button>
+            </div>
+            <div class="deep-ans" id="sans-7-2">
+              <p><strong>Đáp án:</strong> <strong>Yêu cầu A dùng <code>struct</code></strong> vì một quyển sách cần giữ <em>đồng thời cả 3 biến</em> (mã, tên, giá). <strong>Yêu cầu B dùng <code>enum</code></strong> vì thể loại là một tập <em>hằng số lựa chọn cố định</em>, mỗi quyển chỉ mang 1 giá trị tại 1 thời điểm. Ngay ở Nhịp 2 bên dưới (cũng như trong Tagged Union ở Bài 5), ta ghép hai thứ lại: đặt 1 trường <code>enum</code> nằm bên trong <code>struct</code>!</p>
+            </div>
+          </div>
+
+          <div class="nb-beat">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Cú pháp chuẩn, Bảng đối chiếu Struct vs Enum &amp; 2 Lưu ý thực tế</span></div>
+            <div class="nb-code-inline">// Cách 1: enum thuần (khi dùng phải viết kèm chữ enum)
+enum HttpCode { HTTP_OK = 200, HTTP_NOT_FOUND = 404 };
+enum HttpCode res = HTTP_OK;
+
+// Cách 2: typedef enum (viết gọn giống typedef struct ở Bài 2)
+typedef enum {
+  ST_ACTIVE,     // 0
+  ST_ON_LEAVE,   // 1
+  ST_GRADUATED,  // 2
+  ST_DROPPED     // 3
+} StudentStatus;
+
+typedef struct {
+  int id;
+  char name[16];
+  StudentStatus status; // Đọc tên kiểu biết ngay miền giá trị hợp lệ!
+} StudentWithStatus;</div>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table class="simple-table">
+                <thead>
+                  <tr><th>Tiêu chí</th><th><code>struct</code> (Bài 1-6)</th><th><code>enum</code> (Bài 7)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Mục đích gốc</td><td>Nhóm nhiều <strong>biến</strong> liên quan thành 1 kiểu</td><td>Nhóm nhiều <strong>hằng số</strong> liên quan thành 1 kiểu</td></tr>
+                  <tr><td>Ngữ nghĩa</td><td>Có tất cả cùng lúc (A <strong>VÀ</strong> B <strong>VÀ</strong> C)</td><td>Chọn 1 trong tập cố định (A <strong>HOẶC</strong> B <strong>HOẶC</strong> C)</td></tr>
+                  <tr><td>Kích thước RAM</td><td>Tổng kích thước các trường + padding</td><td>Thường 4 byte (bằng kích thước 1 <code>int</code>)</td></tr>
+                  <tr><td>Lưu ý thực tế</td><td>Nhớ <code>;</code> cuối khối, tránh padding thừa</td><td><ul class="refresher-list"><li>Đặt tiền tố (<code>ST_...</code>) vì các nhãn <code>enum</code> dùng chung phạm vi tên bên ngoài (không viết kiểu <code>StudentStatus.ST_ACTIVE</code>), tránh trùng tên giữa 2 <code>enum</code>.</li><li>Trong C, <code>enum</code> vẫn liên thông với <code>int</code> nên gán số ngoài danh sách (như <code>99</code>) vẫn có thể biên dịch qua - cần giữ kỷ luật chỉ dùng tên nhãn.</li></ul></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="beat-block">
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Gắn <code>enum StudentStatus</code> vào <code>struct Student</code> &amp; xử lý bằng <code>switch</code></div>
+          <div class="code-lab" data-lab="lab7"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -1880,10 +2021,12 @@ typedef struct {
       }
       if (depth > 0) errors.push(filename + ':' + lines.length + ': error: expected \'}\' at end of input');
 
-      var enumConsts = {};
-      var enumRe = /enum(?:\s+[A-Za-z_]\w*)?\s*\{([\s\S]*?)\}\s*;/g, em;
+      var enumConsts = {}, enumTypes = {};
+      var enumRe = /(typedef\s+)?enum(?:\s+([A-Za-z_]\w*))?\s*\{([\s\S]*?)\}\s*([A-Za-z_]\w*)?\s*;/g, em;
       while ((em = enumRe.exec(clean)) !== null) {
-        var eItems = em[1].split(','), eVal = 0;
+        if (em[2]) enumTypes[em[2]] = true;
+        if (em[4]) enumTypes[em[4]] = true;
+        var eItems = em[3].split(','), eVal = 0;
         for (var ei = 0; ei < eItems.length; ei++) {
           var et = eItems[ei].trim();
           if (!et) continue;
@@ -2017,7 +2160,7 @@ typedef struct {
           }
         }
       }
-      return { ok: errors.length === 0, errors: errors, warnings: warnings, structDefs: structDefs, enumConsts: enumConsts, functions: functions };
+      return { ok: errors.length === 0, errors: errors, warnings: warnings, structDefs: structDefs, enumConsts: enumConsts, enumTypes: enumTypes, functions: functions };
     }
 
     function splitArgs(str) {
@@ -2087,7 +2230,7 @@ typedef struct {
     function executeCProgram(parsed) {
       var stdout = [], addrCounter = 0x7FF0;
       function nextAddr(step) { var a = '0x' + addrCounter.toString(16).toUpperCase(); addrCounter -= (step || 0x20); return a; }
-      var structDefs = parsed.structDefs, enumConsts = parsed.enumConsts || {}, functions = parsed.functions;
+      var structDefs = parsed.structDefs, enumConsts = parsed.enumConsts || {}, enumTypes = parsed.enumTypes || {}, functions = parsed.functions;
 
       function parseStatements(body) {
         var stmts = [], cur = '', depth = 0, paren = 0, inStr = false;
@@ -2100,7 +2243,7 @@ typedef struct {
             else if (c === '{') depth++;
             else if (c === '}') {
               depth--; cur += c;
-              if (depth === 0 && paren === 0 && /^(if|else|for|while)\b/.test(cur.trim())) { if (!/^\s*else\b/.test(body.slice(i + 1))) { stmts.push(cur.trim()); cur = ''; } }
+              if (depth === 0 && paren === 0 && /^(if|else|for|while|switch)\b/.test(cur.trim())) { if (!/^\s*else\b/.test(body.slice(i + 1))) { stmts.push(cur.trim()); cur = ''; } }
               continue;
             } else if (c === ';' && depth === 0 && paren === 0) { if (cur.trim()) stmts.push(cur.trim()); cur = ''; continue; }
           }
@@ -2254,7 +2397,34 @@ typedef struct {
         for (var i = 0; i < stmts.length; i++) {
           var st = stmts[i].trim();
           if (!st) continue;
+          if (st === 'break') { return { broke: true }; }
           if (st.startsWith('return')) { var rExpr = st.slice(6).trim(); return { returned: true, value: rExpr ? evalExpr(rExpr, env) : undefined }; }
+
+          var swM = st.match(/^switch\s*\(([\s\S]+?)\)\s*\{([\s\S]*)\}$/);
+          if (swM) {
+            var swVal = evalExpr(swM[1], env), swBody = swM[2];
+            var caseRe = /\b(?:case\s+([^:]+)|default)\s*:/g, cm, locs = [];
+            while ((cm = caseRe.exec(swBody)) !== null) {
+              locs.push({ idx: cm.index, end: cm.index + cm[0].length, isDefault: !cm[1], expr: cm[1] ? cm[1].trim() : null });
+            }
+            var startCase = -1;
+            for (var li = 0; li < locs.length; li++) {
+              if (!locs[li].isDefault && evalExpr(locs[li].expr, env) === swVal) { startCase = li; break; }
+            }
+            if (startCase === -1) {
+              for (var li2 = 0; li2 < locs.length; li2++) { if (locs[li2].isDefault) { startCase = li2; break; } }
+            }
+            if (startCase !== -1) {
+              for (var ci = startCase; ci < locs.length; ci++) {
+                var cEnd = (ci + 1 < locs.length) ? locs[ci + 1].idx : swBody.length;
+                var cBody = swBody.slice(locs[ci].end, cEnd);
+                var cRes = execBlock(cBody, env);
+                if (cRes && cRes.returned) return cRes;
+                if (cRes && cRes.broke) break;
+              }
+            }
+            continue;
+          }
 
           var forM = st.match(/^for\s*\(([^;]*);([^;]*);([^)]*)\)\s*\{([\s\S]*)\}$/);
           if (forM) {
@@ -2342,6 +2512,9 @@ typedef struct {
             else { var srcVal = evalExpr(initRhs, env); env[stDecl[2]] = cloneStructVal(srcVal); env[stDecl[2]].__addr = nextAddr(); }
             continue;
           }
+
+          var enumDecl = st.match(/^(?:const\s+)?(?:enum\s+)?([A-Za-z_]\w*)\s+([A-Za-z_]\w*)(?:\s*=\s*([\s\S]+))?$/);
+          if (enumDecl && enumTypes[enumDecl[1]]) { env[enumDecl[2]] = enumDecl[3] ? evalExpr(enumDecl[3], env) : 0; continue; }
 
           var primDecl = st.match(/^(?:const\s+)?(?:unsigned\s+)?(int|float|double|long|short|char|size_t)\s+([A-Za-z_]\w*)(?:\s*=\s*([\s\S]+))?$/);
           if (primDecl) { env[primDecl[2]] = primDecl[3] ? evalExpr(primDecl[3], env) : 0; continue; }
@@ -2610,13 +2783,69 @@ typedef struct {
           '  return 0;',
           '}'
         ].join('\n')
+      },
+      lab7: {
+        filename: 'bai7_enum.c',
+        exe: './bai7_enum',
+        hint: 'Thử đổi trạng thái của một sinh viên trong mảng <code>students</code> thành <code>ST_DROPPED</code>, rồi bấm <strong>Biên dịch</strong> &amp; <strong>Chạy</strong>!',
+        code: [
+          '#include <stdio.h>',
+          '',
+          '// Group related status constants into 1 type',
+          'typedef enum {',
+          '  ST_ACTIVE,     // 0',
+          '  ST_ON_LEAVE,   // 1',
+          '  ST_GRADUATED,  // 2',
+          '  ST_DROPPED     // 3',
+          '} StudentStatus;',
+          '',
+          '// Group related variables into 1 type (using the enum above)',
+          'typedef struct {',
+          '  int id;',
+          '  char name[16];',
+          '  StudentStatus status;',
+          '} StudentWithStatus;',
+          '',
+          'void print_status(const StudentWithStatus *s) {',
+          '  printf("#%d %-5s -> ", s->id, s->name);',
+          '  // Omit default: compiler can warn if a new enum case is unhandled',
+          '  switch (s->status) {',
+          '    case ST_ACTIVE:',
+          '      printf("Active (code=%d)\\n", s->status);',
+          '      break;',
+          '    case ST_ON_LEAVE:',
+          '      printf("On leave (code=%d)\\n", s->status);',
+          '      break;',
+          '    case ST_GRADUATED:',
+          '      printf("Graduated (code=%d)\\n", s->status);',
+          '      break;',
+          '    case ST_DROPPED:',
+          '      printf("Dropped (code=%d)\\n", s->status);',
+          '      break;',
+          '  }',
+          '}',
+          '',
+          'int main(void) {',
+          '  StudentWithStatus students[3] = {',
+          '    {101, "An", ST_ACTIVE},',
+          '    {102, "Binh", ST_ON_LEAVE},',
+          '    {103, "Chi", ST_GRADUATED}',
+          '  };',
+          '',
+          '  printf("sizeof(StudentStatus) = %zu byte\\n", sizeof(StudentStatus));',
+          '  for (int i = 0; i < 3; i++) {',
+          '    print_status(&students[i]);',
+          '  }',
+          '  return 0;',
+          '}'
+        ].join('\n')
       }
     };
 
     var LAB_INSTANCES = {};
 
     function highlightCCode(src) {
-      var tokenRe = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma)\b(?:\s*<[^>]+>)?)|\b(struct|typedef|union|enum|const|static|extern|return|if|else|for|while|do|switch|case|break|continue|sizeof|alignof|_Alignof|offsetof|NULL)\b|\b(int|float|double|char|void|unsigned|signed|long|short|size_t|Student|Date|Node|Grade|GradeVal|GradeKind|AcademicFlags|Flags|Status|Transcript|StudentBad|StudentOpt|Bad4|Opt4|CachA|CachB|BoxS|BoxU|BadGrade|Kind)\b|\b([A-Za-z_]\w*)(?=\s*\()|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[fFuUlL]*)\b|(->|==|!=|<=|>=|&&|\|\||\+=|-=|\+\+|--)/gm;
+      var tokenRe = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma)\b(?:\s*<[^>]+>)?)|\b(struct|typedef|union|enum|const|static|extern|return|if|else|for|while|do|switch|case|default|break|continue|sizeof|alignof|_Alignof|offsetof|NULL)\b|\b(int|float|double|char|void|unsigned|signed|long|short|size_t|Student|Date|Node|Grade|GradeVal|GradeKind|AcademicFlags|Flags|Status|StudentStatus|StudentWithStatus|Rank|HttpCode|Transcript|StudentBad|StudentOpt|Bad4|Opt4|CachA|CachB|BoxS|BoxU|BadGrade|Kind)\b|\b([A-Za-z_]\w*)(?=\s*\()|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[fFuUlL]*)\b|(->|==|!=|<=|>=|&&|\|\||\+=|-=|\+\+|--)/gm;
       var out = '', last = 0, m;
       while ((m = tokenRe.exec(src)) !== null) {
         if (m.index > last) out += escXml(src.slice(last, m.index));
@@ -3390,6 +3619,58 @@ typedef struct {
       render();
     }
 
+    function initMod8() {
+      var modes = {
+        magic: {
+          narr: '<strong>1. Số ma (Magic Number):</strong> Trong RAM chỉ có số <code>2</code> và thậm chí có thể bị gán nhầm <code>99</code>. Không ai biết <code>2</code> là Tốt nghiệp hay Bảo lưu, trình biên dịch cũng không báo lỗi.',
+          svg: renderMem({
+            title: 'Cách 1: Dùng int status (Số ma - Dễ nhầm!)',
+            schema: 'int status = 2; // 2 = ???  Assigning status = 99 still compiles!',
+            base: 0x7FE0,
+            rows: [
+              { addr: 0x7FE0, type: 'int (4B)', val: '101', label: 'stu.id' },
+              { addr: 0x7FE4, type: 'char[16]', val: '"An"', label: 'stu.name' },
+              { addr: 0x7FF4, type: 'int (4B)', val: '2 (or 99!)', kind: 'err', label: 'stu.status (magic number)', active: true }
+            ]
+          })
+        },
+        define: {
+          narr: '<strong>2. #define rời rạc:</strong> Bộ tiền xử lý thay chữ <code>GRADUATED</code> thành số <code>2</code> trước khi biên dịch. Đỡ quên hơn, nhưng 4 hằng số không thành 1 kiểu chung - khi debug vẫn chỉ thấy số <code>2</code> và kiểu biến vẫn là <code>int</code>.',
+          svg: renderMem({
+            title: 'Cách 2: #define rời rạc (Chưa thành kiểu)',
+            schema: '#define GRADUATED 2  ->  int status = 2; (text replace only)',
+            base: 0x7FE0,
+            rows: [
+              { addr: 0x7FE0, type: 'int (4B)', val: '101', label: 'stu.id' },
+              { addr: 0x7FE4, type: 'char[16]', val: '"An"', label: 'stu.name' },
+              { addr: 0x7FF4, type: 'int (4B)', val: '2', kind: 'pad', label: 'stu.status (still int)', active: true }
+            ]
+          })
+        },
+        enumtype: {
+          narr: '<strong>3. enum StudentStatus (Nhóm hằng thành 1 kiểu):</strong> Trong RAM vẫn gọn đúng <code>4 byte</code> như <code>int</code>, nhưng ở tầng thiết kế, 4 hằng số được gom thành 1 kiểu <code>StudentStatus</code> rõ ràng cho cả người đọc, <code>switch</code> và debugger!',
+          svg: renderMem({
+            title: 'Cách 3: enum StudentStatus (Gọn 4B + Rõ kiểu)',
+            schema: 'typedef enum { ST_ACTIVE, ..., ST_GRADUATED } StudentStatus;',
+            base: 0x7FE0,
+            rows: [
+              { addr: 0x7FE0, type: 'int (4B)', val: '101', label: 'stu.id' },
+              { addr: 0x7FE4, type: 'char[16]', val: '"An"', label: 'stu.name' },
+              { addr: 0x7FF4, type: 'enum (4B)', val: '2 (ST_GRADUATED)', kind: 'zero', label: 'stu.status [StudentStatus]', active: true }
+            ]
+          })
+        }
+      };
+      var btns = document.querySelectorAll('#s8-enum-tabs .decl-btn');
+      function render(k) {
+        btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-enum') === k); });
+        document.getElementById('s8-enum-narr').innerHTML = modes[k].narr;
+        document.getElementById('s8-mem-svg').innerHTML = modes[k].svg;
+      }
+      btns.forEach(function (b) { b.addEventListener('click', function () { render(b.getAttribute('data-enum')); }); });
+      render('magic');
+    }
+
     function initShell() {
       var navBtns = document.querySelectorAll('.module-nav-btn'), sections = document.querySelectorAll('.module-section');
       navBtns.forEach(function (btn) {
@@ -3431,6 +3712,7 @@ typedef struct {
     initMod4();
     initMod6();
     initMod7();
+    initMod8();
     initCarbonCodeBlocks();
     initCodeLabs();
   </script>

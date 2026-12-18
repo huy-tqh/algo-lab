@@ -308,7 +308,7 @@ async function run() {
       })()`,
     });
     const sr = stRes.result.value;
-    if (sr.navCount !== 6 || sr.results.some((r) => r.svgs < 1 || !r.hasOk || r.overflowX > 4)) {
+    if (sr.navCount !== 7 || sr.results.some((r) => r.svgs < 1 || !r.hasOk || r.overflowX > 4)) {
       throw new Error(`[c-struct/${vp.label}] check failed: ${JSON.stringify(sr)}`);
     }
     const shot = await call("Page.captureScreenshot", { format: "png" });
