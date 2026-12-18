@@ -1624,36 +1624,39 @@ typedef struct {
     <section id="smod7" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 7: <code>enum</code> - Nhóm hằng số thành 1 kiểu</h2>
+          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 7: <code>enum</code> - Biến hàng loạt <code>#define</code> thành 1 kiểu</h2>
           <p class="module-goal"><strong>Mục tiêu:</strong> <code>struct</code> nhóm <strong>biến</strong> thành 1 kiểu; <code>enum</code> nhóm <strong>hằng số</strong> thành 1 kiểu.</p>
         </div>
 
         <div class="realworld-box">
-          <strong>Vấn đề (nối tiếp Bài 4):</strong> Mỗi <code>Student</code> cần lưu thêm <strong>trạng thái</strong> (Đang học, Bảo lưu, Tốt nghiệp, Thôi học).
-          <ul class="refresher-list">
-            <li>Nếu dùng số <code>int status = 2;</code>: đọc lại không nhớ <code>2</code> là gì (<em>số ma thuật</em>), gán nhầm <code>99</code> vẫn chạy.</li>
-            <li>Giải pháp: dùng <code>enum</code> đặt tên dễ đọc cho từng con số và gom thành 1 kiểu riêng.</li>
-          </ul>
+          <strong>Vấn đề (nối tiếp Bài 4):</strong> Cần lưu trạng thái cho <code>Student</code>. Nếu viết bằng hàng loạt <code>#define</code> rời rạc thì phải tự đánh số tay và biến vẫn là <code>int</code> chung chung. Gom lại thành <code>enum</code> sẽ tự đánh số và tạo thành 1 kiểu riêng:
+          <div class="q-code-grid" style="margin-top:8px;">
+            <div class="nb-code-inline q-code-src" data-filename="1_hang_loat_define.c" data-badge="Rời rạc" data-badge-type="warn">#define ST_ACTIVE     0
+#define ST_ON_LEAVE   1
+#define ST_GRADUATED  2
+#define ST_DROPPED    3
+
+// Phai tu danh so 0..3, bien van la int:
+int status = ST_GRADUATED;</div>
+            <div class="nb-code-inline q-code-src" data-filename="2_gom_thanh_enum.c" data-badge="1 kiểu chung" data-badge-type="ok">typedef enum {
+  ST_ACTIVE,     // tự = 0
+  ST_ON_LEAVE,   // tự = 1
+  ST_GRADUATED,  // tự = 2
+  ST_DROPPED     // tự = 3
+} StudentStatus;
+
+StudentStatus status = ST_GRADUATED;</div>
+          </div>
         </div>
 
         <div class="beat-block">
-          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Định nghĩa <code>enum</code> &amp; xem trong RAM</div>
-          <div class="nb-code-inline">typedef enum {
-  ST_ACTIVE,     // 0 (mặc định bắt đầu từ 0)
-  ST_ON_LEAVE,   // 1 (tự tăng +1)
-  ST_GRADUATED,  // 2
-  ST_DROPPED     // 3
-} StudentStatus;</div>
-          <ul class="refresher-list" style="margin:8px 0 12px;">
-            <li>Mỗi tên bên trong là một <strong>hằng số nguyên</strong>.</li>
-            <li>Trong RAM, một biến <code>StudentStatus</code> chỉ lưu 1 giá trị tại 1 thời điểm (thường 4 byte như <code>int</code>).</li>
-          </ul>
-
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Mô phỏng tương tác Code &amp; RAM: <code>#define</code> vs <code>enum</code></div>
           <div class="panel study-only">
             <div class="decl-tabs" id="s8-enum-tabs">
-              <button type="button" class="decl-btn active" data-enum="magic">1. Dùng int (Số ma thuật)</button>
-              <button type="button" class="decl-btn" data-enum="enumtype">2. Dùng enum StudentStatus</button>
+              <button type="button" class="decl-btn active" data-enum="define">1. Hàng loạt #define (rời rạc)</button>
+              <button type="button" class="decl-btn" data-enum="enumtype">2. Gom thành enum (1 kiểu)</button>
             </div>
+            <div id="s8-enum-code" style="margin-bottom:10px;"></div>
             <div class="step-narration" id="s8-enum-narr"></div>
             <div class="mem-svg-slot" id="s8-mem-svg"></div>
             <div class="mem-scroll-hint">Vuốt ngang trên hình nếu màn hình hẹp &rarr;</div>
@@ -3571,24 +3574,41 @@ int main(void) {
 
     function initMod8() {
       var modes = {
-        magic: {
-          narr: '<strong>1. Số ma thuật:</strong> RAM chỉ lưu số <code>2</code> (khó nhớ), gán nhầm <code>99</code> vẫn chạy.',
+        define: {
+          codeTitle: 'define_roi_rac.c',
+          code: [
+            '#define ST_ACTIVE    0',
+            '#define ST_ON_LEAVE  1',
+            '#define ST_GRADUATED 2',
+            '#define ST_DROPPED   3',
+            '',
+            'int status = ST_GRADUATED; // chi thay chu -> thanh: int status = 2;'
+          ].join('\n'),
+          narr: '<strong>1. Hàng loạt <code>#define</code>:</strong> Trước khi biên dịch, <code>ST_GRADUATED</code> bị thay thành số <code>2</code>. Các hằng số không thuộc kiểu nào, <code>status</code> vẫn chỉ là <code>int</code> (4B).',
           svg: renderMem({
-            title: 'Cách 1: Dùng int status (Số ma thuật)',
-            schema: 'int status = 2; // 2 = ???  Assigning 99 still compiles!',
+            title: 'RAM khi dùng #define rời rạc',
+            schema: 'int status = 2; // vẫn là int chung chung, gán 99 vẫn chạy',
             base: 0x7FE0,
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '101', label: 'stu.id' },
               { addr: 0x7FE4, type: 'char[16]', val: '"An"', label: 'stu.name' },
-              { addr: 0x7FF4, type: 'int (4B)', val: '2 (or 99!)', kind: 'err', label: 'stu.status (magic number)', active: true }
+              { addr: 0x7FF4, type: 'int (4B)', val: '2', kind: 'err', label: 'stu.status (chỉ là int)', active: true }
             ]
           })
         },
         enumtype: {
-          narr: '<strong>2. enum StudentStatus:</strong> RAM vẫn 4 byte như <code>int</code>, nhưng 4 hằng được gom thành 1 kiểu rõ ràng.',
+          codeTitle: 'enum_1_kieu.c',
+          code: [
+            'typedef enum {',
+            '  ST_ACTIVE, ST_ON_LEAVE, ST_GRADUATED, ST_DROPPED',
+            '} StudentStatus;',
+            '',
+            'StudentStatus status = ST_GRADUATED; // ro kieu, tu danh so 0..3'
+          ].join('\n'),
+          narr: '<strong>2. Gom thành <code>enum StudentStatus</code>:</strong> RAM vẫn gọn đúng <code>4 byte</code> như <code>int</code>, nhưng 4 hằng được gom thành 1 kiểu <code>StudentStatus</code> rõ ràng.',
           svg: renderMem({
-            title: 'Cách 2: enum StudentStatus (Gọn 4B + Rõ kiểu)',
-            schema: 'typedef enum { ST_ACTIVE, ..., ST_GRADUATED } StudentStatus;',
+            title: 'RAM khi dùng enum StudentStatus (Gọn 4B + Rõ kiểu)',
+            schema: 'StudentStatus status = ST_GRADUATED;',
             base: 0x7FE0,
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '101', label: 'stu.id' },
@@ -3600,12 +3620,22 @@ int main(void) {
       };
       var btns = document.querySelectorAll('#s8-enum-tabs .decl-btn');
       function render(k) {
+        var m = modes[k];
         btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-enum') === k); });
-        document.getElementById('s8-enum-narr').innerHTML = modes[k].narr;
-        document.getElementById('s8-mem-svg').innerHTML = modes[k].svg;
+        var lines = m.code.split('\n').map(function (_, i) { return i + 1; }).join('\n');
+        document.getElementById('s8-enum-code').innerHTML =
+          '<div class="carbon-window carbon-compact">' +
+            '<div class="carbon-bar"><div class="carbon-bar-left">' +
+              '<span class="carbon-dots" aria-hidden="true"><span class="carbon-dot dot-red"></span><span class="carbon-dot dot-yellow"></span><span class="carbon-dot dot-green"></span></span>' +
+              '<span class="carbon-title">' + escXml(m.codeTitle) + '</span>' +
+            '</div></div>' +
+            '<div class="carbon-body"><div class="carbon-lines" aria-hidden="true">' + lines + '</div><pre class="carbon-pre"><code>' + highlightCCode(m.code) + '</code></pre></div>' +
+          '</div>';
+        document.getElementById('s8-enum-narr').innerHTML = m.narr;
+        document.getElementById('s8-mem-svg').innerHTML = m.svg;
       }
       btns.forEach(function (b) { b.addEventListener('click', function () { render(b.getAttribute('data-enum')); }); });
-      render('magic');
+      render('define');
     }
 
     function initShell() {
