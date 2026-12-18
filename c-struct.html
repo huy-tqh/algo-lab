@@ -1651,9 +1651,8 @@ typedef struct {
 
           <div class="panel study-only">
             <div class="decl-tabs" id="s8-enum-tabs">
-              <button type="button" class="decl-btn active" data-enum="magic">1. Số ma thuật (int)</button>
-              <button type="button" class="decl-btn" data-enum="define">2. #define rời rạc</button>
-              <button type="button" class="decl-btn" data-enum="enumtype">3. enum (1 kiểu chung)</button>
+              <button type="button" class="decl-btn active" data-enum="magic">1. Dùng int (Số ma thuật)</button>
+              <button type="button" class="decl-btn" data-enum="enumtype">2. Dùng enum StudentStatus</button>
             </div>
             <div class="step-narration" id="s8-enum-narr"></div>
             <div class="mem-svg-slot" id="s8-mem-svg"></div>
@@ -1664,24 +1663,24 @@ typedef struct {
             <div class="deep-q-top"><span class="lvl-tag lvl-mem">Kiểm tra nhanh</span><strong>Đoán giá trị &amp; kích thước</strong></div>
             <div class="nb-code-inline q-code-src" data-filename="enum_numbering.c" data-badge="Tự tăng +1" data-badge-type="ok">#include &lt;stdio.h&gt;
 
-enum Rank {
-  POOR,         // ?
-  AVERAGE = 5,  // 5
-  GOOD,         // ?
-  EXCELLENT     // ?
+enum StudentStatus {
+  ST_ACTIVE,       // ?
+  ST_ON_LEAVE = 5, // 5
+  ST_GRADUATED,    // ?
+  ST_DROPPED       // ?
 };
 
 int main(void) {
-  printf("POOR=%d, GOOD=%d, EXCELLENT=%d, size=%zuB\n",
-         POOR, GOOD, EXCELLENT, sizeof(enum Rank));
+  printf("ACTIVE=%d, GRAD=%d, DROP=%d, size=%zuB\n",
+         ST_ACTIVE, ST_GRADUATED, ST_DROPPED, sizeof(enum StudentStatus));
   return 0;
 }</div>
             <div class="deep-q-actions">
-              <input type="text" class="scratch-input" placeholder="POOR=?, GOOD=?, EXCELLENT=?, size=?" />
+              <input type="text" class="scratch-input" placeholder="ACTIVE=?, GRAD=?, DROP=?, size=?" />
               <button type="button" class="reveal-btn" data-reveal="sans-7-1">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-7-1">
-              <p><strong>Đáp án:</strong> <code>POOR = 0</code>, <code>GOOD = 6</code>, <code>EXCELLENT = 7</code>, <code>size = 4B</code> (mỗi phần tử sau tự tăng <code>+1</code>; biến <code>enum</code> chỉ giữ 1 nhãn nên cỡ 4 byte như <code>int</code>).</p>
+              <p><strong>Đáp án:</strong> <code>ST_ACTIVE = 0</code>, <code>ST_GRADUATED = 6</code>, <code>ST_DROPPED = 7</code>, <code>size = 4B</code> (mỗi phần tử sau tự tăng <code>+1</code>; biến <code>enum</code> chỉ giữ 1 nhãn nên cỡ 4 byte như <code>int</code>).</p>
             </div>
           </div>
         </div>
@@ -2796,7 +2795,7 @@ int main(void) {
     var LAB_INSTANCES = {};
 
     function highlightCCode(src) {
-      var tokenRe = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma)\b(?:\s*<[^>]+>)?)|\b(struct|typedef|union|enum|const|static|extern|return|if|else|for|while|do|switch|case|default|break|continue|sizeof|alignof|_Alignof|offsetof|NULL)\b|\b(int|float|double|char|void|unsigned|signed|long|short|size_t|Student|Date|Node|Grade|GradeVal|GradeKind|AcademicFlags|Flags|Status|StudentStatus|StudentWithStatus|Rank|HttpCode|Transcript|StudentBad|StudentOpt|Bad4|Opt4|CachA|CachB|BoxS|BoxU|BadGrade|Kind)\b|\b([A-Za-z_]\w*)(?=\s*\()|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[fFuUlL]*)\b|(->|==|!=|<=|>=|&&|\|\||\+=|-=|\+\+|--)/gm;
+      var tokenRe = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma)\b(?:\s*<[^>]+>)?)|\b(struct|typedef|union|enum|const|static|extern|return|if|else|for|while|do|switch|case|default|break|continue|sizeof|alignof|_Alignof|offsetof|NULL)\b|\b(int|float|double|char|void|unsigned|signed|long|short|size_t|Student|Date|Node|Grade|GradeVal|GradeKind|AcademicFlags|Flags|Status|StudentStatus|StudentWithStatus|Transcript|StudentBad|StudentOpt|Bad4|Opt4|CachA|CachB|BoxS|BoxU|BadGrade|Kind)\b|\b([A-Za-z_]\w*)(?=\s*\()|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[fFuUlL]*)\b|(->|==|!=|<=|>=|&&|\|\||\+=|-=|\+\+|--)/gm;
       var out = '', last = 0, m;
       while ((m = tokenRe.exec(src)) !== null) {
         if (m.index > last) out += escXml(src.slice(last, m.index));
@@ -3585,23 +3584,10 @@ int main(void) {
             ]
           })
         },
-        define: {
-          narr: '<strong>2. #define rời rạc:</strong> Chỉ thay chữ thành số <code>2</code> trước khi biên dịch; các hằng chưa thành 1 kiểu.',
-          svg: renderMem({
-            title: 'Cách 2: #define rời rạc',
-            schema: '#define GRADUATED 2  ->  int status = 2;',
-            base: 0x7FE0,
-            rows: [
-              { addr: 0x7FE0, type: 'int (4B)', val: '101', label: 'stu.id' },
-              { addr: 0x7FE4, type: 'char[16]', val: '"An"', label: 'stu.name' },
-              { addr: 0x7FF4, type: 'int (4B)', val: '2', kind: 'pad', label: 'stu.status (still int)', active: true }
-            ]
-          })
-        },
         enumtype: {
-          narr: '<strong>3. enum StudentStatus:</strong> RAM vẫn 4 byte như <code>int</code>, nhưng 4 hằng được gom thành 1 kiểu rõ ràng.',
+          narr: '<strong>2. enum StudentStatus:</strong> RAM vẫn 4 byte như <code>int</code>, nhưng 4 hằng được gom thành 1 kiểu rõ ràng.',
           svg: renderMem({
-            title: 'Cách 3: enum StudentStatus (Gọn 4B + Rõ kiểu)',
+            title: 'Cách 2: enum StudentStatus (Gọn 4B + Rõ kiểu)',
             schema: 'typedef enum { ST_ACTIVE, ..., ST_GRADUATED } StudentStatus;',
             base: 0x7FE0,
             rows: [
