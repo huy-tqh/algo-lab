@@ -1624,26 +1624,36 @@ typedef struct {
     <section id="smod7" class="module-section">
       <div class="lesson-flow">
         <div class="module-head">
-          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 7: <code>enum</code> - Nhóm hằng số liên quan thành 1 kiểu</h2>
-          <p class="module-goal"><strong>Mục tiêu:</strong> Nối tiếp mảng <code>Student</code> ở Bài 4, biết dùng <code>enum</code> để nhóm các <strong>hằng số</strong> liên quan thành 1 kiểu (đối xứng với <code>struct</code> nhóm <strong>biến</strong> thành 1 kiểu), thay thế số ma thuật và <code>#define</code> rời rạc.</p>
+          <h2><span class="level-pill pill-adv">Nâng cao</span>Bài 7: <code>enum</code> - Nhóm hằng số thành 1 kiểu</h2>
+          <p class="module-goal"><strong>Mục tiêu:</strong> <code>struct</code> nhóm <strong>biến</strong> thành 1 kiểu; <code>enum</code> nhóm <strong>hằng số</strong> thành 1 kiểu.</p>
         </div>
 
         <div class="realworld-box">
-          <strong>Bài toán nối tiếp Bài 4:</strong> Ở Bài 4 ta đã quản lý lớp <code>Student</code> (<code>id</code>, <code>gpa</code>, <code>name[16]</code>). Nay mỗi sinh viên cần thêm <strong>Trạng thái học tập</strong> (<em>Đang học</em>, <em>Bảo lưu</em>, <em>Tốt nghiệp</em>, <em>Thôi học</em>):
+          <strong>Vấn đề (nối tiếp Bài 4):</strong> Mỗi <code>Student</code> cần lưu thêm <strong>trạng thái</strong> (Đang học, Bảo lưu, Tốt nghiệp, Thôi học).
           <ul class="refresher-list">
-            <li><strong>Dùng <code>int status = 2;</code> (số ma thuật):</strong> Đọc lại <code>if (stu.status == 2)</code> không biết <code>2</code> là gì; gán nhầm <code>stu.status = 99;</code> vẫn biên dịch qua.</li>
-            <li><strong>Dùng <code>#define ACTIVE 0</code>...:</strong> Chỉ là thay chữ trước khi biên dịch; các hằng vẫn rời rạc, biến vẫn là <code>int</code>, khi debug chỉ thấy số <code>2</code>.</li>
-            <li><strong>Dùng <code>enum StudentStatus</code>:</strong> Nhóm 4 hằng thành 1 kiểu (tự đánh số <code>0, 1, 2, 3</code>), đọc tên kiểu biết ngay tập giá trị, <code>switch</code> cảnh báo khi thiếu <code>case</code>, debugger hiện thẳng tên nhãn.</li>
+            <li>Nếu dùng số <code>int status = 2;</code>: đọc lại không nhớ <code>2</code> là gì (<em>số ma thuật</em>), gán nhầm <code>99</code> vẫn chạy.</li>
+            <li>Giải pháp: dùng <code>enum</code> đặt tên dễ đọc cho từng con số và gom thành 1 kiểu riêng.</li>
           </ul>
         </div>
 
         <div class="beat-block">
-          <div class="beat-title"><span class="beat-num">Nhịp 1</span> So sánh trong RAM: Số ma thuật -&gt; <code>#define</code> -&gt; <code>enum</code></div>
+          <div class="beat-title"><span class="beat-num">Nhịp 1</span> Định nghĩa <code>enum</code> &amp; xem trong RAM</div>
+          <div class="nb-code-inline">typedef enum {
+  ST_ACTIVE,     // 0 (mặc định bắt đầu từ 0)
+  ST_ON_LEAVE,   // 1 (tự tăng +1)
+  ST_GRADUATED,  // 2
+  ST_DROPPED     // 3
+} StudentStatus;</div>
+          <ul class="refresher-list" style="margin:8px 0 12px;">
+            <li>Mỗi tên bên trong là một <strong>hằng số nguyên</strong>.</li>
+            <li>Trong RAM, một biến <code>StudentStatus</code> chỉ lưu 1 giá trị tại 1 thời điểm (thường 4 byte như <code>int</code>).</li>
+          </ul>
+
           <div class="panel study-only">
             <div class="decl-tabs" id="s8-enum-tabs">
-              <button type="button" class="decl-btn active" data-enum="magic">1. Số ma thuật int (0, 1, 2)</button>
+              <button type="button" class="decl-btn active" data-enum="magic">1. Số ma thuật (int)</button>
               <button type="button" class="decl-btn" data-enum="define">2. #define rời rạc</button>
-              <button type="button" class="decl-btn" data-enum="enumtype">3. enum (Nhóm thành 1 kiểu)</button>
+              <button type="button" class="decl-btn" data-enum="enumtype">3. enum (1 kiểu chung)</button>
             </div>
             <div class="step-narration" id="s8-enum-narr"></div>
             <div class="mem-svg-slot" id="s8-mem-svg"></div>
@@ -1651,8 +1661,7 @@ typedef struct {
           </div>
 
           <div class="deep-q">
-            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Kiểm tra nhanh * Đánh số &amp; sizeof</span><strong>Câu hỏi dự đoán</strong></div>
-            <p class="deep-q-text">Đoạn code dưới đây in ra gì?</p>
+            <div class="deep-q-top"><span class="lvl-tag lvl-mem">Kiểm tra nhanh</span><strong>Đoán giá trị &amp; kích thước</strong></div>
             <div class="nb-code-inline q-code-src" data-filename="enum_numbering.c" data-badge="Tự tăng +1" data-badge-type="ok">#include &lt;stdio.h&gt;
 
 enum Rank {
@@ -1672,39 +1681,26 @@ int main(void) {
               <button type="button" class="reveal-btn" data-reveal="sans-7-1">Xem đáp án</button>
             </div>
             <div class="deep-ans" id="sans-7-1">
-              <p><strong>Đáp án:</strong> <code>POOR = 0</code>, <code>GOOD = 6</code>, <code>EXCELLENT = 7</code>, <code>size = 4B</code> (trên hệ thống 32/64-bit phổ biến). Phần tử đầu mặc định <code>0</code>, phần tử sau bằng <code>trước + 1</code>; biến <code>enum</code> chỉ giữ 1 nhãn tại 1 thời điểm nên cỡ như <code>int</code> (4B), không cộng dồn như <code>struct</code>.</p>
+              <p><strong>Đáp án:</strong> <code>POOR = 0</code>, <code>GOOD = 6</code>, <code>EXCELLENT = 7</code>, <code>size = 4B</code> (mỗi phần tử sau tự tăng <code>+1</code>; biến <code>enum</code> chỉ giữ 1 nhãn nên cỡ 4 byte như <code>int</code>).</p>
             </div>
           </div>
         </div>
 
         <div class="beat-block">
-          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành trực tiếp: Gắn <code>enum StudentStatus</code> vào <code>struct</code> &amp; <code>switch</code></div>
+          <div class="beat-title"><span class="beat-num">Nhịp 2</span> Thực hành: Dùng <code>enum</code> trong <code>struct</code></div>
           <div class="code-lab" data-lab="lab7"></div>
 
           <div class="nb-beat">
-            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind">Cú pháp &amp; Đối chiếu nhanh <code>struct</code> vs <code>enum</code></span></div>
-            <div class="nb-code-inline">typedef enum {
-  ST_ACTIVE,     // 0
-  ST_ON_LEAVE,   // 1
-  ST_GRADUATED,  // 2
-  ST_DROPPED     // 3
-} StudentStatus;
-
-typedef struct {
-  int id;
-  char name[16];
-  StudentStatus status;
-} StudentWithStatus;</div>
-            <div class="table-wrap" style="margin-top:10px;">
+            <div class="nb-beat-head"><span class="nb-beat-num"></span><span class="nb-pill">Ghi vở</span><span class="nb-kind"><code>struct</code> vs <code>enum</code></span></div>
+            <div class="table-wrap">
               <table class="simple-table">
                 <thead>
                   <tr><th>Tiêu chí</th><th><code>struct</code> (Bài 1-4)</th><th><code>enum</code> (Bài 7)</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td>Mục đích</td><td>Nhóm <strong>biến</strong> liên quan thành 1 kiểu</td><td>Nhóm <strong>hằng số</strong> liên quan thành 1 kiểu</td></tr>
-                  <tr><td>Ngữ nghĩa</td><td>Giữ tất cả cùng lúc (A <strong>VÀ</strong> B <strong>VÀ</strong> C)</td><td>Chọn 1 nhãn tại 1 thời điểm (A <strong>HOẶC</strong> B <strong>HOẶC</strong> C)</td></tr>
-                  <tr><td>RAM</td><td>Tổng kích thước các trường + padding</td><td>Thường 4 byte (như <code>int</code>)</td></tr>
-                  <tr><td>Lưu ý</td><td>Nhớ <code>;</code> cuối khối, tránh padding thừa</td><td>Đặt tiền tố (<code>ST_...</code>) để tránh trùng tên giữa 2 <code>enum</code>; C vẫn cho ép kiểu qua <code>int</code> nên cần kỷ luật chỉ dùng tên nhãn.</td></tr>
+                  <tr><td>Mục đích</td><td>Nhóm <strong>biến</strong> thành 1 kiểu</td><td>Nhóm <strong>hằng số</strong> thành 1 kiểu</td></tr>
+                  <tr><td>Ngữ nghĩa</td><td>Giữ tất cả (A <strong>VÀ</strong> B <strong>VÀ</strong> C)</td><td>Chọn 1 (A <strong>HOẶC</strong> B <strong>HOẶC</strong> C)</td></tr>
+                  <tr><td>RAM</td><td>Tổng các trường + padding</td><td>Thường 4 byte (như <code>int</code>)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -3577,10 +3573,10 @@ typedef struct {
     function initMod8() {
       var modes = {
         magic: {
-          narr: '<strong>1. Số ma thuật (Magic Number):</strong> Trong RAM chỉ có số <code>2</code> và thậm chí có thể bị gán nhầm <code>99</code>. Không ai biết <code>2</code> là Tốt nghiệp hay Bảo lưu, trình biên dịch cũng không báo lỗi.',
+          narr: '<strong>1. Số ma thuật:</strong> RAM chỉ lưu số <code>2</code> (khó nhớ), gán nhầm <code>99</code> vẫn chạy.',
           svg: renderMem({
-            title: 'Cách 1: Dùng int status (Số ma thuật - Dễ nhầm!)',
-            schema: 'int status = 2; // 2 = ???  Assigning status = 99 still compiles!',
+            title: 'Cách 1: Dùng int status (Số ma thuật)',
+            schema: 'int status = 2; // 2 = ???  Assigning 99 still compiles!',
             base: 0x7FE0,
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '101', label: 'stu.id' },
@@ -3590,10 +3586,10 @@ typedef struct {
           })
         },
         define: {
-          narr: '<strong>2. #define rời rạc:</strong> Bộ tiền xử lý thay chữ <code>GRADUATED</code> thành số <code>2</code> trước khi biên dịch. Đỡ quên hơn, nhưng 4 hằng số không thành 1 kiểu chung - khi debug vẫn chỉ thấy số <code>2</code> và kiểu biến vẫn là <code>int</code>.',
+          narr: '<strong>2. #define rời rạc:</strong> Chỉ thay chữ thành số <code>2</code> trước khi biên dịch; các hằng chưa thành 1 kiểu.',
           svg: renderMem({
-            title: 'Cách 2: #define rời rạc (Chưa thành kiểu)',
-            schema: '#define GRADUATED 2  ->  int status = 2; (text replace only)',
+            title: 'Cách 2: #define rời rạc',
+            schema: '#define GRADUATED 2  ->  int status = 2;',
             base: 0x7FE0,
             rows: [
               { addr: 0x7FE0, type: 'int (4B)', val: '101', label: 'stu.id' },
@@ -3603,7 +3599,7 @@ typedef struct {
           })
         },
         enumtype: {
-          narr: '<strong>3. enum StudentStatus (Nhóm hằng thành 1 kiểu):</strong> Trong RAM vẫn gọn đúng <code>4 byte</code> như <code>int</code>, nhưng ở tầng thiết kế, 4 hằng số được gom thành 1 kiểu <code>StudentStatus</code> rõ ràng cho cả người đọc, <code>switch</code> và debugger!',
+          narr: '<strong>3. enum StudentStatus:</strong> RAM vẫn 4 byte như <code>int</code>, nhưng 4 hằng được gom thành 1 kiểu rõ ràng.',
           svg: renderMem({
             title: 'Cách 3: enum StudentStatus (Gọn 4B + Rõ kiểu)',
             schema: 'typedef enum { ST_ACTIVE, ..., ST_GRADUATED } StudentStatus;',
